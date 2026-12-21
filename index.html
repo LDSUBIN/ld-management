@@ -565,11 +565,24 @@ function pAkun() {
 .pf .dt{position:absolute;top:2px;width:12px;height:12px;border-radius:50%;background:var(--ok);transform:translateX(-50%);box-shadow:0 0 0 2px #fff}
 .pf .dt.out{background:var(--bad)}.pf .nm{font-size:11.5px;color:var(--mut);grid-column:2}
 .pg{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700;margin:10px 0 2px}
-.gauge{display:flex;align-items:center;gap:12px}.gauge b{font-size:30px}
+.gauge{display:flex;align-items:center;gap:12px}.gauge>b{font-size:30px;line-height:1}.gauge>div>b{font-size:16px}.gauge>div>b+.hint b,.gauge .hint b{font-size:inherit}
 .sc-t{width:100%;border-collapse:collapse;font-size:14px}.sc-t td,.sc-t th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
 .sc-t th{font-size:12px;color:var(--mut);text-transform:uppercase}.sc-t td.o{text-align:center;width:64px}
 .sc-t input{width:22px;height:22px;accent-color:var(--navy)}
 .sc-t .pd{display:block;font-size:12px;color:var(--mut)}
+.stars{color:#c9962b;letter-spacing:1px;font-size:13px;white-space:nowrap}.stars i{font-style:normal;color:#d9dde6}.stars.big{font-size:22px;letter-spacing:2px}
+.eng-r{display:grid;grid-template-columns:110px 1fr 34px;gap:10px;align-items:center;margin-top:8px;font-size:14px}.eng-r .tr{height:9px;border-radius:9px;background:#e8ebf2;overflow:hidden}.eng-r .tr i{display:block;height:100%}.eng-r b{text-align:right}
+.eng-p{background:#f7f9fd;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13.5px;white-space:pre-line}
+.nv-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:14px 0 6px;padding-bottom:6px;border-bottom:2px solid var(--line)}.nv-h b{font-size:15px}.nv-h span:not(.badge){font-size:12.5px;color:var(--mut)}
+.sk-leg{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.sk-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.sk-q b{font-size:14.5px}.sk-q .pd{display:block;font-size:12.5px;color:var(--mut)}
+.sk-o{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px}
+.sk-b{margin:0;position:relative}.sk-b input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}.sk-b span{display:block;text-align:center;border:1.5px solid #d5dae5;border-radius:10px;padding:8px 2px;font-size:12.5px;font-weight:650;cursor:pointer;background:#fff;color:var(--ink2)}
+.sk-b.sv5 input:checked+span{background:#1f8a5b;border-color:#1f8a5b;color:#fff}.sk-b.sv4 input:checked+span{background:#5aa469;border-color:#5aa469;color:#fff}.sk-b.sv3 input:checked+span{background:#c9962b;border-color:#c9962b;color:#fff}
+.sk-b.sv2 input:checked+span{background:#e07b39;border-color:#e07b39;color:#fff}.sk-b.sv1 input:checked+span{background:#c0392b;border-color:#c0392b;color:#fff}
+.sv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#eef1f7;color:var(--ink2)}.sv.sv5{background:#e3f3ea;color:#17663f}.sv.sv4{background:#eaf5ec;color:#2f7a3d}.sv.sv3{background:#fbf3e2;color:#7a5410}.sv.sv2{background:#fdeee3;color:#9a4a16}.sv.sv1{background:#fdecea;color:#8e2a1f}
+@media(max-width:480px){.sk-o{gap:4px}.sk-b span{font-size:11.5px;padding:9px 0;letter-spacing:-.01em}}
+.sc-v{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.sc-v td{padding:5px 4px;border-bottom:1px solid var(--line)}.sc-v td:last-child{text-align:right}
 .rk-subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .rk-sw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-top:10px}.rk-sw input{width:20px;height:20px;accent-color:var(--navy)}
 .rk-ag{margin-top:8px}.rk-ag h5{margin:12px 0 6px;font-size:14px}
@@ -590,6 +603,8 @@ MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d
 var RK = { boot: null, batch: LS.get('rk.batch') || '', list: null, slots: [], tab: 'pelamar', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'batch' };
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglId(s, day) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return s || ''; var d = new Date(s.slice(0, 10) + 'T00:00:00'); return (day ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
+function stars(n, big) { n = Number(n) || 0; return '<span class="stars' + (big ? ' big' : '') + '" title="' + n + ' dari 4 bintang">' + '★★★★'.slice(0, n) + '<i>' + '★★★★'.slice(n) + '</i></span>'; }
+var ENG_LAB = { RD: 'Membaca', KS: 'Kosakata', TB: 'Tata bahasa', LS: 'Menyimak', KR: 'Berpikir kritis' };
 function rkStaff() { return S.me && (S.me.role === 'Admin' || S.me.role === 'Editor'); }
 function stCls(t) { return { 'Baru': 'st-Baru', 'Lolos Berkas': 'st-Lolos', 'Wawancara I': 'st-W1', 'Wawancara II': 'st-W2', 'Diterima': 'st-Diterima', 'Cadangan': 'st-Cadangan', 'Tidak Lanjut': 'st-Tidak', 'Mundur': 'st-Mundur' }[t] || 'b-off'; }
 function srCls(s) { return /^Disarankan/.test(s) ? 'sr-hi' : /pendalaman/.test(s) ? 'sr-mid' : s ? 'sr-lo' : 'b-off'; }
@@ -688,11 +703,12 @@ function rkList() {
   $('rl').innerHTML = L.length ? L.map(function (c) {
     var j = (c.jadwal || []).slice(-1)[0];
     return '<div class="card rk-c" onclick="rkOpen(\'' + esc(c.id) + '\')">' + (staff ? '<input type="checkbox" class="cb" onclick="event.stopPropagation();rkSel(\'' + esc(c.id) + '\',this.checked)"' + (RK.sel[c.id] ? ' checked' : '') + '>' : '') +
-      '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span></h5>' +
+      '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span> ' + (c.bintang ? stars(c.bintang) : '') + '</h5>' +
       '<div class="m">' + esc(c.posisi) + ' · ' + esc(c.institusi) + ' · ' + esc(c.kab.replace(/^(Kabupaten|Kota) /, '')) + '</div>' +
       (c.sorotan ? '<div class="so">' + esc(c.sorotan) + '</div>' : '') +
       (j ? '<div class="m" style="margin-top:6px">' + ic('cal', 13) + ' W-' + esc(j.tahap) + ' ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.status) + '</div>' : '') + '</div>' +
       '<div class="rt"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.saran ? '<span class="badge ' + srCls(c.saran) + '" title="Saran Papikostik">' + (staff && c.cocok !== '' ? c.cocok + '% · ' : '') + esc(c.saran.replace(' wawancara', '')) + '</span>' : '') +
+      (c.inggrisTotal !== '' && c.inggrisTotal !== undefined ? '<span class="badge b-plan" title="Nilai tes Bahasa Inggris">EN ' + c.inggrisTotal + '</span>' : '') +
       (c.nilai1 !== '' ? '<span class="badge b-plan">W-I ' + c.nilai1 + '</span>' : '') + (c.nilai2 !== '' ? '<span class="badge b-plan">W-II ' + c.nilai2 + '</span>' : '') + '</div></div>';
   }).join('') : '<div class="card empty">' + (RK.list.length ? 'Tidak ada pelamar yang cocok dengan filter.' : (staff ? 'Belum ada pelamar di batch ini. Bagikan link/QR pendaftaran dari tab Ringkasan.' : 'Belum ada kandidat Wawancara II untuk departemen Anda. Kandidat muncul di sini setelah L&amp;D meloloskannya ke Wawancara II.')) + '</div>';
   rkBulkBar();
@@ -716,7 +732,8 @@ function rkAuto(tahap) {
   call('rekJadwalOtomatis', { tahap: tahap, ids: ids }).then(function (r) {
     RK.sel = {}; return rkLoad().then(function () {
       rkRender();
-      modal('<h3>Hasil penjadwalan</h3><p><b>' + r.terjadwal.length + '</b> pelamar terjadwal.</p>' + (r.dilewati.length ? '<div class="msg info"><b>Dilewati:</b><br>' + r.dilewati.map(esc).join('<br>') + '</div><p class="hint">Tambah slot di tab Jadwal bila slot habis.</p>' : '') +
+      modal('<h3>Hasil penjadwalan</h3><p><b>' + r.terjadwal.length + '</b> pelamar terjadwal.</p>' +
+        (r.meetGagal ? '<div class="msg ' + (r.meetAktif ? 'err' : 'info') + '">' + (r.meetAktif ? r.meetGagal + ' link Google Meet gagal dibuat. Coba <b>Lengkapi link Meet</b> di tab Jadwal.' : 'Google Meet belum tersambung, jadi ' + r.meetGagal + ' wawancara online belum punya link. Pemilik akun HR perlu menjalankan menu <b>L&amp;D Management → Sambungkan Google Meet</b> di Google Sheet sekali saja.') + '</div>' : '') + (r.dilewati.length ? '<div class="msg info"><b>Dilewati:</b><br>' + r.dilewati.map(esc).join('<br>') + '</div><p class="hint">Tambah slot di tab Jadwal bila slot habis.</p>' : '') +
         (r.terjadwal.length ? '<p class="hint">Lanjutkan dengan mengirim undangan WhatsApp.</p>' : '') + '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Tutup</button>' +
         (r.terjadwal.length ? '<button class="btn pri" onclick="closeModal();rkWaQueue(' + esc(JSON.stringify(r.terjadwal)).replace(/"/g, '&quot;') + ',\'UNDANGAN_W' + tahap + '\')">' + ic('wa', 15) + 'Kirim undangan</button>' : '') + '</div>');
     });
@@ -791,6 +808,7 @@ function rkProfile(c) {
   var h = '<div class="card rk-hero"><div class="rk-foto" style="' + (c.foto ? 'background-image:url(' + c.foto + ')' : '') + '">' + (c.foto ? '' : 'Tanpa foto') + '</div><div style="flex:1;min-width:0">' +
     '<h2>' + esc(c.nama) + '</h2><div class="m">' + esc(c.posisi) + ' · ' + esc(c.departemen) + '</div><div class="m">' + esc(c.id) + ' · ' + esc(b.nama || c.batch) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.papi ? '<span class="badge ' + srCls(c.papi.fit.saran) + '">' + esc(c.papi.fit.saran) + '</span>' : '') + '<span class="badge b-plan">W-II ' + esc(c.mode2.toLowerCase()) + '</span></div>' +
+    '<div style="margin-top:10px">' + stars(c.bintang, true) + (c.bintangAlasan ? '<div class="hint" style="margin:2px 0 0">' + esc(c.bintangAlasan) + '</div>' : '<div class="hint" style="margin:2px 0 0">Belum memenuhi kriteria bintang.</div>') + '</div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="rkWa(\'' + esc(c.id) + '\')">' + ic('wa', 15) + 'WhatsApp</button><button class="btn sm" onclick="rkCV([\'' + esc(c.id) + '\'])">' + ic('print', 15) + 'CV / PDF</button>' +
     (staff ? '<select id="pt" style="width:auto">' + RK.boot.tahap.map(function (t) { return '<option' + (t === c.tahap ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' : '') + '</div></div></div>';
   h += sec('Informasi paling menonjol', c.sorotan ? '<div class="rk-hl">' + esc(c.sorotan) + '</div>' : '<p class="hint">Tidak ada data riwayat.</p>', 'star');
@@ -806,6 +824,7 @@ function rkProfile(c) {
     '<div class="pg">Bahasa & sertifikat</div>' + list((d.bahasa || []).map(function (x) { return x.bahasa + (x.tingkat ? ' (' + x.tingkat + ')' : ''); }).concat((d.sertifikat || []).map(function (x) { return '📜 ' + x.nama + (x.penerbit ? ' · ' + x.penerbit : '') + (x.tahun ? ' ' + x.tahun : ''); })), function (s) { return esc(s); }) +
     (d.keterampilan ? '<div class="pg">Keterampilan</div><p style="margin:4px 0">' + esc(d.keterampilan) + '</p>' : '') +
     '<div class="pg">Motivasi</div><p style="margin:4px 0;white-space:pre-line">' + esc(d.motivasi) + '</p>', 'book');
+  h += rkEngSec(c);
   h += rkPapiSec(c);
   h += sec('Jadwal wawancara', rkJadwalSec(c), 'cal');
   h += rkNilaiSec(c);
@@ -816,6 +835,24 @@ function rkProfile(c) {
   if ($('pcs')) $('pcs').onclick = function () { var b = this; busy(b, true); call('rekCatatan', { id: c.id, catatan: $('pcat').value }).then(function () { busy(b, false); toast('Catatan disimpan.'); RK.dirty = true; }).catch(function (e) { busy(b, false); toast(e.message); }); };
   if ($('pdel')) $('pdel').onclick = function () { if (!confirm('Hapus permanen semua data ' + c.nama + ' (termasuk foto, jadwal, nilai)?')) return; call('rekHapus', { id: c.id }).then(function () { RK.dirty = true; rkClose(); toast('Data pelamar dihapus.'); }).catch(function (e) { toast(e.message); }); };
   rkBindNilai(c);
+}
+function rkEngSec(c) {
+  if (!c.inggris) return '';
+  var amb = RK.boot.pengaturan.ambangInggris, t = c.inggrisTotal;
+  var col = function (v) { return v > amb ? 'var(--ok)' : v >= 50 ? 'var(--warn)' : 'var(--bad)'; };
+  var h = '<div class="gauge"><b style="color:' + col(t) + '">' + t + '</b><div><b>Nilai keseluruhan</b><div class="hint" style="margin:0">20 soal hospitality' + (c.inggrisMenit ? ' · ±' + esc(c.inggrisMenit) + ' menit' : '') + ' · bintang bila semua aspek &gt; ' + esc(amb) + '</div></div></div>' +
+    (RK.boot.aspekInggris || []).map(function (a) { var v = c.inggris[a[0]] || 0; return '<div class="eng-r"><span>' + esc(a[1]) + '</span><div class="tr"><i style="width:' + v + '%;background:' + col(v) + '"></i></div><b>' + v + '</b></div>'; }).join('');
+  if (c.inggrisButir && c.inggrisButir.length) {
+    h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">Lihat soal dan jawaban kandidat</summary>' + c.inggrisButir.map(function (x, i) {
+      if (x.hilang) return '<div class="rk-it">' + (i + 1) + '. Soal ' + esc(x.id) + ' tidak lagi ada di bank soal.</div>';
+      return '<div class="rk-it"><span class="badge ' + (x.benar ? 'b-ok">Benar' : 'sr-lo">Salah') + '</span> <small>' + esc(ENG_LAB[x.aspek] || '') + ' · ' + esc(x.id) + '</small>' +
+        (x.passage ? '<div class="eng-p">' + esc(x.passage) + '</div>' : '') + (x.audioTeks ? '<div class="eng-p">🎧 ' + esc(x.audioTeks) + '</div>' : '') +
+        '<div style="margin-top:4px"><b>' + esc(x.question) + '</b></div><ol type="A" style="margin:4px 0 0;padding-left:20px">' + x.options.map(function (o, k) {
+          return '<li style="' + (k === x.kunci ? 'color:var(--ok);font-weight:650' : k === x.pilih ? 'color:var(--bad);text-decoration:line-through' : '') + '">' + esc(o) + (k === x.pilih ? ' ← jawaban' : '') + '</li>'; }).join('') + '</ol>' +
+        (x.penjelasan ? '<small>' + esc(x.penjelasan) + '</small>' : '') + '</div>';
+    }).join('') + '</details>';
+  }
+  return sec('Tes Bahasa Inggris', h, 'book');
 }
 function rkPapiSec(c) {
   if (!c.papi) return '';
@@ -856,22 +893,38 @@ function rkManual() {
     $('mok').onclick = function () { var b = this; busy(b, true); call('rekJadwalManual', { pelamar: c.id, tahap: t, slot: $('msl').value }).then(function (x) { closeModal(); RK.cur = x; RK.dirty = true; rkProfile(x); toast('Terjadwal.'); }).catch(function (e) { busy(b, false); toast(e.message); }); };
   }).catch(function (e) { toast(e.message); });
 }
+function rkKrit(t, dept) { return RK.boot.kriteria.filter(function (k) { return k.tahap === t && (!k.departemen || k.departemen === dept); }); }
+function rkNilaiView(n, t, dept) {   // read-only sheet (also used for interview I seen by the department user)
+  var K = rkKrit(t, dept), sk = RK.boot.skala;
+  var lab = {}; sk.forEach(function (x) { lab[x[0]] = x[1]; });
+  return '<div class="rk-it"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>' + esc(n.nama) + '</b><span class="badge b-plan">indeks ' + n.indeks + '</span><span class="badge ' + (n.rekomendasi === 'Lanjut' ? 'b-ok' : n.rekomendasi === 'Tidak lanjut' ? 'sr-lo' : 'b-warn') + '">' + esc(n.rekomendasi) + '</span>' +
+    (n.terkunci ? '<span class="badge b-off">🔒 Terkunci</span>' : '') + '<small class="hint">' + esc(n.waktu) + '</small>' +
+    (n.terkunci && S.me.role === 'Admin' ? '<button class="btn sm" style="margin-left:auto" onclick="rkBuka(\'' + esc(n.id) + '\')">Buka kunci</button>' : '') + '</div>' +
+    '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--navy2);font-size:13.5px">Rincian per kriteria</summary><table class="sc-v">' + K.map(function (k) { var v = n.skor[k.no]; return '<tr><td>' + esc(k.nama) + '</td><td><span class="sv sv' + esc(v || '') + '">' + esc(lab[v] || '–') + '</span></td></tr>'; }).join('') + '</table>' +
+    '<div class="hint">Kacamata: ' + esc(n.kacamata || '–') + '</div></details>' + (n.catatan ? '<div style="margin-top:6px;white-space:pre-line;font-size:14px">' + esc(n.catatan) + '</div>' : '') + '</div>';
+}
+function rkBuka(id) { if (!confirm('Buka kunci penilaian ini agar dapat diubah oleh pewawancaranya?')) return; call('rekNilaiBuka', { id: id }).then(function (x) { RK.cur = x; rkProfile(x); toast('Kunci dibuka.'); }).catch(function (e) { toast(e.message); }); }
 function rkNilaiSec(c) {
-  var staff = rkStaff(), K = RK.boot.kriteria;
-  var stages = staff ? ['I', 'II'] : ['II'];
+  var staff = rkStaff(), sk = RK.boot.skala;
   var h = '';
-  stages.forEach(function (t) {
+  ['I', 'II'].forEach(function (t) {
+    var K = rkKrit(t, c.departemen);
     var all = (c.nilai || []).filter(function (n) { return n.tahap === t; });
-    var mine = all.filter(function (n) { return n.pewawancara === S.me.username; })[0] || { skor: {}, kacamata: 'Tidak', catatan: '', rekomendasi: '' };
-    var others = all.filter(function (n) { return n.pewawancara !== S.me.username; });
-    h += '<div class="pg" style="font-size:12.5px;margin-top:4px">Wawancara ' + t + (t === 'I' ? ' · L&amp;D' : ' · User/departemen') + (all.length ? ' · rata-rata indeks ' + c['nilai' + (t === 'I' ? 1 : 2)] : '') + '</div>' +
-      others.map(function (n) { return '<div class="rk-it"><b>' + esc(n.nama) + '</b>: indeks ' + n.indeks + ' · ' + esc(n.rekomendasi) + ' <small>' + esc(n.waktu) + '</small>' + (n.catatan ? '<br><small>' + esc(n.catatan) + '</small>' : '') + '</div>'; }).join('') +
-      '<details' + (((t === 'I' && c.tahap === 'Wawancara I') || (t === 'II' && c.tahap === 'Wawancara II')) ? ' open' : '') + ' style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">' + (mine.indeks !== undefined ? 'Penilaian saya (indeks ' + mine.indeks + ') · ubah' : 'Isi lembar penilaian') + '</summary>' +
-      '<div class="tscroll"><table class="sc-t"><thead><tr><th>Kriteria</th><th style="text-align:center">Good</th><th style="text-align:center">Accept</th><th style="text-align:center">Bad</th></tr></thead><tbody>' +
-      K.map(function (k) { var v = mine.skor[k.no] || ''; return '<tr><td><b>' + k.no + '. ' + esc(k.nama) + '</b><span class="pd">' + esc(k.panduan) + '</span></td>' + ['G', 'A', 'B'].map(function (o) { return '<td class="o"><input type="radio" name="n' + t + '_' + k.no + '" value="' + o + '"' + (v === o ? ' checked' : '') + ' aria-label="' + o + '"></td>'; }).join('') + '</tr>'; }).join('') +
-      '</tbody></table></div><div class="mrow"><div><label>Kacamata</label>' + sel('nk' + t, ['Tidak', 'Ya'], mine.kacamata) + '</div><div><label>Rekomendasi</label>' + sel('nr' + t, ['', 'Lanjut', 'Pertimbangkan', 'Tidak lanjut'], mine.rekomendasi) + '</div></div>' +
-      '<label>Catatan</label><textarea id="nc' + t + '" placeholder="Kesan utama, kekuatan, hal yang perlu diperhatikan">' + esc(mine.catatan) + '</textarea><div id="ne' + t + '"></div>' +
-      '<button class="btn pri" style="margin-top:10px" data-t="' + t + '" class="nsave">Simpan penilaian</button></details>';
+    var mineRec = all.filter(function (n) { return n.pewawancara === S.me.username; })[0];
+    var mine = mineRec || { skor: {}, kacamata: 'Tidak', catatan: '', rekomendasi: '' };
+    var others = all.filter(function (n) { return n !== mineRec; });
+    var bisaIsi = t === 'II' || staff, locked = mineRec && mineRec.terkunci;
+    h += '<div class="nv-h"><b>Wawancara ' + t + '</b><span>' + (t === 'I' ? 'L&amp;D · sikap, komunikasi, penampilan' : 'User/departemen · keterampilan &amp; penyelesaian masalah teknis') + '</span>' + (all.length ? '<span class="badge b-plan">rata-rata ' + c['nilai' + (t === 'I' ? 1 : 2)] + '</span>' : '') + '</div>';
+    h += others.map(function (n) { return rkNilaiView(n, t, c.departemen); }).join('');
+    if (!bisaIsi) { if (!all.length) h += '<p class="hint">Belum ada penilaian Wawancara I dari L&amp;D.</p>'; else h += '<p class="hint">🔒 Hasil Wawancara I hanya dapat dilihat dan tidak dapat diubah.</p>'; return; }
+    if (locked) { h += rkNilaiView(mineRec, t, c.departemen); return; }
+    h += '<details' + (((t === 'I' && c.tahap === 'Wawancara I') || (t === 'II' && c.tahap === 'Wawancara II')) ? ' open' : '') + ' style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">' + (mineRec ? 'Penilaian saya (indeks ' + mine.indeks + ') · ubah' : 'Isi lembar penilaian') + '</summary>' +
+      '<div class="sk-leg">' + sk.map(function (x) { return '<span class="sv sv' + x[0] + '">' + esc(x[1]) + '</span>'; }).join('') + '</div>' +
+      K.map(function (k) { var v = mine.skor[k.no] || ''; return '<div class="sk-row"><div class="sk-q"><b>' + esc(k.nama) + '</b><span class="pd">' + esc(k.panduan) + '</span></div><div class="sk-o">' + sk.map(function (o) { return '<label class="sk-b sv' + o[0] + '"><input type="radio" name="n' + t + '_' + k.no + '" value="' + o[0] + '"' + (v === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>'; }).join('') + '</div></div>'; }).join('') +
+      '<div class="mrow"><div><label>Kacamata</label>' + sel('nk' + t, ['Tidak', 'Ya'], mine.kacamata) + '</div><div><label>Rekomendasi</label>' + sel('nr' + t, ['', 'Lanjut', 'Pertimbangkan', 'Tidak lanjut'], mine.rekomendasi) + '</div></div>' +
+      '<label>Catatan</label><textarea id="nc' + t + '" placeholder="' + (t === 'I' ? 'Kesan utama, kekuatan, hal yang perlu diperhatikan' : 'Hasil tes praktik/studi kasus teknis, kekuatan, area belajar') + '">' + esc(mine.catatan) + '</textarea>' +
+      (t === 'I' ? '<label class="rk-sw"><input type="checkbox" id="nl' + t + '"> Kunci penilaian (final, tidak dapat diubah lagi)</label><p class="hint" style="margin-top:2px">Penilaian Wawancara I juga terkunci otomatis saat kandidat masuk Wawancara II. Pewawancara departemen hanya dapat melihatnya.</p>' : '') +
+      '<div id="ne' + t + '"></div><button class="btn pri" style="margin-top:10px" data-t="' + t + '">Simpan penilaian</button></details>';
   });
   return sec('Lembar penilaian wawancara', h, 'check');
 }
@@ -879,9 +932,11 @@ function rkBindNilai(c) {
   document.querySelectorAll('#rkpb button[data-t]').forEach(function (b) {
     b.onclick = function () {
       var t = b.dataset.t, skor = {};
-      RK.boot.kriteria.forEach(function (k) { var e = document.querySelector('input[name="n' + t + '_' + k.no + '"]:checked'); if (e) skor[k.no] = e.value; });
+      rkKrit(t, c.departemen).forEach(function (k) { var e = document.querySelector('input[name="n' + t + '_' + k.no + '"]:checked'); if (e) skor[k.no] = e.value; });
+      var kunci = $('nl' + t) && $('nl' + t).checked;
+      if (kunci && !confirm('Kunci penilaian ini? Setelah dikunci, penilaian tidak dapat diubah (kecuali dibuka oleh Admin).')) return;
       busy(b, true);
-      call('rekNilaiSimpan', { pelamar: c.id, tahap: t, skor: skor, kacamata: $('nk' + t).value, rekomendasi: $('nr' + t).value, catatan: $('nc' + t).value })
+      call('rekNilaiSimpan', { pelamar: c.id, tahap: t, skor: skor, kacamata: $('nk' + t).value, rekomendasi: $('nr' + t).value, catatan: $('nc' + t).value, kunci: kunci })
         .then(function (x) { RK.cur = x; RK.dirty = true; rkProfile(x); toast('Penilaian tersimpan.'); })
         .catch(function (e) { busy(b, false); $('ne' + t).innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
     };
@@ -931,7 +986,9 @@ function cvDoc(cs) {
       '<h2>Bahasa, sertifikat & keterampilan</h2><div>' + (d.bahasa || []).map(function (x) { return '<span class="tag">' + esc(x.bahasa) + (x.tingkat ? ' · ' + esc(x.tingkat) : '') + '</span>'; }).join('') + '</div>' + li(d.sertifikat, function (x) { return esc(x.nama) + (x.penerbit ? ', ' + esc(x.penerbit) : '') + (x.tahun ? ' (' + esc(x.tahun) + ')' : ''); }) + (d.keterampilan ? '<div>' + esc(d.keterampilan) + '</div>' : '') +
       '<h2>Motivasi</h2><div style="white-space:pre-line">' + esc(d.motivasi) + '</div>' +
       '<h2>Wawancara</h2><table><tr><td>Wawancara I (online)</td><td>' + (j1 ? esc(tglId(j1.tanggal, true) + ' ' + j1.jam + ' · ' + j1.status) : '–') + '</td></tr><tr><td>Wawancara II (' + esc(c.mode2.toLowerCase()) + ')</td><td>' + (j2 ? esc(tglId(j2.tanggal, true) + ' ' + j2.jam + ' · ' + j2.status) : '–') + '</td></tr>' +
-      (c.papi ? '<tr><td>Saran Papikostik</td><td><b>' + esc(c.papi.fit.saran) + '</b>' + (staffView ? ' (' + c.papi.fit.persen + '%)' : '') + '</td></tr>' : '') + '</table>' +
+      (c.papi ? '<tr><td>Saran Papikostik</td><td><b>' + esc(c.papi.fit.saran) + '</b>' + (staffView ? ' (' + c.papi.fit.persen + '%)' : '') + '</td></tr>' : '') +
+      (c.inggris ? '<tr><td>Tes Bahasa Inggris</td><td><b>' + c.inggrisTotal + '</b> · ' + (RK.boot.aspekInggris || []).map(function (a) { return esc(a[1]) + ' ' + (c.inggris[a[0]] || 0); }).join(' · ') + '</td></tr>' : '') +
+      '<tr><td>Bintang</td><td>' + '★★★★'.slice(0, c.bintang || 0) + '<span style="color:#ccc">' + '★★★★'.slice(c.bintang || 0) + '</span> ' + esc(c.bintangAlasan || '') + '</td></tr></table>' +
       (c.papi && c.papi.fit.dalami.length ? '<h2>Pertanyaan pendalaman (panduan pewawancara)</h2><ul>' + c.papi.fit.dalami.slice(0, 4).map(function (x) { return '<li><b>' + esc(x.nama) + ' (' + esc(x.arah) + ')</b>: ' + esc((x.pertanyaan || [])[0] || '') + '</li>'; }).join('') + '</ul>' : '') +
       '<div class="ft">Dokumen internal rekrutmen magang. Berisi data pribadi: jangan disebarluaskan dan musnahkan cetakan setelah proses seleksi selesai. Dicetak ' + esc(new Date().toLocaleString('id-ID')) + ' oleh ' + esc(S.me.nama) + '.</div></div>';
   }).join('');
@@ -946,7 +1003,9 @@ function rkJadwal() {
   var booked = {}; RK.list.forEach(function (c) { (c.jadwal || []).forEach(function (j) { (booked[j.slot.split('@')[0]] = booked[j.slot.split('@')[0]] || []).push({ c: c, j: j }); }); });
   var today = new Date().toISOString().slice(0, 10);
   var h = '<div class="card pad" style="margin-bottom:14px"><b>Ketersediaan pewawancara (slot)</b><p class="hint">' + (staff ? 'Wawancara I selalu online bersama L&amp;D. Wawancara II per departemen: tatap muka untuk domisili dekat, online untuk yang jauh.' : 'Atur slot Wawancara II departemen Anda.') + ' Kandidat dibagi ke slot ini lewat <b>Jadwalkan otomatis</b> di tab Pelamar.</p>' +
-    '<button class="btn pri sm" onclick="rkSlotForm()">' + ic('plus', 15) + 'Tambah slot</button></div>';
+    '<button class="btn pri sm" onclick="rkSlotForm()">' + ic('plus', 15) + 'Tambah slot</button>' +
+    (staff ? ' <button class="btn sm" onclick="rkMeet()">Lengkapi link Meet</button>' : '') +
+    '<p class="hint" style="margin-top:10px">' + (RK.boot.meet ? '✓ Google Meet tersambung: setiap wawancara online otomatis mendapat link Meet sendiri dan undangan kalender.' : '⚠ Google Meet belum tersambung. Pemilik akun HR menjalankan menu <b>L&amp;D Management → Sambungkan Google Meet</b> di Google Sheet sekali saja.') + '</p></div>';
   h += slots.length ? slots.map(function (s) {
     var bk = (booked[s.id] || []).sort(function (x, y) { return x.j.jam.localeCompare(y.j.jam); });
     var cap = Math.floor((hm(s.selesai) - hm(s.mulai)) / s.durasi) * s.kapasitas;
@@ -958,6 +1017,7 @@ function rkJadwal() {
   }).join('') : '<div class="card empty">Belum ada slot untuk batch ini.</div>';
   $('rkv').innerHTML = h;
 }
+function rkMeet() { call('rekMeetLengkapi', { batch: RK.batch }).then(function (r) { toast(r.dibuat + ' link Meet dibuat' + (r.gagal ? ', ' + r.gagal + ' gagal' : '') + '.'); return rkReload(); }).catch(function (e) { toast(e.message); }); }
 function hm(s) { var p = String(s).split(':'); return +p[0] * 60 + (+p[1] || 0); }
 function rkSlotForm(id) {
   var s = id ? RK.slots.filter(function (x) { return x.id === id; })[0] : { tahap: rkStaff() ? 'I' : 'II', durasi: 20, kapasitas: 1, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: rkStaff() ? '' : RK.boot.departemen[0] };
@@ -967,7 +1027,7 @@ function rkSlotForm(id) {
     '<div id="s2"><div class="mrow"><div><label>Departemen</label>' + sel('sdp', deps, s.departemen) + '</div><div><label>Mode</label>' + sel('sm', ['Tatap muka', 'Online'], s.mode) + '</div></div></div>' +
     '<div class="mrow"><div><label>Mulai</label><input id="sa" type="time" value="' + esc(s.mulai) + '"></div><div><label>Selesai</label><input id="sz" type="time" value="' + esc(s.selesai) + '"></div></div>' +
     '<div class="mrow"><div><label>Menit per kandidat</label><input id="sdu" type="number" min="5" max="240" value="' + esc(s.durasi) + '"></div><div><label>Kandidat per waktu</label><input id="sk" type="number" min="1" max="20" value="' + esc(s.kapasitas) + '"></div></div>' +
-    '<label>Link meeting / lokasi</label><input id="sl" value="' + esc(s.lokasi || '') + '" placeholder="https://meet.google.com/… atau ruang wawancara"><p class="hint">Untuk tatap muka boleh dikosongkan: alamat hotel dari Pengaturan dipakai otomatis.</p>' +
+    '<label>Link meeting / lokasi<span class="hint"> (opsional)</span></label><input id="sl" value="' + esc(s.lokasi || '') + '" placeholder="Kosongkan agar link Google Meet dibuat otomatis"><p class="hint">Online: kosongkan, sistem membuat link Google Meet per kandidat. Tatap muka: kosongkan untuk memakai alamat hotel.</p>' +
     '<label>Pewawancara</label><input id="sp" value="' + esc(s.pewawancara || S.me.nama) + '"><div id="se"></div>' +
     '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ss">Simpan</button></div>');
   var tog = function () { $('s2').classList.toggle('hidden', $('st').value === 'I'); }; $('st').onchange = tog; tog();
@@ -989,7 +1049,7 @@ function rkAtur() {
 function saveBoot(p) { return p.then(function (b) { RK.boot = b; toast('Tersimpan.'); return b; }); }
 function atBatch() {
   $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><button class="btn pri sm" onclick="batchForm()">' + ic('plus', 15) + 'Batch baru</button><p class="hint">Status <b>Dibuka</b> mengaktifkan link pendaftaran. Saat batch berstatus <b>Selesai</b>, data pelamar yang tidak diterima dihapus otomatis setelah ' + esc(RK.boot.pengaturan.retensi) + ' bulan.</p></div>' +
-    RK.boot.batch.map(function (b) { return '<div class="card pad" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>' + esc(b.nama) + '</b> <span class="badge ' + (b.status === 'Dibuka' ? 'b-ok' : 'b-off') + '">' + esc(b.status) + '</span><br><span class="hint">' + esc(b.id) + ' · ' + esc(tglId(b.mulai)) + ' – ' + esc(tglId(b.selesai)) + ' · Papikostik ' + (b.papi ? 'aktif' : 'nonaktif') + (b.ditutup ? ' · tutup ' + esc(tglId(b.ditutup)) : '') + '</span></div>' +
+    RK.boot.batch.map(function (b) { return '<div class="card pad" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>' + esc(b.nama) + '</b> <span class="badge ' + (b.status === 'Dibuka' ? 'b-ok' : 'b-off') + '">' + esc(b.status) + '</span><br><span class="hint">' + esc(b.id) + ' · ' + esc(tglId(b.mulai)) + ' – ' + esc(tglId(b.selesai)) + ' · Papikostik + Bahasa Inggris wajib' + (b.ditutup ? ' · tutup ' + esc(tglId(b.ditutup)) : '') + '</span></div>' +
       '<button class="btn sm" onclick="copyTxt(\'' + esc(lamarUrl(b.kode)) + '\')">' + ic('copy', 14) + 'Link</button><button class="btn sm" onclick="rkQR(\'' + esc(lamarUrl(b.kode)) + '\')">' + ic('qr', 14) + 'QR</button><button class="btn sm" onclick="batchForm(\'' + esc(b.id) + '\')">Edit</button></div>'; }).join('');
 }
 function batchForm(id) {
@@ -999,12 +1059,12 @@ function batchForm(id) {
     '<div class="mrow"><div><label>Periode mulai</label><input id="bm" type="date" value="' + esc(b.mulai || '') + '"></div><div><label>Periode selesai</label><input id="bz" type="date" value="' + esc(b.selesai || '') + '"></div></div>' +
     '<label>Pilihan durasi (satu per baris)</label><textarea id="bd" placeholder="6 bulan (13/01/2027 - 12/07/2027)">' + esc(b.durasi.join('\n')) + '</textarea>' +
     '<div class="mrow"><div><label>Pendaftaran dibuka</label><input id="bo" type="date" value="' + esc(b.dibuka || '') + '"></div><div><label>Pendaftaran ditutup</label><input id="bc" type="date" value="' + esc(b.ditutup || '') + '"></div></div>' +
-    '<label class="rk-sw"><input type="checkbox" id="bp"' + (b.papi ? ' checked' : '') + '> Aktifkan tes Papikostik untuk batch ini</label>' +
+    '<p class="hint">Tes Papikostik dan tes Bahasa Inggris wajib untuk semua pelamar.</p>' +
     '<label>Catatan</label><input id="bt" value="' + esc(b.catatan || '') + '"><div id="be"></div>' +
     '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="bsv">Simpan</button></div>');
   $('bsv').onclick = function () {
     var x = this; busy(x, true);
-    saveBoot(call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, durasi: $('bd').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: $('bp').checked, catatan: $('bt').value } }))
+    saveBoot(call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, durasi: $('bd').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } }))
       .then(function () { closeModal(); if (!id) RK.batch = $('bi') ? $('bi').value.toUpperCase() : RK.batch; rkReload(); }).catch(function (e) { busy(x, false); errBox('be', e); });
   };
 }
@@ -1065,15 +1125,19 @@ function atProfil() {
   };
 }
 function atKriteria() {
-  var K = RK.boot.kriteria.slice();
+  RK.ktahap = RK.ktahap || 'I';
+  var T = RK.ktahap, K = RK.boot.kriteria.filter(function (k) { return k.tahap === T; });
+  var deps = []; RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
   var draw = function () {
-    $('rka').innerHTML = '<div class="card pad"><b>Kriteria lembar penilaian</b><p class="hint">Setiap kriteria dinilai Good / Accept / Bad. Indeks 0–100 = rata-rata (Good 100, Accept 50, Bad 0).</p>' + K.map(function (k, i) {
-      return '<div class="rep" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px"><div class="mrow"><div><label>Kriteria ' + (i + 1) + '</label><input data-i="' + i + '" data-f="nama" value="' + esc(k.nama) + '"></div><div><label>&nbsp;</label><button class="btn sm danger" onclick="this.closest(\'.rep\').remove()">Hapus</button></div></div><label>Panduan</label><input data-i="' + i + '" data-f="panduan" value="' + esc(k.panduan) + '"></div>';
+    $('rka').innerHTML = '<div class="card pad"><div class="rk-subnav" style="margin:0 0 8px">' + [['I', 'Wawancara I (L&D)'], ['II', 'Wawancara II (user)']].map(function (x) { return '<button class="btn sm' + (T === x[0] ? ' pri' : '') + '" onclick="RK.ktahap=\'' + x[0] + '\';atKriteria()">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<b>Kriteria Wawancara ' + T + '</b><p class="hint">Skala 5: Great 100 · Good 75 · Accept 50 · Moderate 25 · Bad 0. Indeks = rata-rata.' + (T === 'II' ? ' Wawancara II menitikberatkan keterampilan dan penyelesaian masalah teknis. Isi <b>Departemen</b> bila kriteria hanya untuk departemen tertentu.' : '') + '</p>' + K.map(function (k, i) {
+      return '<div class="rep" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px"><input type="hidden" data-i="' + i + '" data-f="no" value="' + esc(k.no || '') + '"><div class="mrow"><div><label>Kriteria ' + (i + 1) + '</label><input data-i="' + i + '" data-f="nama" value="' + esc(k.nama) + '"></div><div><label>&nbsp;</label><button class="btn sm danger" onclick="this.closest(\'.rep\').remove()">Hapus</button></div></div><label>Panduan</label><input data-i="' + i + '" data-f="panduan" value="' + esc(k.panduan) + '">' +
+        (T === 'II' ? '<label>Departemen</label><select data-i="' + i + '" data-f="departemen"><option value="">Semua departemen</option>' + deps.map(function (d) { return '<option' + (d === k.departemen ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     }).join('') + '<button class="btn sm" style="margin-top:10px" id="kad">' + ic('plus', 14) + 'Kriteria</button></div><button class="btn pri" style="margin-top:12px" id="ksv">Simpan kriteria</button>';
-    $('kad').onclick = function () { K = read(); K.push({ nama: '', panduan: '' }); draw(); };
-    $('ksv').onclick = function () { var b = this; busy(b, true); saveBoot(call('rekKriteriaSimpan', { kriteria: read() })).then(function () { busy(b, false); atKriteria(); }).catch(function (e) { busy(b, false); toast(e.message); }); };
+    $('kad').onclick = function () { K = read(); K.push({ nama: '', panduan: '', departemen: '' }); draw(); };
+    $('ksv').onclick = function () { var b = this; busy(b, true); saveBoot(call('rekKriteriaSimpan', { tahap: T, kriteria: read() })).then(function () { busy(b, false); atKriteria(); }).catch(function (e) { busy(b, false); toast(e.message); }); };
   };
-  var read = function () { var o = {}; document.querySelectorAll('#rka input[data-i]').forEach(function (e) { var i = e.dataset.i; o[i] = o[i] || {}; o[i][e.dataset.f] = e.value; }); return Object.keys(o).sort(function (a, b) { return a - b; }).map(function (i) { return o[i]; }); };
+  var read = function () { var o = {}; document.querySelectorAll('#rka [data-i]').forEach(function (e) { var i = e.dataset.i; o[i] = o[i] || {}; o[i][e.dataset.f] = e.value; }); return Object.keys(o).sort(function (a, b) { return a - b; }).map(function (i) { return o[i]; }); };
   draw();
 }
 function atUmum() {
@@ -1081,10 +1145,13 @@ function atUmum() {
   $('rka').innerHTML = '<div class="card pad" style="max-width:620px"><label>Alamat wawancara tatap muka</label><input id="ua" value="' + esc(p.alamat) + '"' + (admin ? '' : ' disabled') + '>' +
     '<label>Nomor WhatsApp L&amp;D untuk pelamar <span class="hint">(opsional)</span></label><input id="uk" value="' + esc(p.kontak) + '" placeholder="6281234567890"' + (admin ? '' : ' disabled') + '>' +
     '<label class="rk-sw"><input type="checkbox" id="up"' + (p.bolehPindah ? ' checked' : '') + (admin ? '' : ' disabled') + '> Kandidat boleh memilih slot lain lewat link jadwal</label>' +
+    '<label class="rk-sw"><input type="checkbox" id="um"' + (p.meet ? ' checked' : '') + (admin ? '' : ' disabled') + '> Buat link Google Meet otomatis untuk wawancara online' + (p.meetTersambung ? '' : ' <span class="badge b-warn">belum tersambung</span>') + '</label>' +
+    '<label class="rk-sw"><input type="checkbox" id="uu"' + (p.undangan ? ' checked' : '') + (admin ? '' : ' disabled') + '> Kirim undangan Google Calendar ke email pelamar</label>' +
+    '<label>Bintang Bahasa Inggris: nilai semua aspek di atas</label><input id="ub" type="number" min="0" max="99" value="' + esc(p.ambangInggris) + '"' + (admin ? '' : ' disabled') + '>' +
     '<label>Retensi data pelamar tidak diterima (bulan setelah batch Selesai)</label><input id="ur" type="number" min="1" max="36" value="' + esc(p.retensi) + '"' + (admin ? '' : ' disabled') + '>' +
     '<p class="hint">Sesuai UU No. 27/2022 (Pelindungan Data Pribadi): data hanya disimpan selama diperlukan. Rekap anonim (posisi, sekolah, kab/kota, tahap akhir) tetap tersimpan di tab Rek_Arsip untuk statistik.</p><div id="ue2"></div>' +
     (admin ? '<button class="btn pri" style="margin-top:12px" id="usv">Simpan</button>' : '<p class="hint">Hanya Admin yang dapat mengubah pengaturan ini.</p>') + '</div>';
-  if ($('usv')) $('usv').onclick = function () { var b = this; busy(b, true); saveBoot(call('rekPengaturanSimpan', { pengaturan: { alamat: $('ua').value, kontak: $('uk').value, bolehPindah: $('up').checked, retensi: $('ur').value } })).then(function () { busy(b, false); }).catch(function (e) { busy(b, false); errBox('ue2', e); }); };
+  if ($('usv')) $('usv').onclick = function () { var b = this; busy(b, true); saveBoot(call('rekPengaturanSimpan', { pengaturan: { alamat: $('ua').value, kontak: $('uk').value, bolehPindah: $('up').checked, retensi: $('ur').value, meet: $('um').checked, undangan: $('uu').checked, ambangInggris: $('ub').value } })).then(function () { busy(b, false); }).catch(function (e) { busy(b, false); errBox('ue2', e); }); };
 }
 </script>
 

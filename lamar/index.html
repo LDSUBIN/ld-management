@@ -6,6 +6,143 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pendaftaran Magang · DoubleTree by Hilton Surabaya</title>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script>
+/**
+ * Rapi — tidy applicant-written Indonesian text (shared by the server and the applicant page; ES5, no dependencies).
+ *  rapiNama('ARIEF ROCHMANHAKIM', dict)  -> 'Arief Rochman Hakim'   (dict = name-token set; splitting is optional)
+ *  rapiInstitusi('smkn 6 sby')            -> 'SMK Negeri 6 Sby'
+ *  rapiJudul('lomba KOMPETENSI siswa')    -> 'Lomba Kompetensi Siswa'
+ *  rapiKalimat('SAYA INGIN BELAJAR di hilton') -> 'Saya ingin belajar di Hilton.'
+ * Rules follow EYD V / PUEBI: capitalise each word of names and titles, keep conjunctions/prepositions lowercase inside titles,
+ * keep acronyms uppercase, sentence case for free text, no space before punctuation and one space after.
+ */
+var RAPI_AKRONIM = ('SMK SMA SMP SD MA MAN MAS MTS MI SMKN SMAN PGRI NU IT TI TKJ DKV RPL TKR TITL TAV TPM AKL OTKP BDP MPLB TBSM ULW PH UPW APH ' +
+  'OSIS MPK HIMA BEM UKM DPM BEMF PMR KIR PKS PKL LKS LKSN BNSP LSP HACCP K3 MICE F&B FB FO HK HR HRD IT POS SOP PT CV UD UMKM BUMN ' +
+  'ITS ITB IPB UGM UI UNAIR UNESA UPN UIN UNS UNDIP UB UMM UMS UNEJ UTM UBAYA UKWMS UKP UPH ITATS STIE STIKOM STP STIPRAM NHI HI LPK LKP BLK BPS ' +
+  'D3 D4 S1 S2 SMKS SMAS TOEFL TOEIC IELTS CEFR MS PC AC DIY KPI USA UK SGD USD IDR WIB WITA WIT').split(' ');
+var RAPI_KECIL = ['dan', 'atau', 'di', 'ke', 'dari', 'yang', 'untuk', 'pada', 'dengan', 'serta', 'dalam', 'oleh', 'bagi', 'tentang', 'antara', 'of', 'and', 'the', 'for', 'in', 'on', 'at', 'to', 'a', 'an', 'as', 'by'];
+var RAPI_PARTIKEL_NAMA = ['bin', 'binti', 'van', 'de', 'der', 'den', 'von', 'da', 'di', 'la', 'le', 'el', 'al'];
+var RAPI_PROPER = { 'hilton': 'Hilton', 'doubletree': 'DoubleTree', 'surabaya': 'Surabaya', 'indonesia': 'Indonesia', 'bali': 'Bali', 'jakarta': 'Jakarta',
+  'jawa': 'Jawa', 'timur': 'Timur', 'inggris': 'Inggris', 'english': 'English', 'mandarin': 'Mandarin', 'jepang': 'Jepang', 'korea': 'Korea', 'arab': 'Arab',
+  'microsoft': 'Microsoft', 'excel': 'Excel', 'word': 'Word', 'powerpoint': 'PowerPoint', 'canva': 'Canva', 'instagram': 'Instagram', 'tiktok': 'TikTok',
+  'youtube': 'YouTube', 'google': 'Google', 'opera': 'Opera', 'whatsapp': 'WhatsApp', 'linkedin': 'LinkedIn', 'photoshop': 'Photoshop', 'autocad': 'AutoCAD' };
+var RAPI_SINGKATAN_INST = [
+  [/^smkn\b\.?/i, 'SMK Negeri'], [/^sman\b\.?/i, 'SMA Negeri'], [/^smpn\b\.?/i, 'SMP Negeri'], [/^smks\b\.?/i, 'SMK Swasta'],
+  [/^man\b\.?(?=\s*\d)/i, 'MAN'], [/^univ\b\.?/i, 'Universitas'], [/^poltekpar\b\.?/i, 'Politeknik Pariwisata'], [/^poltek\b\.?/i, 'Politeknik'],
+  [/^polinema\b/i, 'Politeknik Negeri Malang'], [/^akpar\b\.?/i, 'Akademi Pariwisata'], [/^stp\b\.?(?=\s)/i, 'Sekolah Tinggi Pariwisata']];
+// parts that are almost always the second half of ONE Javanese/Indonesian given name (never split before them)
+var RAPI_SUFIKS = ['sari', 'wati', 'yati', 'yanti', 'ningsih', 'ningrum', 'ningtyas', 'ningtias', 'wan', 'wati', 'iyah', 'ningdyah', 'nita', 'ningtiyas', 'ning'];
+var RAPI_PREFIKS = ['nur', 'sri', 'tri', 'dwi', 'eka', 'abd', 'abdul', 'abdur', 'abdi', 'catur', 'panca', 'nurul', 'siti', 'dian', 'putri', 'putra', 'muh', 'moch', 'mochamad', 'mohammad', 'muhammad'];
+
+function rapiSpasi_(s) {
+  return String(s == null ? '' : s).replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ')
+    .replace(/\s+([,.;:!?)])/g, '$1').replace(/([(])\s+/g, '$1').replace(/([,;:!?])(?=[^\s\d)])/g, '$1 ').trim();
+}
+function rapiKapital_(w) {                     // one word: 'ma'ruf' -> "Ma'ruf", 'al-fatih' -> 'Al-Fatih'
+  return w.split('-').map(function (p) { return p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : p; }).join('-');
+}
+function rapiSemuaKapital_(s) { var l = s.replace(/[^A-Za-z]/g, ''); return l.length >= 4 && l.replace(/[^A-Z]/g, '').length / l.length > 0.7; }
+function rapiAkronim_(w) {
+  var u = w.toUpperCase().replace(/[.,]$/, ''), tail = w.slice(u.length);
+  if (RAPI_AKRONIM.indexOf(u) >= 0) return u + tail;
+  if (/^(X{0,3})(IX|IV|V?I{0,3})$/i.test(u) && u.length && u.length <= 4) return u + tail;  // Roman numerals I–XII…
+  return null;
+}
+/** Title-style words (institution, department, achievement, role). */
+function rapiJudul(s, opts) {
+  s = rapiSpasi_(s); if (!s) return s;
+  var allCaps = rapiSemuaKapital_(s);
+  return s.split(' ').map(function (w, i) {
+    var a = rapiAkronim_(w);
+    if (a) return a;
+    if (!allCaps && /^[A-Z0-9&]{2,5}$/.test(w) && /[A-Z]/.test(w)) return w;   // writer's own acronym (e.g. YPM, SMKS)
+    var low = w.toLowerCase();
+    if (RAPI_PROPER[low]) return RAPI_PROPER[low];
+    if (i > 0 && RAPI_KECIL.indexOf(low) >= 0) return low;
+    if (/^\d/.test(w)) return low;
+    return rapiKapital_(w);
+  }).join(' ');
+}
+function rapiInstitusi(s) {
+  s = rapiSpasi_(s);
+  for (var i = 0; i < RAPI_SINGKATAN_INST.length; i++) s = s.replace(RAPI_SINGKATAN_INST[i][0], RAPI_SINGKATAN_INST[i][1]);
+  return rapiJudul(s);
+}
+/** Free text: sentence case, fix ALL CAPS, punctuation spacing, final period. */
+function rapiKalimat(s, akhiriTitik) {
+  s = rapiSpasi_(s); if (!s) return s;
+  if (rapiSemuaKapital_(s)) s = s.toLowerCase();
+  s = s.split(' ').map(function (w) {
+    var core = w.replace(/^[("']+|[)"'.,;:!?]+$/g, ''), low = core.toLowerCase();
+    if (!core) return w;
+    var a = RAPI_AKRONIM.indexOf(core.toUpperCase()) >= 0 && core.length > 1 ? core.toUpperCase() : (RAPI_PROPER[low] || null);
+    return a ? w.replace(core, a) : w;
+  }).join(' ');
+  s = s.replace(/(^|[.!?]\s+)([a-z])/g, function (m, p, c) { return p + c.toUpperCase(); });
+  if (akhiriTitik && /[A-Za-z0-9)]$/.test(s)) s += '.';
+  return s;
+}
+function rapiKelas(s) {
+  s = rapiSpasi_(s); if (!s) return s;
+  var m = /^(?:kelas\s*)?(x{0,1}i{0,3}|xii|xi|x|10|11|12|13)$/i.exec(s);
+  if (m) return /^\d+$/.test(m[1]) ? 'Kelas ' + m[1] : m[1].toUpperCase();
+  m = /^(?:smt|sem|semester)\.?\s*(\d{1,2})$/i.exec(s);
+  if (m) return 'Semester ' + m[1];
+  return rapiJudul(s);
+}
+function rapiEmail(s) { return rapiSpasi_(s).replace(/\s/g, '').toLowerCase(); }
+
+/** Split a glued name token into two known name tokens, only when confident. */
+function rapiPisahNama_(w, dict) {
+  var low = w.toLowerCase();
+  if (!dict || low.length < 9 || dict[low] || /[^a-z]/.test(low)) return null;
+  var best = null;
+  for (var i = 4; i <= low.length - 4; i++) {
+    var a = low.slice(0, i), b = low.slice(i);
+    if (!dict[a] || !dict[b]) continue;
+    if (RAPI_SUFIKS.indexOf(b) >= 0 || RAPI_PREFIKS.indexOf(a) >= 0) continue;
+    var score = Math.min(dict[a], dict[b]);
+    if (!best || score > best.s) best = { s: score, a: a, b: b };
+  }
+  return best && best.s >= 2 ? [best.a, best.b] : null;
+}
+/** Person name. dict = {token: frequency} or null; noSplit = applicant chose to keep the original spelling. */
+function rapiNama(s, dict, noSplit) {
+  s = rapiSpasi_(s).replace(/[^A-Za-z.'\- ]/g, '').replace(/\s+/g, ' ').trim();
+  if (!s) return s;
+  var out = [];
+  s.split(' ').forEach(function (w, i) {
+    var parts = (!noSplit && rapiPisahNama_(w, dict)) || [w];
+    parts.forEach(function (p) {
+      var low = p.toLowerCase();
+      if (out.length && RAPI_PARTIKEL_NAMA.indexOf(low) >= 0 && low !== 'al') { out.push(low); return; }
+      if (/^[a-z]\.?$/i.test(p)) { out.push(p.charAt(0).toUpperCase() + '.'); return; }   // initials: "m" -> "M."
+      out.push(rapiKapital_(p));
+    });
+  });
+  return out.join(' ');
+}
+/** Apply all rules to the application object in place. Returns a list of {field, dari, jadi} for changed name splits. */
+function rapiLamaran(d, dict) {
+  var off = d.rapiOff || {};
+  d.nama = rapiNama(d.nama, dict, off.nama);
+  d.panggilan = rapiNama(d.panggilan, null, true);
+  if (d.wali) d.wali = rapiNama(d.wali, dict, off.wali);
+  d.email = rapiEmail(d.email);
+  d.institusi = rapiInstitusi(d.institusi);
+  d.jurusan = rapiJudul(d.jurusan);
+  d.kelas = rapiKelas(d.kelas);
+  (d.organisasi || []).forEach(function (o) { o.nama = rapiInstitusi(o.nama); o.peran = rapiJudul(o.peran); });
+  (d.pengalaman || []).forEach(function (o) { o.tempat = rapiJudul(o.tempat); o.posisi = rapiJudul(o.posisi); o.uraian = rapiKalimat(o.uraian, true); });
+  (d.prestasi || []).forEach(function (o) { o.nama = rapiJudul(o.nama); o.peringkat = rapiJudul(o.peringkat); });
+  (d.bahasa || []).forEach(function (o) { o.bahasa = rapiJudul(o.bahasa); });
+  (d.sertifikat || []).forEach(function (o) { o.nama = rapiJudul(o.nama); o.penerbit = rapiInstitusi(o.penerbit); });
+  d.keterampilan = rapiKalimat(d.keterampilan, false);
+  d.motivasi = rapiKalimat(d.motivasi, true);
+  return d;
+}
+
+</script>
 <script>window.API_URL = "https://script.google.com/macros/s/AKfycbyWah8taeA0Gq319AT5ZqkT75uZbceAn6ZOTb3krGZxFQFqX37iDOrAzRkAhcJwlUKh/exec";</script>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14213d">
@@ -23,13 +160,12 @@ button,input,select,textarea{font:inherit;color:inherit}a{color:var(--navy2)}.hi
 h2{font-size:20px;margin:0 0 4px;line-height:1.25}h3{font-size:16px;margin:18px 0 6px}
 .sub{color:var(--ink2);font-size:14px;margin:0 0 6px}
 label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin:14px 0 5px}
-label .opt{font-weight:500;color:var(--mut)}
 input,select,textarea{width:100%;border:1px solid #d5dae5;border-radius:12px;padding:12px 13px;background:#fff;outline:none;font-size:16px;transition:border-color .15s,box-shadow .15s}
 input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(44,82,130,.15)}
 textarea{min-height:88px;resize:vertical}
 .hint{font-size:13px;color:var(--mut);margin-top:5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;flex:1 1 120px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;flex:1 1 120px}.seg.col{flex-direction:column;flex-wrap:nowrap}.seg.col label{flex:0 0 auto}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;border:1.5px solid #d5dae5;border-radius:12px;padding:8px 10px;font-weight:600;color:var(--ink2);cursor:pointer;background:#fff;font-size:15px}
 .seg input:checked+span{border-color:var(--navy);background:#eef3fb;color:var(--navy)}
@@ -55,9 +191,20 @@ textarea{min-height:88px;resize:vertical}
 .sekilas h4{margin:16px 0 6px;font-size:15px;color:var(--navy)}.sekilas p{margin:8px 0;font-size:15px}.sekilas ol{padding-left:20px;margin:6px 0}.sekilas li{margin:6px 0;font-size:15px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);margin-top:14px;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--navy)}
-.rep{border:1px solid var(--line);border-radius:14px;padding:4px 14px 14px;margin-top:10px;position:relative;background:#fcfdff}
+.rep{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px;position:relative;background:#fff}
+.opt-b{display:inline-block;vertical-align:middle;margin-left:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);background:#eef1f7;border-radius:6px;padding:1px 6px;line-height:1.5}
+.sec{margin-top:18px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fbfcfe}
+.sec>.sh{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,#eef3fb,#f7f9fd);border-bottom:1px solid var(--line)}
+.sec>.sh .ic{width:32px;height:32px;border-radius:10px;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
+.sec>.sh b{font-size:15px;line-height:1.25;display:block}.sec>.sh small{display:block;font-size:12.5px;color:var(--mut);font-weight:500}
+.sec>.sb{padding:4px 14px 14px}.sec>.sb>label:first-child{margin-top:10px}
+.sec .empty{font-size:13.5px;color:var(--mut);margin:12px 0 0}
+.fixed{display:flex;align-items:center;gap:8px;border:1px solid #d5dae5;border-radius:12px;padding:12px 13px;background:#f4f6fa;font-weight:600;color:var(--ink2)}
+.sug{font-size:13px;color:#17663f;background:#e6f4ed;border-radius:10px;padding:7px 10px;margin-top:6px}.sug a{color:#17663f;font-weight:650}
+.rel{display:flex;gap:8px;align-items:center;font-weight:500;font-size:14px;margin-top:12px;color:var(--ink)}.rel input{width:20px;height:20px;flex:none;accent-color:var(--navy);margin:0}
 .rep .x{position:absolute;right:6px;top:6px;border:0;background:none;color:var(--mut);font-size:22px;cursor:pointer;padding:4px 8px}
-.rep .star{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;font-weight:600;color:#8a5a12}
+.rep .star{display:flex;align-items:center;justify-content:flex-start;gap:8px;margin-top:12px;font-size:14px;font-weight:600;color:#8a5a12;text-align:left}
+.rep .star input{width:20px;height:20px;flex:none;margin:0;accent-color:#b08d57}
 .add{margin-top:10px;width:100%;border:1.5px dashed #c5ccdb;background:#fff;border-radius:12px;padding:11px;font-weight:650;color:var(--navy2);cursor:pointer}
 .photo{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:10px}
 .photo .pv{width:180px;height:240px;border-radius:16px;background:#eef1f7 center/cover no-repeat;border:2px dashed #c5ccdb;display:grid;place-items:center;color:var(--mut);font-size:13px;text-align:center;padding:10px}
@@ -68,6 +215,10 @@ textarea{min-height:88px;resize:vertical}
 .tips{font-size:13.5px;color:var(--ink2);padding-left:18px;margin:6px 0 0}
 /* papi */
 .qhead{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-weight:700}
+.eq{border:1px solid var(--line);border-radius:12px;background:#fbfcfe;padding:12px 14px;margin-top:12px;font-size:15px;white-space:pre-line}
+.aud{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;background:#f7f9fd;padding:12px 14px;margin-top:12px}
+.aud button{width:48px;height:48px;border-radius:50%;border:0;background:var(--navy);color:#fff;font-size:20px;cursor:pointer;flex:none}.aud button:disabled{opacity:.45}
+.tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy2);background:#eef3fb;border-radius:6px;padding:2px 8px}
 .bar{flex:1;height:8px;border-radius:9px;background:#e1e5ee;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--navy),var(--navy2));transition:width .2s}
 .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid #d5dae5;border-radius:16px;background:#fff;padding:16px;margin-top:12px;cursor:pointer;font-size:16px;line-height:1.45;min-height:84px;transition:border-color .1s,background .1s}
 .opt b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eef1f7;color:var(--ink2);font-size:14px}
@@ -159,15 +310,17 @@ function aksiJadwal(id, aksi) {
 /* ====== application form (?b=) ====== */
 var INFO = null, WIL = null, D = null, FOTO = '', STEP = 0, QI = 0, T0 = Date.now();
 var KEY = 'rek.' + BK, KEYF = 'rek.' + BK + '.foto';
-function blank() { return { organisasi: [{}], pengalaman: [], prestasi: [{}], bahasa: [{ bahasa: 'Inggris' }], sertifikat: [], unggulan: 0, papi: '', papiDetik: 0, mulai: Date.now() }; }
-function load() { try { D = JSON.parse(LS.get(KEY) || 'null'); } catch (e) { D = null; } D = D || blank(); FOTO = LS.get(KEYF) || ''; }
+function blank() { return { organisasi: [], pengalaman: [], prestasi: [], bahasa: [{ bahasa: 'Inggris' }], sertifikat: [], unggulan: 0, papi: '', papiDetik: 0, mulai: Date.now(), rapiOff: {} }; }
+function load() { try { D = JSON.parse(LS.get(KEY) || 'null'); } catch (e) { D = null; } D = D || blank(); FOTO = LS.get(KEYF) || ''; fixBahasa(); }
+function fixBahasa() {   // English is always the first, fixed language row
+  var b = (D.bahasa || []).filter(function (x) { return x && String(x.bahasa || '').trim().toLowerCase() !== 'inggris'; });
+  var en = (D.bahasa || []).filter(function (x) { return x && String(x.bahasa || '').trim().toLowerCase() === 'inggris'; })[0] || {};
+  D.bahasa = [{ bahasa: 'Inggris', tingkat: en.tingkat || '' }].concat(b); D.rapiOff = D.rapiOff || {};
+}
 var saveT = null;
 function save() { D.diubah = Date.now(); LS.set(KEY, JSON.stringify(D)); var s = $('saved'); if (s) s.textContent = '✓ Tersimpan otomatis di perangkat ini'; }
 function steps() {
-  var s = ['kelayakan', 'diri', 'posisi', 'pendidikan', 'riwayat', 'foto'];
-  if (INFO.batch.papi) s.push('papi');
-  s.push('kirim');
-  return s;
+  return ['kelayakan', 'diri', 'posisi', 'pendidikan', 'riwayat', 'foto', 'papi', 'inggris', 'kirim'];
 }
 function applyPage() {
   call('rekPublikInfo', { b: BK }).then(function (info) {
@@ -180,7 +333,7 @@ function welcome() {
   var b = INFO.batch, has = D.diubah;
   root('<div class="card"><h2>Pendaftaran ' + esc(b.nama) + '</h2>' +
     '<p class="sub">Periode magang ' + esc(tgl(b.mulai)) + ' – ' + esc(tgl(b.selesai)) + (b.ditutup ? '. Pendaftaran ditutup ' + esc(tgl(b.ditutup)) + '.' : '.') + '</p>' +
-    '<h3>Yang perlu kamu siapkan</h3><ul class="tips"><li>Waktu sekitar ' + (b.papi ? '35–45' : '15–20') + ' menit dan koneksi internet.</li><li>Nomor WhatsApp aktif (untuk undangan wawancara).</li><li>Daftar kegiatan, pengalaman, dan prestasimu.</li><li>Foto wajah yang jelas (selfie atau dari galeri).</li>' + (b.papi ? '<li>Tes preferensi kerja (90 pasang pernyataan, ±20–25 menit).</li>' : '') + '</ul>' +
+    '<h3>Yang perlu kamu siapkan</h3><ul class="tips"><li>Waktu sekitar 60 menit, koneksi internet, dan <b>earphone/speaker</b> (ada soal mendengarkan).</li><li>Nomor WhatsApp aktif (untuk undangan wawancara).</li><li>Daftar kegiatan, pengalaman, dan prestasimu.</li><li>Foto wajah yang jelas (selfie atau dari galeri).</li><li>Tes preferensi kerja (90 pasang pernyataan, ±20–25 menit).</li><li>Tes Bahasa Inggris perhotelan (20 soal, ±20 menit).</li></ul>' +
     '<div class="msg info">Kamu <b>tidak perlu</b> mengunggah KTP, KK, atau dokumen identitas lain di sini. Isianmu tersimpan otomatis di perangkat ini, jadi aman bila halaman tertutup.</div>' +
     '<button class="btn pri block" style="margin-top:16px" onclick="go(' + (has ? (D.step || 0) : 0) + ')">' + (has ? 'Lanjutkan isian' : 'Mulai mendaftar') + '</button>' +
     (has ? '<button class="btn ghost block" style="margin-top:6px" onclick="if(confirm(\'Hapus isian di perangkat ini dan mulai dari awal?\')){LS.del(KEY);LS.del(KEYF);load();welcome();}">Mulai dari awal</button>' : '') +
@@ -191,7 +344,7 @@ function welcome() {
 function resume() {
   $('rm').innerHTML = '<div class="msg info"><span class="spin"></span> Memuat…</div>';
   call('rekPublikDraf', { b: BK, aksi: 'muat', kode: $('rk').value.trim(), wa: $('rw').value }).then(function (r) {
-    D = Object.assign(blank(), r.data || {}); D.drafKode = r.kode; save(); go(D.step || 0);
+    D = Object.assign(blank(), r.data || {}); fixBahasa(); D.drafKode = r.kode; save(); go(D.step || 0);
   }).catch(function (e) { $('rm').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function frame(title, sub, body, opts) {
@@ -212,12 +365,51 @@ function err(m) { if (SILENT) { SILENT_MSG = m; return false; } $('em').innerHTM
 function bindAuto() {
   document.querySelectorAll('#root input, #root select, #root textarea').forEach(function (el) {
     el.addEventListener(el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () { clearTimeout(saveT); saveT = setTimeout(function () { collect(); save(); }, 400); });
+    var kind = rapiKind(el.id);
+    if (kind) el.addEventListener('blur', function () { tidy(el, kind); });
   });
+}
+/* tidy applicant text on blur (EYD); names are split with the server dictionary when confident */
+function rapiKind(id) {
+  if (id === 'nama' || id === 'wali') return 'nama';
+  if (id === 'panggilan') return 'panggilan';
+  if (id === 'institusi' || /^organisasi_\d+_nama$|^sertifikat_\d+_penerbit$/.test(id)) return 'inst';
+  if (id === 'jurusan' || /_(peran|tempat|posisi|peringkat)$/.test(id) || /^(prestasi|sertifikat)_\d+_nama$|^bahasa_\d+_bahasa$/.test(id)) return 'judul';
+  if (id === 'kelas') return 'kelas';
+  if (id === 'email') return 'email';
+  if (id === 'motivasi' || /_uraian$/.test(id)) return 'kalimat';
+  if (id === 'keterampilan') return 'kalimat0';
+  return '';
+}
+var NAMA = null;
+function loadNama() { if (NAMA) return Promise.resolve(NAMA); return fetch('nama.json', { cache: 'force-cache' }).then(function (r) { return r.json(); }).then(function (j) { NAMA = j; return j; }).catch(function () { return null; }); }
+function tidy(el, kind) {
+  var v0 = el.value, out;
+  if (!v0.trim()) return;
+  if (kind === 'nama') {
+    out = rapiNama(v0, null, true);
+    loadNama().then(function (dict) {
+      var split = rapiNama(v0, dict, false), box = $(el.id + '_sug');
+      if (!box) { box = document.createElement('div'); box.id = el.id + '_sug'; el.parentNode.insertBefore(box, el.nextSibling); }
+      if (split !== out && !D.rapiOff[el.id]) {
+        el.value = split; D[el.id] = split; save();
+        box.className = 'sug'; box.innerHTML = 'Nama ditulis menjadi <b>' + esc(split) + '</b>. <a href="#" id="' + el.id + '_keep">Gunakan ejaan saya: ' + esc(out) + '</a>';
+        $(el.id + '_keep').onclick = function (e) { e.preventDefault(); D.rapiOff[el.id] = true; el.value = out; D[el.id] = out; save(); box.className = ''; box.innerHTML = ''; };
+      } else { box.className = ''; box.innerHTML = ''; }
+    });
+  } else if (kind === 'panggilan') out = rapiNama(v0, null, true);
+  else if (kind === 'inst') out = rapiInstitusi(v0);
+  else if (kind === 'judul') out = rapiJudul(v0);
+  else if (kind === 'kelas') out = rapiKelas(v0);
+  else if (kind === 'email') out = rapiEmail(v0);
+  else if (kind === 'kalimat') out = rapiKalimat(v0, true);
+  else if (kind === 'kalimat0') out = rapiKalimat(v0, false);
+  if (out !== undefined && out !== v0) { el.value = out; collect(); save(); }
 }
 function go(i) {
   if (STEP !== i && $('nx')) collect();
   STEP = Math.max(0, Math.min(i, steps().length - 1)); D.step = STEP; save();
-  ({ kelayakan: sKelayakan, diri: sDiri, posisi: sPosisi, pendidikan: sPendidikan, riwayat: sRiwayat, foto: sFoto, papi: sPapi, kirim: sKirim })[steps()[STEP]]();
+  ({ kelayakan: sKelayakan, diri: sDiri, posisi: sPosisi, pendidikan: sPendidikan, riwayat: sRiwayat, foto: sFoto, papi: sPapi, inggris: sInggris, kirim: sKirim })[steps()[STEP]]();
   bindAuto();
 }
 function next() { collect(); save(); var ok = VALID[steps()[STEP]] ? VALID[steps()[STEP]]() : true; if (ok !== false) go(STEP + 1); }
@@ -259,10 +451,15 @@ var VALID = {
     if (!/^\d{4}-\d{2}$/.test(D.lulus)) return err('Isi perkiraan bulan dan tahun lulus.');
   },
   riwayat: function () {
+    if (!D.bahasa[0].tingkat) return err('Pilih tingkat kemampuan Bahasa Inggris-mu.');
+    var j = (D.pengalaman || []).map(function (x) { return x.jenis; });
+    if (D.pernahMagang === 'Ya' && j.indexOf('Magang') < 0) return err('Kamu menjawab pernah magang di bidang yang sama. Tambahkan pengalaman magang itu di bagian Pengalaman.');
+    if (D.pernahKerja === 'Ya' && !j.some(function (x) { return /^Kerja/.test(x || ''); })) return err('Kamu menjawab pernah bekerja di bidang yang sama. Tambahkan pengalaman kerja itu di bagian Pengalaman.');
     if ((D.motivasi || '').length < 20) return err('Ceritakan motivasimu minimal 1–2 kalimat.');
   },
   foto: function () { if (!FOTO) return err('Unggah foto wajah terlebih dahulu.'); },
-  papi: function () { if (!/^[ab]{90}$/.test(D.papi)) { QI = D.papi.length; return err('Selesaikan tes terlebih dahulu.'); } }
+  papi: function () { if (!/^[ab]{90}$/.test(D.papi)) { QI = D.papi.length; return err('Selesaikan tes terlebih dahulu.'); } },
+  inggris: function () { if (!engSelesai()) return err('Selesaikan tes Bahasa Inggris terlebih dahulu.'); }
 };
 function stop(m) { if (SILENT) { SILENT_MSG = m; return false; } root('<div class="card"><h2>Terima kasih</h2><div class="msg warn">' + esc(m) + '</div><p class="sub" style="margin-top:12px">Terima kasih atas minatmu pada DoubleTree by Hilton Surabaya.</p><button class="btn block" style="margin-top:12px" onclick="go(0)">Kembali</button></div>'); return false; }
 function waNorm(s) { var d = String(s || '').replace(/\D/g, ''); if (d[0] === '0') d = '62' + d.slice(1); if (d[0] === '8') d = '62' + d; return /^628\d{8,11}$/.test(d) ? d : ''; }
@@ -272,7 +469,7 @@ function sKelayakan() {
   root(frame('Kelayakan', 'Tiga pertanyaan singkat sebelum mulai.',
     '<label>Apakah saat ini kamu sudah atau pernah menikah?</label>' + seg('menikah', ['Belum', 'Sudah'], D.menikah) +
     '<label>Apakah kamu pelajar/mahasiswa aktif hingga periode magang berakhir?</label>' + seg('aktif', ['Ya', 'Tidak'], D.aktif) +
-    (INFO.batch.durasi.length ? '<label>Durasi dan periode magang yang akan kamu jalani</label><div class="seg" style="flex-direction:column">' + INFO.batch.durasi.map(function (x) { return '<label><input type="radio" name="durasi" value="' + esc(x) + '"' + (D.durasi === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : '')));
+    (INFO.batch.durasi.length ? '<label>Durasi dan periode magang yang akan kamu jalani</label><div class="seg col">' + INFO.batch.durasi.map(function (x) { return '<label><input type="radio" name="durasi" value="' + esc(x) + '"' + (D.durasi === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : '')));
 }
 function sDiri() {
   root(frame('Data diri', 'Sesuai kartu identitas. Nomor WhatsApp dipakai untuk undangan wawancara.',
@@ -331,22 +528,30 @@ function sPosisi() {
 }
 function sPendidikan() {
   root(frame('Pendidikan', 'Tulis nama sekolah/kampus secara lengkap, tanpa singkatan.',
-    '<label>Jenjang pendidikan yang sedang dijalani</label><div class="seg" style="flex-direction:column">' + INFO.pendidikan.map(function (x) { return '<label><input type="radio" name="pendidikan" value="' + esc(x) + '"' + (D.pendidikan === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' +
+    '<label>Jenjang pendidikan yang sedang dijalani</label><div class="seg col">' + INFO.pendidikan.map(function (x) { return '<label><input type="radio" name="pendidikan" value="' + esc(x) + '"' + (D.pendidikan === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' +
     '<label>Nama sekolah/kampus</label><input id="institusi" list="instlist" value="' + esc(D.institusi) + '" maxlength="120" placeholder="Contoh: SMK Negeri 6 Surabaya"><datalist id="instlist">' + INFO.institusi.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' +
     '<label>Jurusan</label><input id="jurusan" value="' + esc(D.jurusan) + '" maxlength="80" placeholder="Contoh: Perhotelan, Tata Boga, Akuntansi">' +
-    '<div class="row"><div><label>Kelas/semester <span class="opt">(opsional)</span></label><input id="kelas" value="' + esc(D.kelas) + '" maxlength="20" placeholder="XI / Semester 5"></div><div><label>Perkiraan lulus</label><input id="lulus" type="month" value="' + esc(D.lulus) + '"></div></div>'));
+    '<div class="row"><div><label>Kelas/semester<span class="opt-b">Opsional</span></label><input id="kelas" value="' + esc(D.kelas) + '" maxlength="20" placeholder="XI / Semester 5"></div><div><label>Perkiraan lulus</label><input id="lulus" type="month" value="' + esc(D.lulus) + '"></div></div>'));
 }
 /* repeatable sections */
+function ico(n) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (ICO[n] || '') + '</svg>'; }
+var ICO = {"users": "<path d=\"M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1\"/><circle cx=\"9\" cy=\"7\" r=\"3.5\"/><path d=\"M22 19v-1a4 4 0 0 0-3-3.8M16 3.2a3.5 3.5 0 0 1 0 6.6\"/>", "brief": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2\"/><path d=\"M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18\"/>", "trophy": "<path d=\"M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z\"/><path d=\"M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3\"/>", "chat": "<path d=\"M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z\"/>", "cert": "<rect x=\"4\" y=\"3\" width=\"16\" height=\"13\" rx=\"2\"/><path d=\"M8 8h8M8 11h5\"/><path d=\"M10 16l-1 5 3-2 3 2-1-5\"/>", "tool": "<path d=\"M14.7 6.3a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3l7.7-7.7a4 4 0 0 0-2-2z\"/>", "pen": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z\"/>"};
 var REP = {
-  organisasi: { t: 'Kegiatan & organisasi selama sekolah/kuliah', add: 'Tambah kegiatan', max: 6, f: [['nama', 'Nama organisasi/kegiatan', 'OSIS, HIMA, Pramuka, ekstrakurikuler…'], ['peran', 'Peran/jabatan', 'Anggota, Ketua, Sekretaris…'], ['tahun', 'Tahun', '2025']] },
-  pengalaman: { t: 'Pengalaman magang/kerja/relawan', add: 'Tambah pengalaman', max: 6, f: [['jenis', 'Jenis', ['Magang', 'Kerja', 'Relawan']], ['tempat', 'Tempat', 'Nama hotel/perusahaan/acara'], ['posisi', 'Posisi', 'Contoh: Waiter Trainee'], ['mulai', 'Mulai', 'month'], ['selesai', 'Selesai', 'month'], ['uraian', 'Tugas utama (singkat)', 'textarea']] },
-  prestasi: { t: 'Prestasi', add: 'Tambah prestasi', max: 6, f: [['nama', 'Nama lomba/penghargaan', 'Contoh: Lomba Kompetensi Siswa Bidang Hotel'], ['peringkat', 'Peringkat', 'Juara 1, Finalis, Medali Perak…'], ['tingkat', 'Tingkat', 'TINGKAT'], ['tahun', 'Tahun', '2025']] },
-  bahasa: { t: 'Bahasa asing', add: 'Tambah bahasa', max: 6, f: [['bahasa', 'Bahasa', 'Inggris, Mandarin, Jepang…'], ['tingkat', 'Kemampuan', ['Dasar', 'Menengah', 'Mahir']]] },
-  sertifikat: { t: 'Sertifikat/pelatihan', add: 'Tambah sertifikat', max: 5, f: [['nama', 'Nama sertifikat', 'Contoh: Sertifikat Kompetensi BNSP Food & Beverage Service'], ['penerbit', 'Penerbit', 'LSP/lembaga'], ['tahun', 'Tahun', '2025']] }
+  organisasi: { t: 'Kegiatan & organisasi', s: 'OSIS, HIMA, Pramuka, ekstrakurikuler, kepanitiaan', ic: 'users', add: 'Tambah kegiatan', max: 6, f: [['nama', 'Nama organisasi/kegiatan', 'OSIS, HIMA, Pramuka, ekstrakurikuler…'], ['peran', 'Peran/jabatan', 'Anggota, Ketua, Sekretaris…'], ['tahun', 'Tahun', '2025']] },
+  pengalaman: { t: 'Pengalaman', s: 'Magang, kerja paruh waktu/penuh waktu, relawan', ic: 'brief', add: 'Tambah pengalaman', max: 6, f: [['jenis', 'Jenis', ['Magang', 'Kerja paruh waktu', 'Kerja penuh waktu', 'Relawan']], ['tempat', 'Tempat', 'Nama hotel/perusahaan/acara'], ['posisi', 'Posisi', 'Contoh: Waiter Trainee'], ['mulai', 'Mulai', 'month'], ['selesai', 'Selesai', 'month'], ['uraian', 'Tugas utama (singkat)', 'textarea']] },
+  prestasi: { t: 'Prestasi', s: 'Lomba, penghargaan, juara', ic: 'trophy', add: 'Tambah prestasi', max: 6, f: [['nama', 'Nama lomba/penghargaan', 'Contoh: Lomba Kompetensi Siswa Bidang Hotel'], ['peringkat', 'Peringkat', 'Juara 1, Finalis, Medali Perak…'], ['tingkat', 'Tingkat', 'TINGKAT'], ['tahun', 'Tahun', '2025']] },
+  bahasa: { t: 'Kemampuan bahasa', s: 'Bahasa Inggris wajib diisi, bahasa asing lain boleh ditambah', ic: 'chat', wajib: true, add: 'Tambah bahasa asing lainnya', max: 6, f: [['bahasa', 'Bahasa', 'Mandarin, Jepang, Arab…'], ['tingkat', 'Kemampuan', ['Dasar', 'Menengah', 'Mahir']]] },
+  sertifikat: { t: 'Sertifikat & pelatihan', s: 'Sertifikat kompetensi, kursus, pelatihan', ic: 'cert', add: 'Tambah sertifikat', max: 5, f: [['nama', 'Nama sertifikat', 'Contoh: Sertifikat Kompetensi BNSP Food & Beverage Service'], ['penerbit', 'Penerbit', 'LSP/lembaga'], ['tahun', 'Tahun', '2025']] }
 };
 function repHtml(key) {
   var c = REP[key], arr = D[key] || [];
-  return '<h3>' + esc(c.t) + ' <span class="opt" style="font-weight:500;color:var(--mut);font-size:13px">(opsional)</span></h3><div id="rep_' + key + '">' + arr.map(function (o, i) {
+  var head = '<div class="sh"><span class="ic">' + ico(c.ic) + '</span><div><b>' + esc(c.t) + (c.wajib ? '' : '<span class="opt-b">Opsional</span>') + '</b><small>' + esc(c.s) + '</small></div></div>';
+  return '<section class="sec">' + head + '<div class="sb"><div id="rep_' + key + '">' + (arr.length ? '' : '<p class="empty">Belum ada. Lewati bila tidak ada.</p>') + arr.map(function (o, i) {
+    if (key === 'bahasa' && i === 0) {
+      return '<div class="rep"><label>Bahasa</label><div class="fixed">Bahasa Inggris <span class="opt-b" style="background:#fdecea;color:#8e2a1f">Wajib</span></div>' +
+        '<label>Kemampuan</label><select id="bahasa_0_tingkat"><option value="">Pilih tingkat</option>' + ['Dasar', 'Menengah', 'Mahir'].map(function (x) { return '<option' + (x === o.tingkat ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>' +
+        '<div class="hint">Dasar: kalimat sederhana · Menengah: percakapan sehari-hari · Mahir: lancar dalam situasi kerja.</div></div>';
+    }
     return '<div class="rep"><button type="button" class="x" aria-label="Hapus" onclick="repDel(\'' + key + '\',' + i + ')">×</button>' + c.f.map(function (f) {
       var id = key + '_' + i + '_' + f[0], val = o[f[0]] || '', inp;
       if (Array.isArray(f[2])) inp = '<select id="' + id + '"><option value=""></option>' + f[2].map(function (x) { return '<option' + (x === val ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>';
@@ -355,25 +560,29 @@ function repHtml(key) {
       else if (f[2] === 'textarea') inp = '<textarea id="' + id + '" maxlength="300">' + esc(val) + '</textarea>';
       else inp = '<input id="' + id + '" value="' + esc(val) + '" placeholder="' + esc(f[2]) + '" maxlength="' + (f[0] === 'tahun' ? 4 : 120) + '"' + (f[0] === 'tahun' ? ' inputmode="numeric"' : '') + '>';
       return '<label>' + esc(f[1]) + '</label>' + inp;
-    }).join('') + (key === 'prestasi' ? '<label class="star"><input type="radio" name="unggulan" value="' + i + '"' + (Number(D.unggulan) === i ? ' checked' : '') + '> ⭐ Ini prestasi paling saya banggakan</label>' : '') + '</div>';
-  }).join('') + '</div>' + (arr.length < c.max ? '<button type="button" class="add" onclick="repAdd(\'' + key + '\')">+ ' + esc(c.add) + '</button>' : '');
+    }).join('') + (key === 'prestasi' ? '<label class="star"><input type="radio" name="unggulan" value="' + i + '"' + (Number(D.unggulan) === i ? ' checked' : '') + '><span>Prestasi yang paling saya banggakan</span></label>' : '') +
+      (key === 'pengalaman' ? '<label class="rel"><input type="checkbox" id="pengalaman_' + i + '_relevan"' + (o.relevan ? ' checked' : '') + '><span>Relevan dengan posisi yang saya lamar</span></label>' : '') + '</div>';
+  }).join('') + '</div>' + (arr.length < c.max ? '<button type="button" class="add" onclick="repAdd(\'' + key + '\')">+ ' + esc(c.add) + '</button>' : '') + '</div></section>';
 }
 function collectRep() {
   Object.keys(REP).forEach(function (key) {
     var arr = D[key] || [];
-    arr.forEach(function (o, i) { REP[key].f.forEach(function (f) { var e = $(key + '_' + i + '_' + f[0]); if (e) o[f[0]] = e.value.trim(); }); });
+    arr.forEach(function (o, i) {
+      REP[key].f.forEach(function (f) { var e = $(key + '_' + i + '_' + f[0]); if (e) o[f[0]] = e.value.trim(); });
+      if (key === 'pengalaman' && $('pengalaman_' + i + '_relevan')) o.relevan = $('pengalaman_' + i + '_relevan').checked;
+    });
   });
   var u = r('unggulan'); if (u !== '') D.unggulan = Number(u);
 }
 function repAdd(k) { collectRep(); (D[k] = D[k] || []).push(k === 'pengalaman' ? { jenis: 'Magang' } : {}); save(); sRiwayat(); bindAuto(); }
-function repDel(k, i) { collectRep(); D[k].splice(i, 1); if (k === 'prestasi' && Number(D.unggulan) >= D[k].length) D.unggulan = 0; save(); sRiwayat(); bindAuto(); }
+function repDel(k, i) { if (k === 'bahasa' && i === 0) return; collectRep(); D[k].splice(i, 1); if (k === 'prestasi' && Number(D.unggulan) >= D[k].length) D.unggulan = 0; save(); sRiwayat(); bindAuto(); }
 function sRiwayat() {
   var y = window.scrollY;
   root(frame('Pengalaman & prestasi', 'Bagian ini menjadi CV-mu. Tulis yang paling menonjol, singkat dan jelas.',
     repHtml('organisasi') + repHtml('pengalaman') + repHtml('prestasi') + repHtml('bahasa') + repHtml('sertifikat') +
-    '<h3>Keterampilan lain <span class="opt" style="font-weight:500;color:var(--mut);font-size:13px">(opsional)</span></h3><textarea id="keterampilan" maxlength="300" placeholder="Contoh: Microsoft Excel, desain Canva, barista dasar">' + esc(D.keterampilan) + '</textarea>' +
-    '<h3>Motivasi</h3><textarea id="motivasi" maxlength="600" placeholder="Mengapa kamu ingin magang di DoubleTree by Hilton Surabaya pada posisi ini?">' + esc(D.motivasi) + '</textarea>' +
-    '<label>Dari mana kamu mengetahui program ini?</label><select id="sumber">' + ['', 'Sekolah/kampus', 'Teman/keluarga', 'Instagram', 'LinkedIn', 'MagangHub', 'Lainnya'].map(function (x) { return '<option' + (x === D.sumber ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select>'));
+    '<section class="sec"><div class="sh"><span class="ic">' + ico('tool') + '</span><div><b>Keterampilan lain<span class="opt-b">Opsional</span></b><small>Aplikasi, alat, atau keahlian praktis</small></div></div><div class="sb"><textarea id="keterampilan" maxlength="300" style="margin-top:12px" placeholder="Contoh: Microsoft Excel, desain Canva, barista dasar">' + esc(D.keterampilan) + '</textarea></div></section>' +
+    '<section class="sec"><div class="sh"><span class="ic">' + ico('pen') + '</span><div><b>Motivasi</b><small>Wajib, 1–3 kalimat</small></div></div><div class="sb"><textarea id="motivasi" maxlength="600" style="margin-top:12px" placeholder="Mengapa kamu ingin magang di DoubleTree by Hilton Surabaya pada posisi ini?">' + esc(D.motivasi) + '</textarea>' +
+    '<label>Dari mana kamu mengetahui program ini?</label><select id="sumber">' + ['', 'Sekolah/kampus', 'Teman/keluarga', 'Instagram', 'LinkedIn', 'MagangHub', 'Lainnya'].map(function (x) { return '<option' + (x === D.sumber ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div></section>'));
   if (y) window.scrollTo(0, y);
 }
 /* photo: compressed on the device (≈30 KB JPEG, 3:4 portrait) */
@@ -409,7 +618,7 @@ function compress(file) {
 function sPapi() {
   if (!D.papiSetuju) {
     root(frame('Tes preferensi kerja', '',
-      '<p>Selanjutnya kamu akan mengerjakan tes sederhana untuk memahami preferensi, motivasi, dan gaya kerjamu di berbagai situasi. Hasilnya membantu kami menilai kesesuaian dengan peran yang dilamar dan <b>bukan satu-satunya penentu</b> kelulusan.</p>' +
+      '<p>Selanjutnya kamu akan mengerjakan tes sederhana untuk memahami preferensi, motivasi, dan gaya kerjamu di berbagai situasi. Tes ini <b>wajib</b> dikerjakan. Hasilnya membantu pewawancara mengenal dirimu dan <b>bukan penentu</b> kelulusan.</p>' +
       '<h3>Petunjuk</h3><ul class="tips"><li>Ada 90 pasang pernyataan (A dan B), waktu ±20–25 menit.</li><li>Pilih <b>satu</b> pernyataan yang paling menggambarkan dirimu.</li><li>Jika keduanya kurang sesuai, pilih yang <b>paling mendekati</b>.</li><li>Tidak ada jawaban benar atau salah. Jawablah jujur dan spontan.</li><li>Hasil tes menjadi dokumen internal dan tidak dipublikasikan.</li></ul>' +
       '<label class="chk"><input type="checkbox" id="ps"><span>Saya bersedia mengerjakan tes ini.</span></label>', { next: 'Mulai tes' }));
     $('nx').onclick = function () { if (!$('ps').checked) return err('Centang kesediaan terlebih dahulu.'); D.papiSetuju = true; D.papiMulai = Date.now(); QI = (D.papi || '').length; save(); sPapi(); };
@@ -440,6 +649,61 @@ function pick(c) {
 }
 function papiNav(d) { QI = Math.max(0, Math.min(89, QI + d)); sPapi(); }
 function papiDone() { if (!/^[ab]{90}$/.test(D.papi || '')) return; go(STEP + 1); }
+/* English test: 20 items from the server, one per screen; listening clips play at most twice */
+var EQ = 0, ENGBUSY = false;
+function engSelesai() { return !!(D.eng && D.eng.selesai); }
+function engSisa() { return D.eng ? Math.max(0, D.eng.menit * 60 - Math.round((Date.now() - D.eng.mulai) / 1000)) : 0; }
+function sInggris() {
+  if (!D.eng || !D.eng.token) {
+    root(frame('Tes Bahasa Inggris', '',
+      '<p>Tes singkat Bahasa Inggris untuk situasi kerja di hotel. Soalnya berbeda untuk setiap pelamar.</p>' +
+      '<h3>Petunjuk</h3><ul class="tips"><li>20 soal pilihan ganda: membaca, kosakata, tata bahasa, mendengarkan, dan berpikir kritis.</li><li>Waktu 20 menit. Waktu tetap berjalan bila halaman ditutup.</li><li>Soal mendengarkan: gunakan earphone/speaker. Audio dapat diputar <b>maksimal 2 kali</b>.</li><li>Kerjakan sendiri tanpa kamus atau penerjemah.</li></ul>' +
+      '<label class="chk"><input type="checkbox" id="es"><span>Saya siap mengerjakan tes Bahasa Inggris sekarang.</span></label>', { next: 'Mulai tes' }));
+    $('nx').onclick = function () {
+      if (!$('es').checked) return err('Centang kesiapan terlebih dahulu.');
+      if (ENGBUSY) return; ENGBUSY = true;
+      $('nx').disabled = true; $('nx').innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Menyiapkan soal…';
+      call('rekPublikInggrisMulai', { b: BK, wa: waNorm(D.wa), posisiId: D.posisiId }).then(function (r) {
+        D.eng = { token: r.token, soal: r.soal, menit: r.menit, mulai: Date.now(), jawaban: r.soal.map(function () { return -1; }), putar: {}, selesai: false }; EQ = 0; save(); sInggris();
+      }).catch(function (e) { $('nx').disabled = false; $('nx').textContent = 'Mulai tes'; err(e.message); }).then(function () { ENGBUSY = false; });
+    };
+    return;
+  }
+  if (D.eng.selesai) {
+    root(frame('Tes Bahasa Inggris', '', '<div class="msg ok">✓ Tes Bahasa Inggris selesai. Terima kasih!</div>'));
+    return;
+  }
+  var n = D.eng.soal.length, q = D.eng.soal[EQ], ans = D.eng.jawaban[EQ], done = D.eng.jawaban.filter(function (x) { return x >= 0; }).length, sisa = engSisa();
+  var lab = { RD: 'Membaca', KS: 'Kosakata', TB: 'Tata bahasa', LS: 'Mendengarkan', KR: 'Berpikir kritis' }[q.aspek] || '';
+  var aud = q.audio ? '<div class="aud"><button id="play" aria-label="Putar audio"' + ((D.eng.putar[EQ] || 0) >= 2 ? ' disabled' : '') + '>▶</button><div><b>Dengarkan audio</b><div class="hint" id="pl">' +
+    ((D.eng.putar[EQ] || 0) >= 2 ? 'Audio sudah diputar 2 kali.' : 'Sisa putar: ' + (2 - (D.eng.putar[EQ] || 0)) + 'x') + '</div></div><audio id="au" preload="auto" src="a/' + esc(q.audio) + '"></audio></div>' : '';
+  root('<div class="card"><div class="qhead"><span>Soal ' + (EQ + 1) + '/' + n + '</span><div class="bar"><i style="width:' + Math.round(done / n * 100) + '%"></i></div><span id="tm">' + fmtSisa(sisa) + '</span></div>' +
+    '<div style="margin-top:12px"><span class="tag">' + lab + '</span></div>' +
+    (q.passage ? '<div class="eq">' + esc(q.passage) + '</div>' : '') + aud +
+    '<p style="font-weight:650;margin:14px 0 4px;white-space:pre-line">' + esc(q.question) + '</p>' +
+    q.options.map(function (o, k) { return '<button class="opt' + (ans === k ? ' on' : '') + '" onclick="engPick(' + k + ')"><b>' + 'ABCD'[k] + '</b><span>' + esc(o) + '</span></button>'; }).join('') +
+    '<div class="nav"><button class="btn" onclick="engNav(-1)"' + (EQ === 0 ? ' disabled' : '') + '>Sebelumnya</button>' +
+    (EQ < n - 1 ? '<button class="btn" onclick="engNav(1)">Berikutnya</button>' : '<button class="btn pri" onclick="engFinish()">Selesai</button>') + '</div>' +
+    '<p class="hint" style="text-align:center">Jawaban tersimpan otomatis. Terjawab ' + done + ' dari ' + n + '.</p><div id="em"></div></div>');
+  if ($('play')) $('play').onclick = function () {
+    var p = D.eng.putar[EQ] || 0; if (p >= 2) return;
+    D.eng.putar[EQ] = p + 1; save(); var a = $('au'); a.currentTime = 0; a.play().catch(function () { err('Audio gagal diputar. Periksa koneksi lalu coba lagi.'); D.eng.putar[EQ] = p; save(); });
+    this.disabled = true; $('pl').textContent = 'Memutar…';
+    a.onended = function () { var left = 2 - (D.eng.putar[EQ] || 0); $('pl').textContent = left > 0 ? 'Sisa putar: ' + left + 'x' : 'Audio sudah diputar 2 kali.'; if ($('play')) $('play').disabled = left <= 0; };
+  };
+  clearInterval(window.ENGT);
+  window.ENGT = setInterval(function () { var s = engSisa(); if ($('tm')) $('tm').textContent = fmtSisa(s); if (s <= 0) { clearInterval(window.ENGT); engFinish(true); } }, 1000);
+  if (sisa <= 0) engFinish(true);
+}
+function fmtSisa(s) { return 'Sisa ' + Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+function engPick(k) { if (PICKING) return; PICKING = true; D.eng.jawaban[EQ] = k; save(); setTimeout(function () { PICKING = false; if (EQ < D.eng.soal.length - 1) EQ++; sInggris(); }, 160); }
+function engNav(d) { var a = $('au'); if (a) a.pause(); EQ = Math.max(0, Math.min(D.eng.soal.length - 1, EQ + d)); sInggris(); }
+function engFinish(timeUp) {
+  var kosong = D.eng.jawaban.filter(function (x) { return x < 0; }).length;
+  if (kosong && !timeUp) { EQ = D.eng.jawaban.indexOf(-1); sInggris(); return err('Masih ada ' + kosong + ' soal yang belum dijawab.'); }
+  clearInterval(window.ENGT); var a = $('au'); if (a) a.pause();
+  D.eng.selesai = true; save(); go(STEP + 1);
+}
 /* review & submit */
 function sKirim() {
   var pos = INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {};
@@ -449,8 +713,9 @@ function sKirim() {
   root(frame('Tinjau & kirim', 'Periksa kembali. Setelah dikirim, isian tidak dapat diubah.',
     '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px"><div style="width:84px;height:112px;border-radius:12px;background:#eef1f7 center/cover;flex:none' + (FOTO ? ';background-image:url(' + FOTO + ')' : '') + '"></div>' +
     '<dl class="rv" style="margin:0;flex:1">' + rows.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1] || '–') + '</dd>'; }).join('') + '</dl></div>' +
-    (INFO.batch.papi ? '<div class="msg ' + (/^[ab]{90}$/.test(D.papi || '') ? 'ok">✓ Tes preferensi kerja selesai' : 'err">Tes preferensi kerja belum selesai') + '</div>' : '') +
-    '<h3>Persetujuan pemrosesan data</h3><p class="hint" style="font-size:13.5px;color:var(--ink2)">Data yang saya isi, termasuk <b>foto wajah</b> (data pribadi spesifik menurut UU No. 27/2022) dan hasil tes preferensi kerja, diproses oleh Learning &amp; Development DoubleTree by Hilton Surabaya <b>hanya untuk rekrutmen magang</b>: seleksi, penjadwalan wawancara, dan komunikasi melalui WhatsApp/email. Data diakses terbatas oleh tim L&amp;D dan pewawancara departemen. Data pelamar yang tidak diterima dihapus paling lambat 6 bulan setelah batch selesai. Saya dapat meminta akses, perbaikan, atau penghapusan data melalui L&amp;D.</p>' +
+    '<div class="msg ' + (/^[ab]{90}$/.test(D.papi || '') ? 'ok">✓ Tes preferensi kerja selesai' : 'err">Tes preferensi kerja belum selesai') + '</div>' +
+    '<div class="msg ' + (engSelesai() ? 'ok">✓ Tes Bahasa Inggris selesai' : 'err">Tes Bahasa Inggris belum selesai') + '</div>' +
+    '<h3>Persetujuan pemrosesan data</h3><p class="hint" style="font-size:13.5px;color:var(--ink2)">Data yang saya isi, termasuk <b>foto wajah</b> (data pribadi spesifik menurut UU No. 27/2022) serta hasil tes preferensi kerja dan tes Bahasa Inggris, diproses oleh Learning &amp; Development DoubleTree by Hilton Surabaya <b>hanya untuk rekrutmen magang</b>: seleksi, penjadwalan wawancara, dan komunikasi melalui WhatsApp/email. Data diakses terbatas oleh tim L&amp;D dan pewawancara departemen. Data pelamar yang tidak diterima dihapus paling lambat 6 bulan setelah batch selesai. Saya dapat meminta akses, perbaikan, atau penghapusan data melalui L&amp;D.</p>' +
     '<label class="chk"><input type="checkbox" id="setuju"' + (D.setuju ? ' checked' : '') + '><span>Saya menyatakan data yang saya isi benar dan saya menyetujui pemrosesan data sesuai penjelasan di atas.</span></label>' +
     '<input id="situs" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;height:1px;width:1px" aria-hidden="true">',
     { next: 'Kirim lamaran' }));
@@ -466,7 +731,7 @@ function submit() {
   }
   if (!D.setuju) return err('Centang persetujuan pemrosesan data terlebih dahulu.');
   var b = $('nx'); b.disabled = true; b.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Mengirim…';
-  var payload = { b: BK, data: D, foto: FOTO, papi: INFO.batch.papi ? { jawaban: D.papi, detik: D.papiDetik } : null, durasiIsi: Math.round((Date.now() - (D.mulai || T0)) / 1000), drafKode: D.drafKode || '', situs: $('situs').value };
+  var payload = { b: BK, data: D, foto: FOTO, papi: { jawaban: D.papi, detik: D.papiDetik }, inggris: { token: D.eng.token, jawaban: D.eng.jawaban }, durasiIsi: Math.round((Date.now() - (D.mulai || T0)) / 1000), drafKode: D.drafKode || '', situs: $('situs').value };
   call('rekPublikKirim', payload).then(function (res) {
     LS.del(KEY); LS.del(KEYF);
     root('<div class="card done"><div class="ok">✓</div><h2>Lamaran terkirim!</h2><p class="sub">Terima kasih, ' + esc(res.nama) + '. Lamaranmu untuk <b>' + esc(res.posisi) + '</b> (' + esc(res.departemen) + ') sudah kami terima.</p>' +
