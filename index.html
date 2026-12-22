@@ -1081,6 +1081,11 @@ function perluHtml(d) {
     d.ulang.map(function (c) { return naRow(c, '<span class="badge b-warn">Jadwal ulang</span>'); }).join(''), '#b45309');
   if (d.n.tolak) h += naSec(d.n.tolak, 'Hasil Wawancara L&amp;D: Tidak lanjut', 'Tentukan keputusan akhir: ubah tahap menjadi Tidak Lanjut atau Cadangan, lalu kirim pemberitahuan WhatsApp dari profil kandidat.',
     d.tolak.map(function (c) { return naRow(c, '<span class="badge sr-lo">Tidak lanjut</span>', 'L&amp;D ' + (c.nilaiL === '' ? '–' : c.nilaiL)); }).join(''), '#64748b');
+  if (d.n.backup) h += naSec('!', d.backup.aktif ? 'Backup database perlu dicek' : 'Aktifkan backup harian database',
+    d.backup.galat ? 'Backup terakhir gagal: ' + esc(d.backup.galat) + '. Buka Google Sheet → menu <b>L&amp;D Management → Buat backup sekarang</b>.' :
+    d.backup.aktif ? 'Backup terakhir ' + esc(d.backup.terakhir || '–') + ' (lebih dari 36 jam lalu). Buka Google Sheet → menu <b>L&amp;D Management → Buat backup sekarang</b>.' :
+    'Salinan harian database ke Google Drive belum aktif. Buka Google Sheet database → menu <b>L&amp;D Management → Aktifkan backup harian (sekali saja)</b>, lalu izinkan akses Google Drive.' +
+    (S.sheetUrl ? ' <a href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">Buka Google Sheet</a>' : ''), '', '#0f766e');
   if (d.n.baru) h += naSec(d.n.baru, 'Lamaran baru menunggu seleksi berkas', 'Tinjau lamaran baru lalu ubah tahapnya menjadi Lolos Berkas atau Tidak Lanjut.',
     d.baru.map(function (b) { return '<button class="sy-c" data-baru="' + esc(b.batch) + '"><span class="pav" style="background:#b08d57">' + b.n + '</span><span class="sy-n"><b>' + esc(b.batchNama) + '</b><small>' + b.n + ' lamaran berstatus Baru</small></span><span class="pw-ch">' + ic('chev', 18) + '</span></button>'; }).join(''), '#1f3a5f');
   return h;
@@ -1790,7 +1795,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '21b49ee607';
+window.WEB_VER = '08f9dc6867';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
