@@ -582,6 +582,8 @@ function pAkun() {
 .sk-b.sv2 input:checked+span{background:#e07b39;border-color:#e07b39;color:#fff}.sk-b.sv1 input:checked+span{background:#c0392b;border-color:#c0392b;color:#fff}
 .sv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#eef1f7;color:var(--ink2)}.sv.sv5{background:#e3f3ea;color:#17663f}.sv.sv4{background:#eaf5ec;color:#2f7a3d}.sv.sv3{background:#fbf3e2;color:#7a5410}.sv.sv2{background:#fdeee3;color:#9a4a16}.sv.sv1{background:#fdecea;color:#8e2a1f}
 @media(max-width:480px){.sk-o{gap:4px}.sk-b span{font-size:11.5px;padding:9px 0;letter-spacing:-.01em}}
+.info-i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy2);background:#fff;color:var(--navy2);font:italic 700 13px/1 Georgia,serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}.info-i:hover{background:#eef3fb}
+.bi-r{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.bi-r.ok{background:#fbf7ec;border-color:#ecdcb0}.bi-m{font-size:20px;line-height:1;width:22px;text-align:center;color:#c9962b}.bi-r.no .bi-m{color:#c5ccdb}
 .pw-g{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--navy2);margin:18px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line)}.pw-g:first-child{margin-top:0}
 .pw-r{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin-top:10px}.pw-r.off{opacity:.55}
 .mrow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}@media(max-width:640px){.mrow3{grid-template-columns:1fr}}
@@ -811,7 +813,7 @@ function rkProfile(c) {
   var h = '<div class="card rk-hero"><div class="rk-foto" style="' + (c.foto ? 'background-image:url(' + c.foto + ')' : '') + '">' + (c.foto ? '' : 'Tanpa foto') + '</div><div style="flex:1;min-width:0">' +
     '<h2>' + esc(c.nama) + '</h2><div class="m">' + esc(c.posisi) + ' · ' + esc(c.departemen) + '</div><div class="m">' + esc(c.id) + ' · ' + esc(b.nama || c.batch) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.papi ? '<span class="badge ' + srCls(c.papi.fit.saran) + '">' + esc(c.papi.fit.saran) + '</span>' : '') + '<span class="badge b-plan">W-II ' + esc(c.mode2.toLowerCase()) + '</span></div>' +
-    '<div style="margin-top:10px">' + stars(c.bintang, true) + (c.bintangAlasan ? '<div class="hint" style="margin:2px 0 0">' + esc(c.bintangAlasan) + '</div>' : '<div class="hint" style="margin:2px 0 0">Belum memenuhi kriteria bintang.</div>') + '</div>' +
+    '<div style="margin-top:10px;display:flex;align-items:center;gap:8px">' + stars(c.bintang, true) + '<button class="info-i" aria-label="Arti bintang" onclick="rkBintangInfo()">i</button><span class="hint" style="margin:0">' + (c.bintang || 0) + ' dari 4</span></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="rkWa(\'' + esc(c.id) + '\')">' + ic('wa', 15) + 'WhatsApp</button><button class="btn sm" onclick="rkCV([\'' + esc(c.id) + '\'])">' + ic('print', 15) + 'CV / PDF</button>' +
     (staff ? '<select id="pt" style="width:auto">' + RK.boot.tahap.map(function (t) { return '<option' + (t === c.tahap ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' : '') + '</div></div></div>';
   h += sec('Informasi paling menonjol', c.sorotan ? '<div class="rk-hl">' + esc(c.sorotan) + '</div>' : '<p class="hint">Tidak ada data riwayat.</p>', 'star');
@@ -907,6 +909,14 @@ function rkNilaiView(n, t, dept) {   // read-only sheet (also used for interview
     (n.terkunci && S.me.role === 'Admin' ? '<button class="btn sm" style="margin-left:auto" onclick="rkBuka(\'' + esc(n.id) + '\')">Buka kunci</button>' : '') + '</div>' +
     '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--navy2);font-size:13.5px">Rincian per kriteria</summary><table class="sc-v">' + K.map(function (k) { var v = n.skor[k.no]; return '<tr><td>' + esc(k.nama) + '</td><td><span class="sv sv' + esc(v || '') + '">' + esc(lab[v] || '–') + '</span></td></tr>'; }).join('') + '</table>' +
     '<div class="hint">Kacamata: ' + esc(n.kacamata || '–') + '</div></details>' + (n.catatan ? '<div style="margin-top:6px;white-space:pre-line;font-size:14px">' + esc(n.catatan) + '</div>' : '') + '</div>';
+}
+function rkBintangInfo() {
+  var c = RK.cur, R = c.bintangRinci || [];
+  modal('<h3>Arti bintang · ' + esc(c.panggilan || c.nama) + '</h3><div style="margin:4px 0 12px">' + stars(c.bintang, true) + ' <b style="margin-left:6px">' + (c.bintang || 0) + ' dari 4 bintang</b></div>' +
+    '<p class="hint" style="margin-top:0">Setiap kriteria yang terpenuhi menambah 1 bintang (maksimal 4). Bintang hanya penanda untuk membantu pewawancara, bukan penentu kelulusan.</p>' +
+    R.map(function (x) { return '<div class="bi-r ' + (x.ok ? 'ok' : 'no') + '"><span class="bi-m">' + (x.ok ? '★' : '–') + '</span><div><b>' + esc(x.k) + '</b><div class="hint" style="margin:2px 0 0">' + esc(x.ket) + '</div></div></div>'; }).join('') +
+    '<p class="hint" style="margin-top:12px">Pengalaman dianggap relevan bila pelamar mencentang "Relevan dengan posisi yang saya lamar" atau isinya sesuai bidang departemen.</p>' +
+    '<div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>');
 }
 function rkBuka(id) { if (!confirm('Buka kunci penilaian ini agar dapat diubah oleh pewawancaranya?')) return; call('rekNilaiBuka', { id: id }).then(function (x) { RK.cur = x; rkProfile(x); toast('Kunci dibuka.'); }).catch(function (e) { toast(e.message); }); }
 function rkNilaiSec(c) {
