@@ -161,6 +161,9 @@ h2{font-size:20px;margin:0 0 4px;line-height:1.25}h3{font-size:16px;margin:18px 
 .sub{color:var(--ink2);font-size:14px;margin:0 0 6px}
 label{display:block;font-size:14px;font-weight:600;color:var(--ink2);margin:14px 0 5px}
 input,select,textarea{width:100%;border:1px solid #d5dae5;border-radius:12px;padding:12px 13px;background:#fff;outline:none;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.kw{background:#fff1c2;border-bottom:2px solid #d9a400;padding:0 3px;border-radius:3px;font-weight:800}
+.bad,input.bad:focus,select.bad:focus,textarea.bad:focus{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(192,57,43,.18)!important}
+input[readonly]{background:#f1f3f8;color:var(--ink2)}
 input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0 0 3px rgba(44,82,130,.15)}
 textarea{min-height:88px;resize:vertical}
 .hint{font-size:13px;color:var(--mut);margin-top:5px}
@@ -355,14 +358,44 @@ function frame(title, sub, body, opts) {
     '<div class="stepn">Langkah ' + (i + 1) + ' dari ' + st.length + '</div><h2>' + title + '</h2>' + (sub ? '<p class="sub">' + sub + '</p>' : '') + body +
     '<div id="em"></div><div class="saved" id="saved"></div>' +
     (opts.nonav ? '' : '<div class="nav">' + (i > 0 ? '<button class="btn" onclick="go(STEP-1)">Kembali</button>' : '<button class="btn" onclick="welcome()">Kembali</button>') +
-      '<button class="btn pri" id="nx" onclick="next()">' + (opts.next || 'Lanjut') + '</button></div>') +
+      '<button class="btn pri" id="nx" onclick="next()">' + (D.fix && st[i] !== 'kirim' && !opts.next ? 'Simpan &amp; kembali ke pengiriman' : (opts.next || 'Lanjut')) + '</button></div>') +
+      (D.fix && st[i] !== 'kirim' ? '<div class="msg info" style="margin-top:10px">Perbaiki isian di atas, lalu tekan <b>Simpan &amp; kembali ke pengiriman</b>. Tes yang sudah kamu kerjakan tetap tersimpan.</div>' : '') +
     (opts.nodraft ? '' : '<button class="btn ghost block sm" style="margin-top:4px" onclick="saveServer()">Simpan &amp; lanjutkan di perangkat lain</button><div id="dm"></div>') + '</div>';
 }
 function seg(name, arr, val) { return '<div class="seg">' + arr.map(function (a) { return '<label><input type="radio" name="' + name + '" value="' + esc(a) + '"' + (val === a ? ' checked' : '') + '><span>' + esc(a) + '</span></label>'; }).join('') + '</div>'; }
 function v(id) { var e = $(id); return e ? e.value.trim() : ''; }
 function r(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
 var SILENT = false, SILENT_MSG = '';
-function err(m) { if (SILENT) { SILENT_MSG = m; return false; } $('em').innerHTML = '<div class="msg err">' + esc(m) + '</div>'; $('em').scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+function err(m, field) {
+  if (SILENT) { SILENT_MSG = m; SILENT_FIELD = field || ''; return false; }
+  $('em').innerHTML = '<div class="msg err">' + esc(m) + '</div>';
+  var f = field && $(field);
+  if (f) { f.classList.add('bad'); f.addEventListener('input', function () { f.classList.remove('bad'); }, { once: true }); f.addEventListener('change', function () { f.classList.remove('bad'); }, { once: true }); f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(function () { try { f.focus({ preventScroll: true }); } catch (e) {} }, 350); }
+  else $('em').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  return false;
+}
+/* fix mode: a problem found at the end sends the applicant straight to that step, then straight back to the last step (tests are kept) */
+var SILENT_FIELD = '';
+var STEP_OF = [[/menikah|mahasiswa aktif|durasi magang/i, 'kelayakan'], [/nama lengkap|tanggal lahir|jenis kelamin|email|provinsi|kabupaten|whatsapp|orang tua|wali/i, 'diri'],
+  [/posisi|sekilas|pertanyaan pengalaman/i, 'posisi'], [/jenjang|sekolah\/kampus|jurusan|lulus/i, 'pendidikan'], [/motivasi|bahasa inggris\.|tingkat kemampuan|bagian pengalaman/i, 'riwayat'],
+  [/foto/i, 'foto'], [/papikostik|preferensi/i, 'papi'], [/tes bahasa inggris/i, 'inggris']];
+var FIELD_OF = [[/tanggal lahir/i, 'tglLahir'], [/email/i, 'email'], [/whatsapp/i, 'wa'], [/lulus/i, 'lulus'], [/jurusan/i, 'jurusan'], [/sekolah\/kampus/i, 'institusi'], [/motivasi/i, 'motivasi'], [/nama lengkap/i, 'nama']];
+function stepOf(m) { var h = STEP_OF.filter(function (x) { return x[0].test(m); })[0]; return h ? steps().indexOf(h[1]) : -1; }
+function fieldOf(m) { var h = FIELD_OF.filter(function (x) { return x[0].test(m); })[0]; return h ? h[1] : ''; }
+function fixAt(m) {
+  var i = stepOf(m); if (i < 0) return false;
+  D.fix = true; go(i); err(m, fieldOf(m)); return true;
+}
+/** Silent check of every step before `upto`; returns the first problem {i, m, f} or null. */
+function firstProblem(upto) {
+  var order = steps();
+  for (var i = 0; i < Math.min(upto, order.length); i++) {
+    var s = order[i]; if (s === 'kirim' || !VALID[s]) continue;
+    SILENT = true; SILENT_FIELD = ''; var ok; try { ok = VALID[s](); } finally { SILENT = false; }
+    if (ok === false) return { i: i, m: SILENT_MSG, f: SILENT_FIELD };
+  }
+  return null;
+}
 function bindAuto() {
   document.querySelectorAll('#root input, #root select, #root textarea').forEach(function (el) {
     el.addEventListener(el.type === 'radio' || el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', function () { clearTimeout(saveT); saveT = setTimeout(function () { collect(); save(); }, 400); });
@@ -413,7 +446,28 @@ function go(i) {
   ({ kelayakan: sKelayakan, diri: sDiri, posisi: sPosisi, pendidikan: sPendidikan, riwayat: sRiwayat, foto: sFoto, papi: sPapi, inggris: sInggris, kirim: sKirim })[steps()[STEP]]();
   bindAuto();
 }
-function next() { collect(); save(); var ok = VALID[steps()[STEP]] ? VALID[steps()[STEP]]() : true; if (ok !== false) go(STEP + 1); }
+function next() {
+  collect(); save();
+  var s = steps()[STEP], ok = VALID[s] ? VALID[s]() : true;
+  if (ok === false) return;
+  var last = steps().length - 1;
+  if (D.fix) {                                                     // came here from the last step: go straight back
+    var p = firstProblem(last);
+    if (p) { go(p.i); err(p.m, p.f); return; }
+    D.fix = false; save(); go(last); return;
+  }
+  if (s === 'riwayat') return serverCek(function () { go(STEP + 1); });   // server rules checked BEFORE the photo and the tests
+  go(STEP + 1);
+}
+function serverCek(done) {
+  var b = $('nx'); if (b) { b.disabled = true; b.dataset.t = b.textContent; b.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Memeriksa…'; }
+  var back = function () { if (b) { b.disabled = false; b.textContent = b.dataset.t || 'Lanjut'; } };
+  call('rekPublikCek', { b: BK, data: D }).then(function () { back(); done(); }).catch(function (e) {
+    back();
+    if (/koneksi|internet|server/i.test(e.message)) return done();     // offline: final submit still checks everything
+    if (!fixAt(e.message)) err(e.message);
+  });
+}
 function collect() {
   var s = steps()[STEP];
   if (s === 'kelayakan') { D.menikah = r('menikah'); D.aktif = r('aktif'); D.durasi = r('durasi'); }
@@ -434,6 +488,8 @@ var VALID = {
     if (!D.panggilan) return err('Isi nama panggilan.');
     if (!D.jk) return err('Pilih jenis kelamin.');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(D.tglLahir)) return err('Isi tanggal lahir.');
+    var u = umur(); if (u < 14 || u > 35) return err('Tanggal lahir ' + tgl(D.tglLahir) + ' berarti usiamu ' + Math.floor(Math.max(u, 0)) + ' tahun. Periksa kembali tahun lahirmu (usia pelamar 14–35 tahun).', 'tglLahir');
+    if (D.email.length > 100) return err('Email terlalu panjang.', 'email');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(D.email)) return err('Format email belum benar.');
     var wa = waNorm(D.wa); if (!wa) return err('Nomor WhatsApp belum benar. Contoh: 6281234567890.'); D.wa = wa;
     if (!D.provinsi || !D.kabkota) return err('Pilih provinsi dan kabupaten/kota domisili saat ini.');
@@ -450,6 +506,7 @@ var VALID = {
     if (D.institusi.length < 3) return err('Tulis nama lengkap sekolah/kampus (tanpa singkatan).');
     if (D.jurusan.length < 2) return err('Isi jurusan.');
     if (!/^\d{4}-\d{2}$/.test(D.lulus)) return err('Isi perkiraan bulan dan tahun lulus.');
+    var ly = +D.lulus.slice(0, 4), ny = new Date().getFullYear(); if (ly < ny - 1 || ly > ny + 7) return err('Perkiraan tahun lulus ' + ly + ' sepertinya belum benar. Periksa kembali.', 'lulus');
   },
   riwayat: function () {
     if (!D.bahasa[0].tingkat) return err('Pilih tingkat kemampuan Bahasa Inggris-mu.');
@@ -475,10 +532,10 @@ function sKelayakan() {
 function sDiri() {
   root(frame('Data diri', 'Sesuai kartu identitas. Nomor WhatsApp dipakai untuk undangan wawancara.',
     '<label>Nama lengkap</label><input id="nama" autocomplete="name" value="' + esc(D.nama) + '" maxlength="80">' +
-    '<div class="row"><div><label>Nama panggilan</label><input id="panggilan" value="' + esc(D.panggilan) + '" maxlength="30"></div><div><label>Tanggal lahir</label><input id="tglLahir" type="date" value="' + esc(D.tglLahir) + '" max="' + new Date().toISOString().slice(0, 10) + '"></div></div>' +
+    '<div class="row"><div><label>Nama panggilan</label><input id="panggilan" value="' + esc(D.panggilan) + '" maxlength="30"></div><div><label>Tanggal lahir</label><input id="tglLahir" type="date" value="' + esc(D.tglLahir) + '" min="' + (new Date().getFullYear() - 36) + '-01-01" max="' + (new Date().getFullYear() - 14) + '-12-31"><div class="hint" id="umurh"></div></div></div>' +
     '<label>Jenis kelamin</label>' + seg('jk', ['Laki-laki', 'Perempuan'], D.jk) +
     '<label>Email</label><input id="email" type="email" autocomplete="email" inputmode="email" value="' + esc(D.email) + '" maxlength="100">' +
-    '<label>Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="6281234567890" value="' + esc(D.wa) + '"><div class="hint">Nomor yang aktif di WhatsApp. Boleh diawali 08 atau 62.</div>' +
+    '<label>Nomor WhatsApp</label><input id="wa" type="tel" inputmode="tel" autocomplete="tel" placeholder="6281234567890" value="' + esc(D.wa) + '"' + (D.eng && D.eng.token ? ' readonly' : '') + '><div class="hint">' + (D.eng && D.eng.token ? 'Nomor ini terkunci karena sudah terhubung dengan tes Bahasa Inggris-mu.' : 'Nomor yang aktif di WhatsApp. Boleh diawali 08 atau 62.') + '</div>' +
     '<label>Domisili saat ini: provinsi</label><select id="provinsi"><option value="">Memuat…</option></select>' +
     '<label>Kabupaten/kota</label><select id="kabkota"><option value="">Pilih provinsi dulu</option></select><div class="hint">Tempat kamu tinggal saat ini (bukan alamat KTP bila berbeda).</div>' +
     '<div id="waliBox"></div>'));
@@ -498,6 +555,13 @@ function sDiri() {
     bindAuto();
   };
   $('tglLahir').addEventListener('change', wb); wb();
+  var uh = function () {                                            // show the age right away, so a wrong year is noticed here, not at the end
+    var t = $('tglLahir').value, h = $('umurh'); if (!h) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) { h.textContent = ''; return; }
+    var u = Math.floor((Date.now() - new Date(t + 'T00:00:00').getTime()) / 31557600000);
+    h.innerHTML = u < 14 || u > 35 ? '<span style="color:var(--bad)">Usia ' + Math.max(u, 0) + ' tahun. Periksa kembali tahun lahirmu.</span>' : 'Usia ' + u + ' tahun.';
+  };
+  $('tglLahir').addEventListener('change', uh); $('tglLahir').addEventListener('input', uh); uh();
 }
 function loadWil() {
   if (WIL) return Promise.resolve(WIL);
@@ -652,6 +716,8 @@ function papiNav(d) { QI = Math.max(0, Math.min(89, QI + d)); sPapi(); }
 function papiDone() { if (!/^[ab]{90}$/.test(D.papi || '')) return; go(STEP + 1); }
 /* English test: 20 items from the server, one per screen; listening clips play at most twice */
 var EQ = 0, ENGBUSY = false;
+/* emphasised term in a test item: **term** or "term" in the bank -> highlighted, never raw asterisks */
+function kw(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<span class="kw">$1</span>').replace(/\*/g, ''); }
 function engSelesai() { return !!(D.eng && D.eng.selesai); }
 function engSisa() { return D.eng ? Math.max(0, D.eng.menit * 60 - Math.round((Date.now() - D.eng.mulai) / 1000)) : 0; }
 function sInggris() {
@@ -680,8 +746,8 @@ function sInggris() {
     ((D.eng.putar[EQ] || 0) >= 2 ? 'Audio sudah diputar 2 kali.' : 'Sisa putar: ' + (2 - (D.eng.putar[EQ] || 0)) + 'x') + '</div></div><audio id="au" preload="auto" src="a/' + esc(q.audio) + '"></audio></div>' : '';
   root('<div class="card"><div class="qhead"><span>Soal ' + (EQ + 1) + '/' + n + '</span><div class="bar"><i style="width:' + Math.round(done / n * 100) + '%"></i></div><span id="tm">' + fmtSisa(sisa) + '</span></div>' +
     '<div style="margin-top:12px"><span class="tag">' + lab + '</span></div>' +
-    (q.passage ? '<div class="eq">' + esc(q.passage) + '</div>' : '') + aud +
-    '<p style="font-weight:650;margin:14px 0 4px;white-space:pre-line">' + esc(q.question) + '</p>' +
+    (q.passage ? '<div class="eq">' + kw(q.passage) + '</div>' : '') + aud +
+    '<p style="font-weight:650;margin:14px 0 4px;white-space:pre-line">' + kw(q.question) + '</p>' +
     q.options.map(function (o, k) { return '<button class="opt' + (ans === k ? ' on' : '') + '" onclick="engPick(' + k + ')"><b>' + 'ABCD'[k] + '</b><span>' + esc(o) + '</span></button>'; }).join('') +
     '<div class="nav"><button class="btn" onclick="engNav(-1)"' + (EQ === 0 ? ' disabled' : '') + '>Sebelumnya</button>' +
     (EQ < n - 1 ? '<button class="btn" onclick="engNav(1)">Berikutnya</button>' : '<button class="btn pri" onclick="engFinish()">Selesai</button>') + '</div>' +
@@ -707,6 +773,7 @@ function engFinish(timeUp) {
 }
 /* review & submit */
 function sKirim() {
+  if (D.fix) { D.fix = false; save(); }
   var pos = INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {};
   var rows = [['Nama', D.nama], ['Panggilan', D.panggilan], ['Tanggal lahir', tgl(D.tglLahir)], ['WhatsApp', D.wa], ['Email', D.email], ['Domisili', (D.kabkota || '') + ', ' + (D.provinsi || '')],
     ['Pendidikan', [D.pendidikan, D.institusi, D.jurusan].filter(Boolean).join(' · ')], ['Posisi', (pos.posisi || '–') + ' · ' + (pos.departemen || '')], ['Durasi', D.durasi],
@@ -728,7 +795,7 @@ function submit() {
   for (var i = 0; i < order.length; i++) {
     var s = order[i]; if (s === 'kirim' || !VALID[s]) continue;
     SILENT = true; var ok; try { ok = VALID[s](); } finally { SILENT = false; }
-    if (ok === false) { var m = SILENT_MSG; go(i); err(m); return; }
+    if (ok === false) { var m = SILENT_MSG, f = SILENT_FIELD; D.fix = true; go(i); err(m, f); return; }
   }
   if (!D.setuju) return err('Centang persetujuan pemrosesan data terlebih dahulu.');
   var b = $('nx'); b.disabled = true; b.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Mengirim…';
@@ -738,7 +805,15 @@ function submit() {
     root('<div class="card done"><div class="ok">✓</div><h2>Lamaran terkirim!</h2><p class="sub">Terima kasih, ' + esc(res.nama) + '. Lamaranmu untuk <b>' + esc(res.posisi) + '</b> (' + esc(res.departemen) + ') sudah kami terima.</p>' +
       '<p class="sub" style="margin-top:14px">Nomor pendaftaran</p><div class="big">' + esc(res.id) + '</div><p class="hint">Simpan nomor ini (screenshot halaman ini).</p>' +
       '<div class="msg info" style="text-align:left">Tahap berikutnya: tim L&amp;D meninjau lamaran. Bila lolos, undangan <b>Wawancara L&amp;D (online)</b> dikirim ke WhatsApp ' + esc(D.wa) + ' beserta link untuk konfirmasi jadwal.</div></div>');
-  }).catch(function (e) { b.disabled = false; b.textContent = 'Kirim lamaran'; err(e.message); });
+  }).catch(function (e) {
+    b.disabled = false; b.textContent = 'Kirim lamaran';
+    var i = stepOf(e.message);
+    if (i >= 0 && steps()[i] !== 'kirim') {
+      $('em').innerHTML = '<div class="msg err">' + esc(e.message) + '<div style="margin-top:10px"><button type="button" class="btn pri sm" id="fixgo">Perbaiki sekarang</button></div><div class="hint" style="margin-top:6px">Kamu langsung dibawa ke bagian itu, lalu kembali ke sini. Tes yang sudah dikerjakan tidak perlu diulang.</div></div>';
+      $('fixgo').onclick = function () { fixAt(e.message); };
+      $('em').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else err(e.message);
+  });
 }
 function saveServer() {
   collect(); save();

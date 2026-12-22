@@ -890,8 +890,8 @@ function rkEngSec(c) {
     h += '<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">Lihat soal dan jawaban kandidat</summary>' + c.inggrisButir.map(function (x, i) {
       if (x.hilang) return '<div class="rk-it">' + (i + 1) + '. Soal ' + esc(x.id) + ' tidak lagi ada di bank soal.</div>';
       return '<div class="rk-it"><span class="badge ' + (x.benar ? 'b-ok">Benar' : 'sr-lo">Salah') + '</span> <small>' + esc(ENG_LAB[x.aspek] || '') + ' · ' + esc(x.id) + '</small>' +
-        (x.passage ? '<div class="eng-p">' + esc(x.passage) + '</div>' : '') + (x.audioTeks ? '<div class="eng-p">🎧 ' + esc(x.audioTeks) + '</div>' : '') +
-        '<div style="margin-top:4px"><b>' + esc(x.question) + '</b></div><ol type="A" style="margin:4px 0 0;padding-left:20px">' + x.options.map(function (o, k) {
+        (x.passage ? '<div class="eng-p">' + esc(x.passage).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>') + '</div>' : '') + (x.audioTeks ? '<div class="eng-p">🎧 ' + esc(x.audioTeks) + '</div>' : '') +
+        '<div style="margin-top:4px"><b>' + esc(x.question).replace(/\*\*(.+?)\*\*/g, '<u>$1</u>') + '</b></div><ol type="A" style="margin:4px 0 0;padding-left:20px">' + x.options.map(function (o, k) {
           return '<li style="' + (k === x.kunci ? 'color:var(--ok);font-weight:650' : k === x.pilih ? 'color:var(--bad);text-decoration:line-through' : '') + '">' + esc(o) + (k === x.pilih ? ' ← jawaban' : '') + '</li>'; }).join('') + '</ol>' +
         (x.penjelasan ? '<small>' + esc(x.penjelasan) + '</small>' : '') + '</div>';
     }).join('') + '</details>';
@@ -1375,7 +1375,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'c3c331995f';
+window.WEB_VER = '80709c3958';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
