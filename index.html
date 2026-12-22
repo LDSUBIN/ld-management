@@ -42,6 +42,9 @@ nav{width:256px;flex:none;background:#fff;border-right:1px solid var(--line);pad
 .nl{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;color:var(--ink2);font-weight:550}
 .nl:hover{background:#f1f4f9}.nl.on{background:#e8eef8;color:var(--navy)}
 .nl .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+#menuBtn{position:relative}#menuBtn.dot::after{content:'';position:absolute;top:7px;right:7px;width:9px;height:9px;border-radius:50%;background:#c0392b;box-shadow:0 0 0 2px #fff}
+.na-ban{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:16px;border:1px solid #f3c9c9;background:#fff6f5;cursor:pointer;font:inherit;color:inherit}.na-ban small{color:var(--ink2)}.na-ic{width:40px;height:40px;border-radius:12px;background:#c0392b;color:#fff;display:grid;place-items:center;flex:none}
+.nl .nbadge{margin-left:auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#c0392b;color:#fff;font:700 12px/22px inherit;text-align:center}
 .nl .soon{margin-left:auto;font-size:10.5px;color:var(--mut);background:#f1f3f7;border-radius:999px;padding:1px 7px;font-weight:600}
 main{flex:1;min-width:0;padding:22px 24px 60px;max-width:1180px}
 .ph{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;margin-bottom:16px}
@@ -174,6 +177,7 @@ var MEM = {};
 var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return MEM[k] || null; } }, set: function (k, v) { MEM[k] = v; try { localStorage.setItem(k, v); } catch (e) {} }, del: function (k) { delete MEM[k]; try { localStorage.removeItem(k); } catch (e) {} } };
 var S = { token: LS.get('ohld.token') || '', me: null, lists: null, inst: null, page: 'beranda', f: { q: '', jenis: '', prov: '', kab: '', status: '' }, users: null };
 var I = {
+  bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>', home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   id: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M14 10h4M14 14h4M6 16.5c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2"/>',
   book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7M8 11h7"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
@@ -277,7 +281,7 @@ function boot() {
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
   call('bootstrap').then(function (d) {
-    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya;
+    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya; S.perlu = d.perlu || 0;
     $('menuBtn').innerHTML = ic('menu', 20); $('refreshBtn').innerHTML = ic('refresh', 18);
     $('meChip').innerHTML = '<span class="av">' + esc(initials(d.me.nama)) + '</span><span class="nm">' + esc(d.me.nama) + '</span>';
     var h = (location.hash || '').replace('#', '');
@@ -286,11 +290,12 @@ function boot() {
   }).catch(function (e) { if (!S.me) { logoutLocal(); showLogin(e.message); } });
 }
 function renderNav() {
+  $('menuBtn').classList.toggle('dot', !!S.perlu && (S.me.role === 'Admin' || S.me.role === 'Editor'));
   $('nav').innerHTML = MENU.map(function (g) {
-    var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
+    var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (!i.staff || S.me.role === 'Admin' || S.me.role === 'Editor') && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
     if (!its.length) return '';
     return '<div class="ngrp">' + esc(g.g) + '</div>' + its.map(function (i) {
-      return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + '</button>';
+      return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + (i.id === 'perlu' && S.perlu ? '<span class="nbadge">' + (S.perlu > 99 ? '99+' : S.perlu) + '</span>' : '') + '</button>';
     }).join('');
   }).join('') + '<div class="ngrp">&nbsp;</div><button class="nl" onclick="logout()"><span class="ic" style="color:#c0392b">' + ic('logout') + '</span>Keluar</button>';
 }
@@ -299,7 +304,7 @@ function go(p) {
   S.page = p; try { history.replaceState(null, '', '#' + p); } catch (e) {}
   renderNav(); toggleNav(false); window.scrollTo(0, 0);
   if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun' && p !== 'saya') p = S.page = 'rekrut';
-  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null };
+  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
 function refresh() { if (window.webVerCheck) window.webVerCheck(true); S.inst = null; S.users = null; if (typeof RK !== 'undefined') RK.boot = null; go(S.page); toast('Data dimuat ulang.'); }
@@ -312,6 +317,7 @@ function pBeranda() {
   MENU.forEach(function (g) { g.items.forEach(function (i) { if (i.id !== 'beranda' && i.id !== 'akun' && i.id !== 'pengguna') mods.push(i); }); });
   var ready = mods.filter(function (m) { return !m.soon; }).length;
   $('main').innerHTML = header('Selamat datang, ' + S.me.nama, 'Pusat pengelolaan <b>Learning &amp; Development</b>: SOP, kebijakan, program, dan jejaring kemitraan dalam satu tempat.') +
+    (S.perlu ? '<button class="card pad na-ban" onclick="go(\'perlu\')"><span class="na-ic">' + ic('bell', 20) + '</span><span style="flex:1;text-align:left"><b>' + S.perlu + ' hal perlu ditindaklanjuti</b><br><small>Rekrutmen magang: jadwal, penilaian, dan seleksi yang menunggu Anda.</small></span>' + ic('chev', 18) + '</button>' : '') +
     '<div class="grid g4" style="margin-bottom:16px" id="hs"><div class="card stat"><b>' + ready + ' / ' + mods.length + '</b><span>Modul siap dipakai</span></div><div class="card stat"><b>…</b><span>Institusi mitra</span></div><div class="card stat"><b>…</b><span>Kontak institusi</span></div><div class="card stat"><b>…</b><span>Data perlu dilengkapi</span></div></div>' +
     '<div class="card pad" style="margin-bottom:16px"><b>Cara memakai</b><ol style="margin:8px 0 0;padding-left:20px;color:var(--ink2)"><li>Mulai dari modul yang berlabel <span class="badge b-ready">Siap</span>.</li><li>Data tersimpan di Google Sheet milik akun HR, bukan akun pribadi, sehingga tetap aman saat admin berganti.</li><li>Admin menambah atau menonaktifkan pengguna di menu <b>Pengguna</b>.</li></ol></div>' +
     '<div class="grid g2">' + mods.map(function (m) {
@@ -599,7 +605,11 @@ function pAkun() {
 .pw-grp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}.pw-grp header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfd}.pw-grp header .bar{width:4px;align-self:stretch;border-radius:4px}.pw-grp header b{display:block;font-size:15px}.pw-grp header small{color:var(--mut);font-size:12.5px}.pw-grp header .n{font-weight:700;color:var(--mut);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .pw-it{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}.pw-grp header+.pw-it{border-top:0}.pw-it:hover{background:#f7f9fc}.pw-it.off .pav,.pw-it.off .pw-tx{opacity:.5}
 .pav{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
-.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sy-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}.sy-st div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.sy-st b{font-size:22px;color:var(--navy)}.sy-st span{font-size:12px;color:var(--ink2)}.sy-st .warn b{color:#b45309}
+.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.na-s{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden}.na-s>header{display:flex;gap:12px;align-items:flex-start;padding:14px}.na-s>header div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.na-s>header small{color:var(--ink2);font-size:13px;line-height:1.45}
+.na-n{min-width:30px;height:30px;padding:0 8px;border-radius:999px;color:#fff;font:800 14px/30px inherit;text-align:center;flex:none}
+.na-g{border-top:1px solid var(--line)}.na-gh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f6f8fb}.na-gh b{flex:1}
+.na-pw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px 12px;border-top:1px dashed var(--line)}.na-pw small{width:100%;color:var(--ink2)}
+.sy-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}.sy-st div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.sy-st b{font-size:22px;color:var(--navy)}.sy-st span{font-size:12px;color:var(--ink2)}.sy-st .warn b{color:#b45309}
 .sy-s{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}.sy-s.today{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.15)}.sy-s.past{opacity:.85}
 .sy-s header{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#f6f8fb;border-bottom:1px solid var(--line)}.sy-d{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sy-d span{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
 .sy-c{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font:inherit;cursor:pointer}.sy-c:first-of-type{border-top:0}.sy-c:active{background:#f3f6fa}
@@ -647,6 +657,7 @@ I.qr = '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" hei
 I.star = '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>';
 I.x = '<path d="M6 6l12 12M18 6L6 18"/>';
 MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
+MENU[0].items.push({ id: 'perlu', t: 'Need Action', ic: 'bell', c: '#c0392b', staff: 1 });
 var RK = { boot: null, batch: LS.get('rk.batch') || '', list: null, slots: [], tab: 'pelamar', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'batch' };
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglId(s, day) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return s || ''; var d = new Date(s.slice(0, 10) + 'T00:00:00'); return (day ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
@@ -849,7 +860,7 @@ function rkPwWa(sid) {
   var all = (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false; });
   var pws = s.pewawancaraId ? all.filter(function (p) { return p.id === s.pewawancaraId; }) : all.filter(function (p) { return s.tahap === 'I' ? p.tahap === 'I' : p.tahap === 'II' && p.departemen === s.departemen && (!p.posisi || !s.posisi || p.posisi === s.posisi); });
   if (!pws.length) return modal('<h3>Belum ada pewawancara</h3><p>Slot ini belum punya pewawancara terdaftar. Tambahkan di <b>Pengaturan → Pewawancara</b>, lalu pilih pada slot.</p><div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>');
-  var tpls = RK.boot.template.filter(function (t) { return /_PW$/.test(t.kode); });
+  var tpls = RK.boot.template.filter(function (t) { return /_PW$/.test(t.kode) && t.kode !== 'KOORDINASI_PW'; });
   if (!tpls.length) return toast('Template pengingat pewawancara belum ada (Pengaturan → Template WA).');
   var b0 = RK.boot.batch.filter(function (x) { return x.id === s.batch; })[0] || {};
   var online = s.mode !== 'Tatap muka', link = (bk.filter(function (x) { return /^https?:/.test(x.j.lokasi || ''); })[0] || {}).j;
@@ -960,6 +971,81 @@ function pwKirimLink(p) {
   window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(String(t.isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; })), '_blank', 'noopener');
 }
 
+
+/* ---------- Need Action ---------- */
+function perluRefresh() {
+  if (!S.me || S.me.link || !(S.me.role === 'Admin' || S.me.role === 'Editor')) return;
+  call('rekPerlu', { hitung: true }).then(function (n) { if (n !== S.perlu) { S.perlu = n; renderNav(); } }).catch(function () {});
+}
+function pPerlu() {
+  if (!$('na')) $('main').innerHTML = header('Need Action', 'Hal yang perlu ditindaklanjuti admin rekrutmen, diperbarui otomatis dari data kandidat.') + '<div id="na"><div class="loading"><span class="spin"></span></div></div>';
+  (RK.boot ? Promise.resolve(RK.boot) : call('rekBoot').then(function (b) { RK.boot = b; return b; }))
+    .then(function () { return call('rekPerlu'); })
+    .then(function (d) {
+      if (S.page !== 'perlu') return;
+      RK.perlu = d; if (d.total !== S.perlu) { S.perlu = d.total; renderNav(); }
+      $('na').innerHTML = perluHtml(d); perluBind(d);
+    }).catch(function (e) { $('na').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function naSec(n, judul, ket, body, warna) {
+  return '<section class="na-s"><header><span class="na-n" style="background:' + warna + '">' + n + '</span><div><b>' + judul + '</b><small>' + ket + '</small></div></header>' + body + '</section>';
+}
+function naRow(c, kanan, sub) {
+  return '<button class="sy-c" data-open="' + esc(c.id) + '" data-batch="' + esc(c.batch) + '"><span class="pav" style="background:#1f3a5f">' + esc(initials(c.nama)) + '</span><span class="sy-n"><b>' + esc(c.nama) + '</b><small>' + esc(c.posisi) + ' · ' + esc(c.id) + '</small>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>' + (kanan || '') + '<span class="pw-ch">' + ic('chev', 18) + '</span></button>';
+}
+function perluHtml(d) {
+  if (!d.total) return '<div class="card pad empty" style="text-align:center"><div style="font-size:34px">✓</div><b>Semua beres.</b><br>Tidak ada yang perlu ditindaklanjuti saat ini.</div>';
+  var h = '';
+  if (d.n.w2) h += naSec(d.n.w2, 'Jadwalkan Wawancara User', 'Kandidat lolos Wawancara L&amp;D (Lanjut/Pertimbangkan) tetapi belum punya jadwal Wawancara User. Hubungi pewawancara departemen untuk menyepakati waktu, buat slot, lalu jadwalkan dari profil kandidat.',
+    d.w2.map(function (g, gi) {
+      return '<div class="na-g"><div class="na-gh"><b>' + esc(g.departemen) + '</b><span class="badge b-warn">' + g.kandidat.length + ' kandidat</span><button class="btn sm" data-slot="' + gi + '">' + ic('plus', 14) + '<span>Buat slot</span></button></div>' +
+        g.kandidat.map(function (c) {
+          return naRow(c, c.ulang ? '<span class="badge b-warn">Minta jadwal ulang</span>' : '<span class="badge ' + (c.hari >= 3 ? 'sr-lo' : 'b-plan') + '">' + (c.hari === '' ? '–' : c.hari === 0 ? 'hari ini' : c.hari + ' hari') + '</span>',
+            'L&amp;D ' + (c.nilaiL === '' ? '–' : c.nilaiL) + (c.rekL ? ' · ' + esc(c.rekL) : '') + ' · W. User ' + esc(c.mode.toLowerCase()));
+        }).join('') +
+        '<div class="na-pw"><small>Hubungi pewawancara:</small>' + (g.pewawancara.length ? g.pewawancara.map(function (p, pi) {
+          return '<button class="btn sm" data-koor="' + gi + ':' + pi + '"' + (p.wa ? '' : ' disabled title="Nomor WA belum diisi"') + '>' + ic('wa', 14) + '<span>' + esc(rkSapaan(p) + ' ' + (p.nama.split(' ').filter(function (w) { return w.replace(/\./g, '').length > 2; })[0] || p.nama)) + (p.posisi ? ' · ' + esc(p.posisi) : '') + (p.wa ? ' (' + p.kandidat.length + ')' : ' · WA belum diisi') + '</span></button>';
+        }).join('') : '') +
+        (g.tanpaPw.length ? '<div class="msg err" style="margin:6px 0 0;width:100%">Belum ada pewawancara aktif untuk: ' + g.tanpaPw.map(esc).join(', ') + '. <a href="javascript:void 0" data-addpw="' + esc(g.departemen) + '">Tambahkan di Pengaturan → Pewawancara</a>.</div>' : '') + '</div></div>';
+    }).join(''), '#c0392b');
+  if (d.n.belumNilai) h += naSec(d.n.belumNilai, 'Wawancara selesai, belum dinilai', 'Waktu wawancara sudah lewat tetapi lembar penilaian belum diisi. Ingatkan pewawancara atau isi bila Anda pewawancaranya.',
+    d.belumNilai.map(function (c) { return naRow(c, '<span class="badge b-warn">' + esc(c.label) + '</span>', esc(tglId(c.tanggal, true)) + ' ' + esc(c.jam) + (c.pewawancara ? ' · ' + esc(c.pewawancara) : '')); }).join(''), '#b45309');
+  if (d.n.ulang) h += naSec(d.n.ulang, 'Minta jadwal ulang Wawancara L&amp;D', 'Kandidat menekan "Tidak bersedia" pada jadwal yang ditawarkan dan menunggu agenda berikutnya.',
+    d.ulang.map(function (c) { return naRow(c, '<span class="badge b-warn">Jadwal ulang</span>'); }).join(''), '#b45309');
+  if (d.n.tolak) h += naSec(d.n.tolak, 'Hasil Wawancara L&amp;D: Tidak lanjut', 'Tentukan keputusan akhir: ubah tahap menjadi Tidak Lanjut atau Cadangan, lalu kirim pemberitahuan WhatsApp dari profil kandidat.',
+    d.tolak.map(function (c) { return naRow(c, '<span class="badge sr-lo">Tidak lanjut</span>', 'L&amp;D ' + (c.nilaiL === '' ? '–' : c.nilaiL)); }).join(''), '#64748b');
+  if (d.n.baru) h += naSec(d.n.baru, 'Lamaran baru menunggu seleksi berkas', 'Tinjau lamaran baru lalu ubah tahapnya menjadi Lolos Berkas atau Tidak Lanjut.',
+    d.baru.map(function (b) { return '<button class="sy-c" data-baru="' + esc(b.batch) + '"><span class="pav" style="background:#b08d57">' + b.n + '</span><span class="sy-n"><b>' + esc(b.batchNama) + '</b><small>' + b.n + ' lamaran berstatus Baru</small></span><span class="pw-ch">' + ic('chev', 18) + '</span></button>'; }).join(''), '#1f3a5f');
+  return h;
+}
+function perluBind(d) {
+  document.querySelectorAll('#na [data-open]').forEach(function (b) { b.onclick = function () { RK.batch = b.dataset.batch; rkOpen(b.dataset.open); }; });
+  document.querySelectorAll('#na [data-baru]').forEach(function (b) { b.onclick = function () { RK.batch = b.dataset.baru; LS.set('rk.batch', RK.batch); RK.tab = 'pelamar'; RK.f.tahap = 'Baru'; RK.list = null; go('rekrut'); }; });
+  document.querySelectorAll('#na [data-addpw]').forEach(function (b) { b.onclick = function () { RK.tab = 'atur'; RK.atur = 'pewawancara'; PW.f = b.dataset.addpw; go('rekrut'); }; });
+  document.querySelectorAll('#na [data-slot]').forEach(function (b) {
+    b.onclick = function () {
+      var g = d.w2[+b.dataset.slot]; RK.batch = g.kandidat[0].batch;
+      var pos = g.kandidat.map(function (c) { return c.posisi; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+      var pw = g.pewawancara.length === 1 ? g.pewawancara[0].id : '';
+      var go2 = function () { rkSlotForm('', { tahap: 'II', format: 'Pribadi', departemen: g.departemen, mode: g.kandidat[0].mode, pewawancaraId: pw, posisi: pos.length === 1 ? pos[0] : '' }); };
+      if (RK.slots && RK.list) go2(); else call('rekList', { batch: RK.batch }).then(function (x) { RK.list = x.pelamar; RK.slots = x.slot; go2(); }).catch(function (e) { toast(e.message); });
+    };
+  });
+  document.querySelectorAll('#na [data-koor]').forEach(function (b) {
+    b.onclick = function () {
+      var ij = b.dataset.koor.split(':'), g = d.w2[+ij[0]], p = g.pewawancara[+ij[1]], t = rkTpl('KOORDINASI_PW');
+      if (!t) return toast('Template KOORDINASI_PW belum ada (Pengaturan → Template WA).');
+      var cs = g.kandidat.filter(function (c) { return p.kandidat.indexOf(c.id) >= 0; });
+      var map = { salam: rkSalam(), sapaan: rkSapaan(p), nama_pw: p.nama, departemen: g.departemen, jumlah: cs.length,
+        daftar_kandidat: cs.map(function (c, i) { return (i + 1) + '. ' + c.nama + ' (' + c.posisi + ')' + (c.nilaiL !== '' ? ' · L&D ' + c.nilaiL + (c.rekL ? ' ' + c.rekL : '') : '') + ' · ' + c.mode.toLowerCase(); }).join('\n') };
+      var isi = String(t.isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; });
+      modal('<h3>Minta jadwal Wawancara User</h3><p class="hint">' + esc(rkSapaan(p) + ' ' + p.nama) + ' · ' + esc(g.departemen) + ' · ' + cs.length + ' kandidat</p><label>Pesan (boleh diedit)</label><textarea id="kom" class="rk-prev">' + esc(isi) + '</textarea>' +
+        '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="kgo">' + ic('wa', 16) + 'Buka WhatsApp</button></div>');
+      $('kgo').onclick = function () { window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent($('kom').value), '_blank', 'noopener'); closeModal(); toast('WhatsApp dibuka. Tekan Kirim di WhatsApp.'); };
+    };
+  });
+}
+
 /* ---------- Profil kandidat ---------- */
 function rkOpen(id) {
   var p = document.createElement('div'); p.className = 'rk-panel'; p.id = 'rkp';
@@ -967,7 +1053,12 @@ function rkOpen(id) {
   document.body.appendChild(p); document.documentElement.style.overflow = 'hidden';
   call('rekGet', { id: id }).then(function (c) { RK.cur = c; rkProfile(c); }).catch(function (e) { $('rkpb').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
-function rkClose() { var p = $('rkp'); if (p) p.remove(); document.documentElement.style.overflow = ''; if (RK.dirty) { RK.dirty = false; if (S.page === 'saya') { if (S.me.link) pwLinkLoad(); else pSaya(); } else rkReload(); } }
+function rkClose() {
+  var p = $('rkp'); if (p) p.remove(); document.documentElement.style.overflow = '';
+  if (!RK.dirty) return; RK.dirty = false;
+  if (S.page === 'saya') { if (S.me.link) pwLinkLoad(); else pSaya(); } else if (S.page === 'perlu') pPerlu(); else rkReload();
+  perluRefresh();
+}
 function sec(title, body, icn) { return '<div class="card rk-sec"><h4>' + (icn ? ic(icn, 17) : '') + esc(title) + '</h4>' + body + '</div>'; }
 function rkProfile(c) {
   var staff = rkStaff(), d = c.detail || {}, b = (RK.boot.batch.filter(function (x) { return x.id === c.batch; })[0] || {});
@@ -1107,7 +1198,7 @@ function rkNilaiSec(c) {
       K.map(function (k) { var v = mine.skor[k.no] || ''; return '<div class="sk-row"><div class="sk-q"><b>' + esc(k.nama) + '</b><span class="pd">' + esc(k.panduan) + '</span></div><div class="sk-o">' + sk.map(function (o) { return '<label class="sk-b sv' + o[0] + '"><input type="radio" name="n' + t + '_' + k.no + '" value="' + o[0] + '"' + (v === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="mrow"><div><label>Kacamata</label>' + sel('nk' + t, ['Tidak', 'Ya'], mine.kacamata) + '</div><div><label>Rekomendasi</label>' + sel('nr' + t, ['', 'Lanjut', 'Pertimbangkan', 'Tidak lanjut'], mine.rekomendasi) + '</div></div>' +
       '<label>Catatan</label><textarea id="nc' + t + '" placeholder="' + (t === 'I' ? 'Kesan utama, kekuatan, hal yang perlu diperhatikan' : 'Hasil tes praktik/studi kasus teknis, kekuatan, area belajar') + '">' + esc(mine.catatan) + '</textarea>' +
-      (t === 'I' ? '<label class="rk-sw"><input type="checkbox" id="nl' + t + '"> Kunci penilaian (final, tidak dapat diubah lagi)</label><p class="hint" style="margin-top:2px">Penilaian Wawancara L&amp;D juga terkunci otomatis saat kandidat masuk Wawancara User. Pewawancara departemen hanya dapat melihatnya.</p>' : '') +
+      (t === 'I' ? '<label class="rk-sw"><input type="checkbox" id="nl' + t + '"> Kunci penilaian (final, tidak dapat diubah lagi)</label><p class="hint" style="margin-top:2px">Rekomendasi <b>Lanjut</b> atau <b>Pertimbangkan</b> otomatis memindahkan kandidat ke tahap Wawancara User (muncul di Need Action untuk dijadwalkan). Penilaian terkunci otomatis saat jadwal Wawancara User dibuat. Pewawancara departemen hanya dapat melihatnya.</p>' : '') +
       '<div id="ne' + t + '"></div><button class="btn pri" style="margin-top:10px" data-t="' + t + '">Simpan penilaian</button></details>';
   });
   return sec('Lembar penilaian wawancara', h, 'check');
@@ -1121,7 +1212,7 @@ function rkBindNilai(c) {
       if (kunci && !confirm('Kunci penilaian ini? Setelah dikunci, penilaian tidak dapat diubah (kecuali dibuka oleh Admin).')) return;
       busy(b, true);
       call('rekNilaiSimpan', { pelamar: c.id, tahap: t, skor: skor, kacamata: $('nk' + t).value, rekomendasi: $('nr' + t).value, catatan: $('nc' + t).value, kunci: kunci })
-        .then(function (x) { RK.cur = x; RK.dirty = true; rkProfile(x); toast('Penilaian tersimpan.'); })
+        .then(function (x) { RK.cur = x; RK.dirty = true; rkProfile(x); toast(x.pindah ? 'Penilaian tersimpan. ' + x.nama.split(' ')[0] + ' otomatis masuk tahap ' + x.pindah + '.' : 'Penilaian tersimpan.'); perluRefresh(); })
         .catch(function (e) { busy(b, false); $('ne' + t).innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
     };
   });
@@ -1217,12 +1308,13 @@ function rkJadwal() {
 function rkMeet() { call('rekMeetLengkapi', { batch: RK.batch }).then(function (r) { toast(r.dibuat + ' link Meet dibuat' + (r.gagal ? ', ' + r.gagal + ' gagal' : '') + '.'); return rkReload(); }).catch(function (e) { toast(e.message); }); }
 function hm(s) { var p = String(s).split(':'); return +p[0] * 60 + (+p[1] || 0); }
 function hariIni() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
-function rkSlotForm(id) {
+function rkSlotForm(id, preset) {
   var staff = rkStaff(), deps = [];
   RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
   if (!staff) deps = RK.boot.departemen;
   var o = id ? RK.slots.filter(function (x) { return x.id === id; })[0] : null;
   var x = o ? Object.assign({}, o) : { tahap: staff ? 'I' : 'II', format: 'Pribadi', durasi: 15, kapasitas: 4, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: staff ? '' : deps[0], tanggal: '' };
+  if (!o && preset) Object.assign(x, preset);
   if (x.format === 'Panel') x.panelDur = x.durasi; else x.panelDur = 60;
   if (x.format !== 'Panel') x.kapasitas = 4;
   if (x.format === 'Panel') x.priDur = 15; else x.priDur = x.durasi;
@@ -1304,7 +1396,7 @@ function rkSlotForm(id) {
       var b = this; busy(b, true);
       call('rekSlotSimpan', { slot: { id: id || '', batch: RK.batch, tahap: x.tahap, format: x.tahap === 'I' ? x.format : 'Pribadi', tanggal: x.tanggal, mulai: x.mulai, selesai: x.selesai,
           durasi: panel ? x.panelDur : x.priDur, kapasitas: panel ? x.kapasitas : 1, departemen: x.departemen, mode: x.tahap === 'I' ? 'Online' : x.mode, lokasi: x.lokasi, pewawancaraId: x.pewawancaraId, yakinPanel: yakin } })
-        .then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; closeModal(); rkRender(); toast('Slot disimpan.'); })
+        .then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; closeModal(); rkRender(); toast('Slot disimpan.'); if (S.page === 'perlu') pPerlu(); })
         .catch(function (e) { busy(b, false); errBox('se', e); });
     };
   };
@@ -1451,7 +1543,7 @@ function atWilayah() {
   };
 }
 function atTemplate() {
-  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Template pesan WhatsApp</b><p class="hint"><b>Untuk pelamar:</b> {panggilan} {nama} {id} {posisi} {departemen} {batch} {tahap} {tanggal} {jam} {format} {mode} {lokasi} {link_jadwal}.<br><b>Untuk pewawancara</b> (kode berakhiran <code>_PW</code>, dikirim dari tab Jadwal): {salam} {sapaan} (Bapak/Ibu) {nama_pw} {tahap} {batch} {tanggal} {jam} {mode} {lokasi} {daftar_kandidat} {link_portal}.<br>Undangan Wawancara User memakai <code>UNDANGAN_W2</code> (online) atau <code>UNDANGAN_W2_TM</code> (tatap muka) otomatis sesuai jadwal kandidat. Gunakan *teks* untuk huruf tebal di WhatsApp.</p><button class="btn sm" onclick="tplForm()">' + ic('plus', 15) + 'Template</button></div>' +
+  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Template pesan WhatsApp</b><p class="hint"><b>Untuk pelamar:</b> {panggilan} {nama} {id} {posisi} {departemen} {batch} {tahap} {tanggal} {jam} {format} {mode} {lokasi} {link_jadwal}.<br><b>Untuk pewawancara</b> (kode berakhiran <code>_PW</code>, dikirim dari tab Jadwal): {salam} {sapaan} (Bapak/Ibu) {nama_pw} {tahap} {batch} {tanggal} {jam} {mode} {lokasi} {daftar_kandidat} {link_portal}. <code>KOORDINASI_PW</code> (dikirim dari Need Action): {salam} {sapaan} {nama_pw} {departemen} {jumlah} {daftar_kandidat}.<br>Undangan Wawancara User memakai <code>UNDANGAN_W2</code> (online) atau <code>UNDANGAN_W2_TM</code> (tatap muka) otomatis sesuai jadwal kandidat. Gunakan *teks* untuk huruf tebal di WhatsApp.</p><button class="btn sm" onclick="tplForm()">' + ic('plus', 15) + 'Template</button></div>' +
     RK.boot.template.map(function (t) { return '<div class="card pad" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(t.judul) + ' <span class="hint">· ' + esc(t.kode) + '</span></b><button class="btn sm" onclick="tplForm(\'' + esc(t.kode) + '\')">Edit</button></div><div class="hint" style="white-space:pre-line;margin-top:6px">' + esc(t.isi) + '</div></div>'; }).join('');
 }
 function tplForm(k) {
@@ -1631,7 +1723,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '52ad727cac';
+window.WEB_VER = 'e14051172d';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
