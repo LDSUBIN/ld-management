@@ -191,7 +191,7 @@ textarea{min-height:88px;resize:vertical}
 .pbtn{display:flex;align-items:center;gap:10px;border:1.5px solid #d5dae5;border-radius:14px;background:#fff;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
 .pbtn.on{border-color:var(--navy);background:#eef3fb}.pbtn .r{margin-left:auto;font-size:13px;color:var(--navy2);font-weight:650}
 .sekilas{border:1px solid var(--line);border-radius:14px;background:#fbfcfe;padding:4px 16px 12px;max-height:56vh;overflow-y:auto;margin-top:12px}
-.sekilas h4{margin:16px 0 6px;font-size:15px;color:var(--navy)}.sekilas p{margin:8px 0;font-size:15px}.sekilas ol{padding-left:20px;margin:6px 0}.sekilas li{margin:6px 0;font-size:15px}
+.sekilas h4{margin:16px 0 6px;font-size:15px;color:var(--navy)}.sekilas p{margin:8px 0;font-size:15px}.sekilas ol,.sekilas ul{padding-left:20px;margin:6px 0}.sekilas li{margin:4px 0}.sekilas li{margin:6px 0;font-size:15px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);margin-top:14px;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--navy)}
 .rep{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px;position:relative;background:#fff}
@@ -265,17 +265,19 @@ function call(action, payload) {
 }
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tgl(s, withDay) { if (!/^\d{4}-\d{2}-\d{2}$/.test(s || '')) return s || ''; var d = new Date(s + 'T00:00:00'); return (withDay ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
-function md(t) {   // lightweight markup used by Sekilas Departemen
-  var out = [], list = false;
+function md(t) {   // lightweight markup used by the position rubrics: ## heading, 1. numbered, - bullet, **bold**, *italic*
+  var out = [], list = '';
+  var inl = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[\s(])\*([^*\s][^*]*?)\*(?=[\s).,;:!?]|$)/g, '$1<i>$2</i>'); };
+  var close = function () { if (list) { out.push('</' + list + '>'); list = ''; } };
   String(t || '').split(/\n/).forEach(function (line) {
     var l = line.trim(), m;
-    if (!l) { if (list) { out.push('</ol>'); list = false; } return; }
-    var inl = function (s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
-    if (/^##\s+/.test(l)) { if (list) { out.push('</ol>'); list = false; } out.push('<h4>' + inl(l.replace(/^##\s+/, '')) + '</h4>'); }
-    else if ((m = /^\d+\.\s+(.*)$/.exec(l))) { if (!list) { out.push('<ol>'); list = true; } out.push('<li>' + inl(m[1]) + '</li>'); }
-    else { if (list) { out.push('</ol>'); list = false; } out.push('<p>' + inl(l) + '</p>'); }
+    if (!l) return close();
+    if (/^##\s+/.test(l)) { close(); out.push('<h4>' + inl(l.replace(/^##\s+/, '')) + '</h4>'); }
+    else if ((m = /^\d+\.\s+(.*)$/.exec(l))) { if (list !== 'ol') { close(); out.push('<ol>'); list = 'ol'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+    else if ((m = /^[-•]\s+(.*)$/.exec(l))) { if (list !== 'ul') { close(); out.push('<ul>'); list = 'ul'; } out.push('<li>' + inl(m[1]) + '</li>'); }
+    else { close(); out.push('<p>' + inl(l) + '</p>'); }
   });
-  if (list) out.push('</ol>');
+  close();
   return out.join('');
 }
 function root(h) { $('root').innerHTML = h; window.scrollTo(0, 0); }
