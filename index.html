@@ -146,6 +146,7 @@ img.emb{padding:0;object-fit:cover;background:none}
 .iosteps li:before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
 .iosteps svg{display:inline-block;width:20px;height:20px;vertical-align:-4px;margin:0 2px;color:#2f6fde}
 @media (max-width:700px){.top .instbtn span{display:none}.top .instbtn{padding:6px 8px}}
+#newver{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:70;display:flex;gap:12px;align-items:center;background:var(--ink);color:#fff;padding:10px 12px 10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14px;max-width:calc(100% - 24px)}#newver span{white-space:nowrap}#newver{width:max-content}#newver button{background:#c9962b;color:#fff;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;white-space:nowrap}
 @media (display-mode: standalone){.instbtn,.instbar{display:none!important}.top{padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}}
 </style>
 </head>
@@ -300,7 +301,7 @@ function go(p) {
   var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
-function refresh() { S.inst = null; S.users = null; if (typeof RK !== 'undefined') RK.boot = null; go(S.page); toast('Data dimuat ulang.'); }
+function refresh() { if (window.webVerCheck) window.webVerCheck(true); S.inst = null; S.users = null; if (typeof RK !== 'undefined') RK.boot = null; go(S.page); toast('Data dimuat ulang.'); }
 function loadInst() { return S.inst ? Promise.resolve(S.inst) : call('instData').then(function (d) { S.inst = d; S.lists = d.lists; return d; }); }
 function header(t, sub, right) { return '<div class="ph"><div><h3>' + esc(t) + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="sp"></div>' + (right || '') + '</div>'; }
 
@@ -582,7 +583,8 @@ function pAkun() {
 .sk-b.sv2 input:checked+span{background:#e07b39;border-color:#e07b39;color:#fff}.sk-b.sv1 input:checked+span{background:#c0392b;border-color:#c0392b;color:#fff}
 .sv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#eef1f7;color:var(--ink2)}.sv.sv5{background:#e3f3ea;color:#17663f}.sv.sv4{background:#eaf5ec;color:#2f7a3d}.sv.sv3{background:#fbf3e2;color:#7a5410}.sv.sv2{background:#fdeee3;color:#9a4a16}.sv.sv1{background:#fdecea;color:#8e2a1f}
 @media(max-width:480px){.sk-o{gap:4px}.sk-b span{font-size:11.5px;padding:9px 0;letter-spacing:-.01em}}
-.info-i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy2);background:#fff;color:var(--navy2);font:italic 700 13px/1 Georgia,serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}.info-i:hover{background:#eef3fb}
+.info-i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy2);background:#fff;color:var(--navy2);font:italic 700 13px/1 Georgia,serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}.info-i.sm{width:18px;height:18px;font-size:11px;border-width:1.3px;margin-left:5px;vertical-align:1px}.st-w{display:inline-flex;align-items:center;white-space:nowrap}
+.info-i:hover{background:#eef3fb}
 .bi-r{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.bi-r.ok{background:#fbf7ec;border-color:#ecdcb0}.bi-m{font-size:20px;line-height:1;width:22px;text-align:center;color:#c9962b}.bi-r.no .bi-m{color:#c5ccdb}
 .pw-g{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--navy2);margin:18px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line)}.pw-g:first-child{margin-top:0}
 .pw-r{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin-top:10px}.pw-r.off{opacity:.55}
@@ -708,7 +710,7 @@ function rkList() {
   $('rl').innerHTML = L.length ? L.map(function (c) {
     var j = (c.jadwal || []).slice(-1)[0];
     return '<div class="card rk-c" onclick="rkOpen(\'' + esc(c.id) + '\')">' + (staff ? '<input type="checkbox" class="cb" onclick="event.stopPropagation();rkSel(\'' + esc(c.id) + '\',this.checked)"' + (RK.sel[c.id] ? ' checked' : '') + '>' : '') +
-      '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span> ' + (c.bintang ? stars(c.bintang) : '') + '</h5>' +
+      '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span> ' + '<span class="st-w">' + stars(c.bintang) + '<button class="info-i sm" aria-label="Arti bintang" onclick="event.stopPropagation();rkBintangInfo(\'' + esc(c.id) + '\')">i</button></span></h5>' +
       '<div class="m">' + esc(c.posisi) + ' · ' + esc(c.institusi) + ' · ' + esc(c.kab.replace(/^(Kabupaten|Kota) /, '')) + '</div>' +
       (c.sorotan ? '<div class="so">' + esc(c.sorotan) + '</div>' : '') +
       (j ? '<div class="m" style="margin-top:6px">' + ic('cal', 13) + ' W-' + esc(j.tahap) + ' ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.status) + '</div>' : '') + '</div>' +
@@ -910,8 +912,15 @@ function rkNilaiView(n, t, dept) {   // read-only sheet (also used for interview
     '<details style="margin-top:6px"><summary style="cursor:pointer;color:var(--navy2);font-size:13.5px">Rincian per kriteria</summary><table class="sc-v">' + K.map(function (k) { var v = n.skor[k.no]; return '<tr><td>' + esc(k.nama) + '</td><td><span class="sv sv' + esc(v || '') + '">' + esc(lab[v] || '–') + '</span></td></tr>'; }).join('') + '</table>' +
     '<div class="hint">Kacamata: ' + esc(n.kacamata || '–') + '</div></details>' + (n.catatan ? '<div style="margin-top:6px;white-space:pre-line;font-size:14px">' + esc(n.catatan) + '</div>' : '') + '</div>';
 }
-function rkBintangInfo() {
-  var c = RK.cur, R = c.bintangRinci || [];
+function rkBintangInfo(id) {
+  if (id && !(RK.cur && RK.cur.id === id && RK.cur.bintangRinci)) {
+    modal('<div style="padding:24px;text-align:center"><span class="spin"></span></div>');
+    return call('rekGet', { id: id }).then(function (c) { rkBintangShow(c); }).catch(function (e) { closeModal(); toast(e.message); });
+  }
+  rkBintangShow(RK.cur);
+}
+function rkBintangShow(c) {
+  var R = c.bintangRinci || [];
   modal('<h3>Arti bintang · ' + esc(c.panggilan || c.nama) + '</h3><div style="margin:4px 0 12px">' + stars(c.bintang, true) + ' <b style="margin-left:6px">' + (c.bintang || 0) + ' dari 5 bintang</b></div>' +
     '<p class="hint" style="margin-top:0">Setiap kriteria yang terpenuhi menambah 1 bintang (maksimal 5). Bintang hanya penanda untuk membantu pewawancara, bukan penentu kelulusan.</p>' +
     R.map(function (x) { return '<div class="bi-r ' + (x.ok ? 'ok' : 'no') + '"><span class="bi-m">' + (x.ok ? '★' : '–') + '</span><div><b>' + esc(x.k) + '</b><div class="hint" style="margin:2px 0 0">' + esc(x.ket) + '</div></div></div>'; }).join('') +
@@ -1201,6 +1210,25 @@ function atUmum() {
 <script>if (S.token) boot(); else showLogin();</script>
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
+/* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
+window.WEB_VER = '26ab906069';
+window.webVerCheck = function (auto) {
+  return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
+    v = (v || '').trim();
+    if (!v || v === window.WEB_VER) return false;
+    if (auto) { location.reload(); return true; }
+    if (!document.getElementById('newver')) {
+      var b = document.createElement('div'); b.id = 'newver';
+      b.innerHTML = '<span>Versi baru portal tersedia.</span><button type="button">Perbarui sekarang</button>';
+      b.querySelector('button').onclick = function () { location.reload(); };
+      document.body.appendChild(b);
+    }
+    return true;
+  }).catch(function () { return false; });
+};
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') window.webVerCheck(false); });
+setInterval(function () { window.webVerCheck(false); }, 10 * 60 * 1000);
+setTimeout(function () { window.webVerCheck(false); }, 4000);
 (function () {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(function () {}); });
