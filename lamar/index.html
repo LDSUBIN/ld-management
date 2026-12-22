@@ -191,7 +191,8 @@ textarea{min-height:88px;resize:vertical}
 .pbtn{display:flex;align-items:center;gap:10px;border:1.5px solid #d5dae5;border-radius:14px;background:#fff;padding:12px 14px;cursor:pointer;text-align:left;width:100%}
 .pbtn.on{border-color:var(--navy);background:#eef3fb}.pbtn .r{margin-left:auto;font-size:13px;color:var(--navy2);font-weight:650}
 .sekilas{border:1px solid var(--line);border-radius:14px;background:#fbfcfe;padding:4px 16px 12px;max-height:56vh;overflow-y:auto;margin-top:12px}
-.sekilas h4{margin:16px 0 6px;font-size:15px;color:var(--navy)}.sekilas p{margin:8px 0;font-size:15px}.sekilas ol,.sekilas ul{padding-left:20px;margin:6px 0}.sekilas li{margin:4px 0}.sekilas li{margin:6px 0;font-size:15px}
+.sekilas h4{margin:16px 0 6px;font-size:15px;color:var(--navy)}.sekilas p{margin:8px 0;font-size:15px}.dlg-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}.dlg{background:#fff;width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:22px 20px 26px;box-shadow:0 -10px 40px rgba(0,0,0,.2);font-size:15px;line-height:1.55}@media(min-width:600px){.dlg-bg{align-items:center}.dlg{border-radius:18px}}
+.sekilas ol,.sekilas ul{padding-left:20px;margin:6px 0}.sekilas li{margin:4px 0}.sekilas li{margin:6px 0;font-size:15px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;color:var(--ink);margin-top:14px;font-size:15px;cursor:pointer}
 .chk input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--navy)}
 .rep{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;margin-top:10px;position:relative;background:#fff}
@@ -290,27 +291,41 @@ function schedulePage() {
 function renderSchedule(d) {
   $('bname').textContent = 'Jadwal wawancara · ' + d.id;
   var h = '<div class="card"><h2>Halo, ' + esc(d.nama) + '</h2><p class="sub">' + esc(d.posisi) + ' · ' + esc(d.departemen) + '</p>';
-  if (!d.jadwal.length) h += '<div class="msg info">Belum ada jadwal wawancara untukmu. Kami akan menghubungimu melalui WhatsApp.</div>';
+  if (d.ulang) h += '<div class="msg info"><b>Kamu terdaftar untuk agenda ' + esc(d.ulang) + ' berikutnya.</b><br>Kami akan menghubungimu melalui WhatsApp bila jadwal baru tersedia. Jadwal tidak dapat dijamin.</div>';
+  else if (!d.jadwal.length) h += '<div class="msg info">Belum ada jadwal wawancara untukmu. Kami akan menghubungimu melalui WhatsApp.</div>';
   d.jadwal.forEach(function (j) {
     var link = /^https?:\/\//.test(j.lokasi) ? '<a href="' + esc(j.lokasi) + '" target="_blank" rel="noopener">' + esc(j.lokasi) + '</a>' : esc(j.lokasi || (j.mode === 'Tatap muka' ? d.alamat : 'Link akan dikirim melalui WhatsApp'));
     h += '<div class="sch"><span class="pill">' + esc(j.label || ('Wawancara ' + j.tahap)) + ' · ' + esc(j.mode) + (j.format === 'Panel' ? ' · Panel' : '') + '</span><div class="when" style="margin-top:8px">' + esc(tgl(j.tanggal, true)) + '</div><div class="when">' + esc(j.jam) + (j.format === 'Panel' && j.selesai ? '–' + esc(j.selesai) : '') + ' WIB</div>' +
       (j.format === 'Panel' ? '<div class="meta">👥 Wawancara panel: kamu akan diwawancarai bersama beberapa kandidat lain dalam satu link. Masuk tepat waktu dan siapkan perkenalan singkat.</div>' : '') +
       '<div class="meta">' + (j.mode === 'Tatap muka' ? '📍 ' : '💻 ') + link + '</div>' +
       '<div class="meta">Status: <b>' + esc(j.status) + '</b></div>' +
-      (j.status === 'Terjadwal' ? '<button class="btn pri block" style="margin-top:12px" onclick="aksiJadwal(\'' + esc(j.id) + '\',\'konfirmasi\')">Konfirmasi kehadiran</button>' : '') +
-      (j.pilihan && j.pilihan.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--navy2);font-weight:650">Tidak bisa hadir? Pilih waktu lain</summary><select id="ps_' + esc(j.id) + '" style="margin-top:10px">' +
-        j.pilihan.map(function (p) { return '<option value="' + esc(p.key) + '">' + esc(tgl(p.tanggal, true) + ' · ' + p.jam + (p.format === 'Panel' ? '–' + p.selesai + ' WIB · panel' : ' WIB')) + '</option>'; }).join('') +
-        '</select><button class="btn block" style="margin-top:8px" onclick="aksiJadwal(\'' + esc(j.id) + '\',\'pindah\')">Pindah ke waktu ini</button></details>' : '') + '</div>';
+      (j.status === 'Terjadwal' ? '<button class="btn pri block" style="margin-top:12px" onclick="aksiJadwal(\'' + esc(j.id) + '\',\'konfirmasi\')">Saya bersedia hadir</button>' : '') +
+      (j.bisaTolak ? '<button class="btn block" style="margin-top:8px" onclick="tolakJadwal(\'' + esc(j.id) + '\')">Tidak bersedia</button>' : '') + '</div>';
   });
   h += '<div id="sm"></div>' + (d.kontak ? '<p class="hint" style="margin-top:14px">Pertanyaan? Hubungi L&amp;D: <a href="https://wa.me/' + esc(d.kontak) + '" target="_blank" rel="noopener">WhatsApp</a></p>' : '') + '</div>';
   root(h);
 }
+function tolakJadwal(id) {
+  var bg = document.createElement('div');
+  bg.className = 'dlg-bg';
+  bg.innerHTML = '<div class="dlg" role="dialog" aria-modal="true"><h3 style="margin:0 0 8px">Tidak bersedia hadir?</h3>' +
+    '<p>Jadwal wawancara disusun bersama pewawancara dan tidak dapat dipilih sendiri. Bila kamu tidak bersedia, jadwal ini akan dilepas dan <b>kamu mungkin kehilangan kesempatan magang pada batch ini</b>, karena agenda wawancara berikutnya belum tentu tersedia.</p>' +
+    '<p style="margin-top:8px">Bila tetap ingin melanjutkan, kami akan memasukkanmu ke daftar agenda wawancara berikutnya dan menghubungimu lewat WhatsApp.</p>' +
+    '<button class="btn pri block" id="dlgya" style="margin-top:14px">Jadwalkan saya di agenda wawancara selanjutnya</button>' +
+    '<button class="btn block" id="dlgno" style="margin-top:8px">Kembali, saya akan hadir</button></div>';
+  document.body.appendChild(bg);
+  var close = function () { bg.remove(); };
+  $('dlgno').onclick = close;
+  $('dlgya').onclick = function () { close(); aksiJadwal(id, 'tolak'); };
+}
 function aksiJadwal(id, aksi) {
   var p = { t: TK, jadwal: id, aksi: aksi };
-  if (aksi === 'pindah') p.slot = $('ps_' + id).value;
+  if (aksi === 'tolak') p.setuju = true;
   $('sm').innerHTML = '<div class="msg info"><span class="spin"></span> Menyimpan…</div>';
-  call('rekPublikJadwalAksi', p).then(function (d) { renderSchedule(d); $('sm').innerHTML = '<div class="msg ok">Terima kasih, jadwalmu sudah ' + (aksi === 'pindah' ? 'dipindah dan dikonfirmasi' : 'dikonfirmasi') + '.</div>'; })
-    .catch(function (e) { $('sm').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  call('rekPublikJadwalAksi', p).then(function (d) {
+    renderSchedule(d);
+    $('sm').innerHTML = aksi === 'tolak' ? '<div class="msg ok">Permintaanmu tercatat. Kami akan menghubungimu bila agenda wawancara berikutnya tersedia.</div>' : '<div class="msg ok">Terima kasih, kehadiranmu sudah dikonfirmasi.</div>';
+  }).catch(function (e) { $('sm').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 
 /* ====== application form (?b=) ====== */
