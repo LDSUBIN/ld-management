@@ -277,7 +277,7 @@ function boot() {
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
   call('bootstrap').then(function (d) {
-    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || '';
+    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya;
     $('menuBtn').innerHTML = ic('menu', 20); $('refreshBtn').innerHTML = ic('refresh', 18);
     $('meChip').innerHTML = '<span class="av">' + esc(initials(d.me.nama)) + '</span><span class="nm">' + esc(d.me.nama) + '</span>';
     var h = (location.hash || '').replace('#', '');
@@ -287,7 +287,7 @@ function boot() {
 }
 function renderNav() {
   $('nav').innerHTML = MENU.map(function (g) {
-    var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun'); });
+    var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
     if (!its.length) return '';
     return '<div class="ngrp">' + esc(g.g) + '</div>' + its.map(function (i) {
       return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + '</button>';
@@ -298,8 +298,8 @@ function toggleNav(v) { var n = $('nav'), on = v === undefined ? !n.classList.co
 function go(p) {
   S.page = p; try { history.replaceState(null, '', '#' + p); } catch (e) {}
   renderNav(); toggleNav(false); window.scrollTo(0, 0);
-  if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun') p = S.page = 'rekrut';
-  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null };
+  if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun' && p !== 'saya') p = S.page = 'rekrut';
+  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
 function refresh() { if (window.webVerCheck) window.webVerCheck(true); S.inst = null; S.users = null; if (typeof RK !== 'undefined') RK.boot = null; go(S.page); toast('Data dimuat ulang.'); }
@@ -599,7 +599,14 @@ function pAkun() {
 .pw-grp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}.pw-grp header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfd}.pw-grp header .bar{width:4px;align-self:stretch;border-radius:4px}.pw-grp header b{display:block;font-size:15px}.pw-grp header small{color:var(--mut);font-size:12.5px}.pw-grp header .n{font-weight:700;color:var(--mut);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .pw-it{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}.pw-grp header+.pw-it{border-top:0}.pw-it:hover{background:#f7f9fc}.pw-it.off .pav,.pw-it.off .pw-tx{opacity:.5}
 .pav{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
-.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-end{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#eef4fb;border:1px solid #cfe0f3}.sl-end span{font-size:13px;color:var(--ink2);font-weight:600}.sl-end b{grid-row:span 2;font:800 26px/1 inherit;color:var(--navy);font-variant-numeric:tabular-nums}.sl-end small{font-size:12.5px;color:var(--ink2)}.sl-end.bad{background:#fdeeee;border-color:#f3c9c9}.sl-end.bad b{color:var(--bad)}
+.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sy-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}.sy-st div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.sy-st b{font-size:22px;color:var(--navy)}.sy-st span{font-size:12px;color:var(--ink2)}.sy-st .warn b{color:#b45309}
+.sy-s{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}.sy-s.today{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.15)}.sy-s.past{opacity:.85}
+.sy-s header{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#f6f8fb;border-bottom:1px solid var(--line)}.sy-d{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sy-d span{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
+.sy-c{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:#fff;text-align:left;font:inherit;cursor:pointer}.sy-c:first-of-type{border-top:0}.sy-c:active{background:#f3f6fa}
+.sy-t{font:700 13px/1 inherit;color:var(--navy);width:42px;flex:none;font-variant-numeric:tabular-nums}.sy-n{flex:1;min-width:0;display:flex;flex-direction:column}.sy-n b{overflow-wrap:anywhere;line-height:1.3}.sy-n small{font-size:12.5px;color:var(--ink2)}
+.pw-link{margin-top:14px;padding:12px;border-radius:14px;background:#f1f7f6;border:1px solid #cfe6e2;display:flex;flex-direction:column;gap:8px}.pw-link input{font-size:13px}.pw-link .b{display:flex;gap:6px;flex-wrap:wrap}.pw-link small{color:var(--ink2);font-size:12.5px}
+body.pwlink .top h2{font-size:15px}
+.sl-end{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#eef4fb;border:1px solid #cfe0f3}.sl-end span{font-size:13px;color:var(--ink2);font-weight:600}.sl-end b{grid-row:span 2;font:800 26px/1 inherit;color:var(--navy);font-variant-numeric:tabular-nums}.sl-end small{font-size:12.5px;color:var(--ink2)}.sl-end.bad{background:#fdeeee;border-color:#f3c9c9}.sl-end.bad b{color:var(--bad)}
 .rb-f{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}.rb-h{display:flex;align-items:center;gap:8px}.rb-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font:700 12px/1 inherit;flex:none}.rb-w{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}.rb-f textarea{margin-top:4px;font-size:14px;line-height:1.5}.rb-prev{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;background:#fbfaf7;font-size:14.5px;line-height:1.55}.rb-prev h4{margin:14px 0 4px;color:var(--navy)}.rb-prev ol,.rb-prev ul{padding-left:20px;margin:4px 0}.rb-prev li{margin:3px 0}
 .pw-wa{font-size:12.5px;color:var(--ink2);margin-top:2px}.pw-wa.miss{color:var(--warn)}
 .pw-em{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw-em .tag{font-size:10.5px;font-weight:700;color:#b3261e;background:#fdecea;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.pw-pos{font-size:12.5px;color:var(--navy2);font-weight:600;margin-top:2px}
@@ -639,7 +646,7 @@ I.print = '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10
 I.qr = '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3"/>';
 I.star = '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>';
 I.x = '<path d="M6 6l12 12M18 6L6 18"/>';
-MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' });
+MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
 var RK = { boot: null, batch: LS.get('rk.batch') || '', list: null, slots: [], tab: 'pelamar', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'batch' };
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglId(s, day) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return s || ''; var d = new Date(s.slice(0, 10) + 'T00:00:00'); return (day ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
@@ -850,7 +857,7 @@ function rkPwWa(sid) {
     var map = { salam: rkSalam(), sapaan: rkSapaan(p), nama_pw: p.nama, tahap: TL[s.tahap], batch: b0.nama || s.batch || '', tanggal: tglId(s.tanggal, true), jam: s.mulai + '–' + s.selesai, mode: online ? 'Online' : 'Tatap muka',
       lokasi: online ? (link ? link.lokasi : s.lokasi || 'link Google Meet ada di undangan Google Calendar') : (s.lokasi || RK.boot.pengaturan.alamat || 'DoubleTree by Hilton Surabaya'),
       daftar_kandidat: bk.map(function (x, i) { return (i + 1) + '. ' + x.j.jam + ' · ' + x.c.nama + ' (' + x.c.posisi + ')' + (x.j.status === 'Dikonfirmasi' ? ' ✓' : ''); }).join('\n'),
-      link_portal: location.origin + location.pathname };
+      link_portal: p.tahap === 'II' && p.token ? pwLinkUrl(p.token) : (RK.boot.pengaturan.portal || location.origin + location.pathname) };
     return String(isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; });
   };
   modal('<h3>Pengingat untuk pewawancara</h3><p class="hint">' + esc(TL[s.tahap]) + ' · ' + esc(tglId(s.tanggal, true)) + ' · ' + esc(s.mulai) + '–' + esc(s.selesai) + ' · ' + bk.length + ' kandidat</p>' +
@@ -887,6 +894,72 @@ function rkWaQueue(ids, kode) {
   });
 }
 
+
+/* ---------- Jadwal Wawancara Saya (menu for linked accounts) + personal interviewer link (no login) ---------- */
+function pwLinkToken() { var m = /(?:^#|[#&])w=([a-f0-9]{32})\b/.exec(location.hash || ''); return m ? m[1] : ''; }
+function pwLinkUrl(tok) { var base = (RK.boot && RK.boot.pengaturan && RK.boot.pengaturan.portal) || (location.origin + location.pathname); return base.replace(/#.*$/, '') + '#w=' + tok; }
+function pwLinkStart(k) {
+  S.token = 'w:' + k; S.page = 'saya';                                    // in memory only: never replaces a staff login on this device
+  document.body.classList.add('pwlink');
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('menuBtn').style.display = 'none'; $('nav').style.display = 'none';
+  $('refreshBtn').innerHTML = ic('refresh', 18); $('refreshBtn').onclick = function () { pwLinkLoad(); toast('Data dimuat ulang.'); };
+  $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
+  pwLinkLoad();
+}
+function pwLinkLoad() {
+  return call('rekPwBoot').then(function (d) {
+    RK.boot = d.boot; S.me = { role: 'Pewawancara', username: d.me.id, nama: d.me.nama, link: true };
+    $('meChip').innerHTML = '<span class="av">' + esc(initials(d.me.nama)) + '</span><span class="nm">' + esc(d.me.nama) + '</span>'; $('meChip').onclick = null;
+    $('main').innerHTML = header('Jadwal Wawancara Saya', 'Selamat datang, ' + esc(d.me.sapaan + ' ' + d.me.nama) + '. Berikut kandidat <b>Wawancara User</b> ' + esc(d.me.departemen) + (d.me.posisi ? ' · ' + esc(d.me.posisi) : '') +
+      ' yang dijadwalkan bersama ' + esc(d.me.sapaan) + '. Ketuk nama kandidat untuk membuka profil, hasil Wawancara L&amp;D, dan lembar penilaian.') + '<div id="rkv"></div>' +
+      '<p class="hint" style="margin-top:18px">🔒 Link ini khusus untuk ' + esc(d.me.sapaan + ' ' + d.me.nama) + '. Mohon tidak dibagikan. Bila ada kendala, hubungi tim L&amp;D.</p>';
+    $('rkv').innerHTML = rkSayaHtml(d.jadwal);
+  }).catch(function (e) {
+    $('main').innerHTML = '<div class="card pad" style="max-width:520px;margin:30px auto;text-align:center"><h3 style="margin-top:0">Link tidak dapat dibuka</h3><p>' + esc(e.message) + '</p></div>';
+  });
+}
+function pSaya() {
+  $('main').innerHTML = header('Jadwal Wawancara Saya', 'Semua wawancara yang dijadwalkan untuk Anda sebagai pewawancara. Ketuk nama kandidat untuk membuka profil dan lembar penilaian.') + '<div id="rkv"><div class="loading"><span class="spin"></span></div></div>';
+  (RK.boot ? Promise.resolve(RK.boot) : call('rekBoot').then(function (b) { RK.boot = b; return b; }))
+    .then(function () { return call('rekJadwalSaya'); })
+    .then(function (d) { if (S.page === 'saya') $('rkv').innerHTML = rkSayaHtml(d); })
+    .catch(function (e) { $('rkv').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function rkSayaHtml(d) {
+  var S0 = d.sesi || [], today = hariIni();
+  if (!d.pewawancara.length) return '<div class="card pad empty">Akun Anda belum terhubung dengan data pewawancara. Minta admin menghubungkannya di <b>Rekrutmen Magang → Pengaturan → Pewawancara</b> (kolom Akun portal).</div>';
+  if (!S0.length) return '<div class="card pad empty">Belum ada wawancara yang dijadwalkan untuk Anda.</div>';
+  var nKand = 0, belum = 0;
+  S0.forEach(function (s) { s.kandidat.forEach(function (c) { if (s.lewat) return; nKand++; if (!c.dinilai.some(function (n) { return n.pewawancara === d.saya; })) belum++; }); });
+  var card = function (s) {
+    var hari = s.tanggal === today, meet = /^https?:/.test(s.lokasi || '') ? s.lokasi : (s.kandidat.filter(function (c) { return /^https?:/.test(c.lokasi || ''); })[0] || {}).lokasi;
+    var h = '<section class="sy-s' + (hari ? ' today' : '') + (s.lewat ? ' past' : '') + '"><header><div class="sy-d"><b>' + esc(tglId(s.tanggal, true)) + (hari ? ' <span class="badge b-ok">Hari ini</span>' : '') + '</b>' +
+      '<span>' + esc(s.mulai) + '–' + esc(s.selesai) + ' WIB · ' + esc(s.label) + (s.format === 'Panel' ? ' · Panel' : '') + ' · ' + esc(s.mode) + '</span>' +
+      (s.mode === 'Tatap muka' ? '<span>📍 ' + esc(s.lokasi || 'DoubleTree by Hilton Surabaya') + '</span>' : '') + '</div>' +
+      (meet ? '<a class="btn sm pri" href="' + esc(meet) + '" target="_blank" rel="noopener">Buka Meet</a>' : '') + '</header>';
+    if (!s.kandidat.length) h += '<p class="hint" style="padding:0 14px 12px;margin:0">Belum ada kandidat di slot ini.</p>';
+    s.kandidat.forEach(function (c) {
+      var mine = c.dinilai.filter(function (n) { return n.pewawancara === d.saya; })[0];
+      h += '<button class="sy-c" onclick="rkOpen(\'' + esc(c.id) + '\')"><span class="sy-t">' + esc(c.jam) + '</span><span class="pav" style="background:#0f766e">' + esc(initials(c.nama)) + '</span>' +
+        '<span class="sy-n"><b>' + esc(c.nama) + '</b><small>' + esc(c.posisi) + ' · ' + esc(c.status) + '</small>' +
+        (s.tahap === 'II' && c.nilaiL !== '' ? '<small>Wawancara L&amp;D: indeks ' + c.nilaiL + (c.rekL ? ' · ' + esc(c.rekL) : '') + '</small>' : '') + '</span>' +
+        (mine ? '<span class="badge b-ok">Dinilai ' + mine.indeks + '</span>' : '<span class="badge b-warn">Belum dinilai</span>') + '<span class="pw-ch">' + ic('chev', 18) + '</span></button>';
+    });
+    return h + '</section>';
+  };
+  var up = S0.filter(function (s) { return !s.lewat; }), past = S0.filter(function (s) { return s.lewat; });
+  return '<div class="sy-st"><div><b>' + up.length + '</b><span>Sesi akan datang</span></div><div><b>' + nKand + '</b><span>Kandidat</span></div><div' + (belum ? ' class="warn"' : '') + '><b>' + belum + '</b><span>Belum dinilai</span></div></div>' +
+    (up.length ? up.map(card).join('') : '<div class="card pad empty">Tidak ada wawancara yang akan datang.</div>') +
+    (past.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">Wawancara yang sudah lewat (' + past.length + ' sesi)</summary>' + past.map(card).join('') + '</details>' : '');
+}
+function pwKirimLink(p) {
+  var t = rkTpl('AKSES_PW'); if (!t) return toast('Template AKSES_PW belum ada (Pengaturan → Template WA).');
+  if (!p.wa) return toast('Nomor WhatsApp ' + p.nama + ' belum diisi.');
+  var map = { salam: rkSalam(), sapaan: rkSapaan(p), nama_pw: p.nama, link_portal: pwLinkUrl(p.token) };
+  window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(String(t.isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; })), '_blank', 'noopener');
+}
+
 /* ---------- Profil kandidat ---------- */
 function rkOpen(id) {
   var p = document.createElement('div'); p.className = 'rk-panel'; p.id = 'rkp';
@@ -894,7 +967,7 @@ function rkOpen(id) {
   document.body.appendChild(p); document.documentElement.style.overflow = 'hidden';
   call('rekGet', { id: id }).then(function (c) { RK.cur = c; rkProfile(c); }).catch(function (e) { $('rkpb').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
-function rkClose() { var p = $('rkp'); if (p) p.remove(); document.documentElement.style.overflow = ''; if (RK.dirty) { RK.dirty = false; rkReload(); } }
+function rkClose() { var p = $('rkp'); if (p) p.remove(); document.documentElement.style.overflow = ''; if (RK.dirty) { RK.dirty = false; if (S.page === 'saya') { if (S.me.link) pwLinkLoad(); else pSaya(); } else rkReload(); } }
 function sec(title, body, icn) { return '<div class="card rk-sec"><h4>' + (icn ? ic(icn, 17) : '') + esc(title) + '</h4>' + body + '</div>'; }
 function rkProfile(c) {
   var staff = rkStaff(), d = c.detail || {}, b = (RK.boot.batch.filter(function (x) { return x.id === c.batch; })[0] || {});
@@ -903,7 +976,7 @@ function rkProfile(c) {
     '<h2>' + esc(c.nama) + '</h2><div class="m">' + esc(c.posisi) + ' · ' + esc(c.departemen) + '</div><div class="m">' + esc(c.id) + ' · ' + esc(b.nama || c.batch) + '</div>' +
     '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.papi ? '<span class="badge ' + srCls(c.papi.fit.saran) + '">' + esc(c.papi.fit.saran) + '</span>' : '') + '<span class="badge b-plan">W. User ' + esc(c.mode2.toLowerCase()) + '</span></div>' +
     '<div style="margin-top:10px;display:flex;align-items:center;gap:8px">' + stars(c.bintang, true) + '<button class="info-i" aria-label="Arti bintang" onclick="rkBintangInfo()">i</button><span class="hint" style="margin:0">' + (c.bintang || 0) + ' dari 5</span></div>' +
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="rkWa(\'' + esc(c.id) + '\')">' + ic('wa', 15) + 'WhatsApp</button><button class="btn sm" onclick="rkCV([\'' + esc(c.id) + '\'])">' + ic('print', 15) + 'CV / PDF</button>' +
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">' + (S.me.link ? '' : '<button class="btn sm" onclick="rkWa(\'' + esc(c.id) + '\')">' + ic('wa', 15) + 'WhatsApp</button>') + '<button class="btn sm" onclick="rkCV([\'' + esc(c.id) + '\'])">' + ic('print', 15) + 'CV / PDF</button>' +
     (staff ? '<select id="pt" style="width:auto">' + RK.boot.tahap.map(function (t) { return '<option' + (t === c.tahap ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' : '') + '</div></div></div>';
   h += sec('Informasi paling menonjol', c.sorotan ? '<div class="rk-hl">' + esc(c.sorotan) + '</div>' : '<p class="hint">Tidak ada data riwayat.</p>', 'star');
   h += sec('Data diri & pendidikan', '<dl class="rk-dl"><dt>Panggilan</dt><dd>' + esc(c.panggilan) + '</dd><dt>Usia / lahir</dt><dd>' + (umur !== '' ? umur + ' tahun · ' : '') + esc(tglId(c.lahir)) + '</dd><dt>Jenis kelamin</dt><dd>' + esc(c.jk) + '</dd>' +
@@ -972,9 +1045,9 @@ function rkJadwalSec(c) {
   var h = (c.ulang ? '<div class="msg info" style="margin-bottom:10px"><b>Minta dijadwalkan ulang.</b> Kandidat menekan "Tidak bersedia" untuk jadwal yang ditawarkan dan meminta agenda ' + esc(TL[c.ulang] || '') + ' berikutnya. Jadwalkan di slot lain di bawah; slot yang ditolak tidak akan dipilih oleh penjadwalan otomatis.</div>' : '') +
     (tol.length && !c.ulang ? '<p class="hint" style="margin:0 0 8px">Pernah tidak bersedia: ' + tol.join('; ') + '</p>' : '') + (js.length ? js.map(function (j) {
     return '<div class="rk-sl"><span style="flex:1"><b>' + esc(TL[j.tahap] || j.tahap) + '</b>' + (jPanel(j) ? ' <span class="pnl">Panel</span>' : '') + ' · ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.mode) + '<br><span class="hint">' + esc(j.lokasi || '–') + (j.pewawancara ? ' · ' + esc(j.pewawancara) : '') + (j.dikonfirmasi ? ' · dikonfirmasi ' + esc(j.dikonfirmasi) : '') + '</span></span>' +
-      '<select style="width:auto" onchange="rkJStatus(\'' + esc(j.id) + '\',this.value)">' + ['Terjadwal', 'Dikonfirmasi', 'Hadir', 'Tidak Hadir', 'Batal'].map(function (s) { return '<option' + (s === j.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
+      (S.me.link ? '<span class="badge b-plan">' + esc(j.status) + '</span>' : '<select style="width:auto" onchange="rkJStatus(\'' + esc(j.id) + '\',this.value)">' + ['Terjadwal', 'Dikonfirmasi', 'Hadir', 'Tidak Hadir', 'Batal'].map(function (s) { return '<option' + (s === j.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select>') + '</div>';
   }).join('') : '<p class="hint">Belum ada jadwal.</p>');
-  h += '<p class="hint">Link jadwal pribadi kandidat: <a href="' + esc(jadwalUrl(c.token)) + '" target="_blank" rel="noopener">buka</a> · <a href="javascript:void 0" onclick="copyTxt(\'' + esc(jadwalUrl(c.token)) + '\')">salin</a></p>';
+  if (c.token) h += '<p class="hint">Link jadwal pribadi kandidat: <a href="' + esc(jadwalUrl(c.token)) + '" target="_blank" rel="noopener">buka</a> · <a href="javascript:void 0" onclick="copyTxt(\'' + esc(jadwalUrl(c.token)) + '\')">salin</a></p>';
   if (staff) h += '<div class="mrow" style="margin-top:8px"><div>' + '<select id="pjt">' + ['I', 'II'].map(function (t) { return '<option value="' + t + '"' + ((c.tahap === 'Wawancara User') === (t === 'II') ? ' selected' : '') + '>' + TL[t] + '</option>'; }).join('') + '</select>' + '</div><div><button class="btn sm" style="width:100%;height:100%" onclick="rkManual()">Pilih slot manual…</button></div></div>';
   return h;
 }
@@ -1438,6 +1511,7 @@ function atPewawancara() {
       h += '<div class="pw-it' + (x.aktif === false ? ' off' : '') + '" data-i="' + p[1] + '"><span class="pav" style="background:' + col(g.k) + '">' + esc(initials(x.nama)) + '</span>' +
         '<div class="pw-tx"><b>' + esc(x.nama) + '</b><div class="pw-em">' + esc(x.email) + (gm ? '<span class="tag">Gmail</span>' : '') + '</div>' +
         '<div class="pw-wa' + (x.wa ? '' : ' miss') + '">' + (x.wa ? (x.gender === 'Perempuan' ? 'Ibu' : x.gender === 'Laki-laki' ? 'Bapak' : '') + (x.gender ? ' · ' : '') + 'WA +' + esc(x.wa) : 'Nomor WA belum diisi') + '</div>' +
+        (x.akun ? '<div class="pw-wa">🔑 Akun portal ' + esc(x.akun) + '</div>' : '') +
         (x.tahap === 'II' ? '<div class="pw-pos">' + esc(x.posisi || 'Semua posisi') + '</div>' : '') + (x.aktif === false ? '<div class="pw-pos" style="color:var(--mut)">Nonaktif, tidak diundang</div>' : '') + '</div>' +
         '<label class="sw" title="Aktif" onclick="event.stopPropagation()"><input type="checkbox" data-tg="' + p[1] + '"' + (x.aktif === false ? '' : ' checked') + '><i></i></label>' +
         '<span class="pw-ch">' + ic('chev', 18) + '</span></div>';
@@ -1484,10 +1558,21 @@ function pwEdit(idx, preset) {
       '<label>Sapaan di pesan WhatsApp</label><div class="pw-seg" id="pwg"><button data-g="Laki-laki"' + (x.gender === 'Laki-laki' ? ' class="on"' : '') + '><b>Bapak</b><small>Laki-laki</small></button><button data-g="Perempuan"' + (x.gender === 'Perempuan' ? ' class="on"' : '') + '><b>Ibu</b><small>Perempuan</small></button></div>' +
       '<label for="pww">Nomor WhatsApp</label><input id="pww" type="tel" inputmode="tel" value="' + esc(x.wa || '') + '" placeholder="081234567890">' +
       '<div class="hint" style="margin-top:6px">Dipakai untuk mengirim pengingat jadwal wawancara dari portal.</div>' +
+      '<label for="pwak">Akun portal <span class="hint" style="font-weight:400">(opsional)</span></label><select id="pwak"><option value="">Tidak punya akun portal</option>' + (RK.boot.akunPortal || []).map(function (a) { return '<option value="' + esc(a.username) + '"' + (a.username === x.akun ? ' selected' : '') + '>' + esc(a.username + ' · ' + a.nama) + '</option>'; }).join('') + '</select>' +
+      '<div class="hint" style="margin-top:6px">Bila dihubungkan, jadwal wawancaranya muncul di menu <b>Jadwal Wawancara Saya</b> saat login.</div>' +
+      (x.tahap === 'II' ? '<div class="pw-link"><b>Link pribadi (tanpa login)</b>' + (x.token ? '<input readonly value="' + esc(pwLinkUrl(x.token)) + '" onclick="this.select()"><div class="b"><button class="btn sm" id="pwlc">Salin</button><button class="btn sm" id="pwlw">' + ic('wa', 14) + 'Kirim via WA</button><button class="btn sm danger" id="pwlr">Ganti link</button></div>' +
+        '<small>Pewawancara melihat jadwalnya, profil/CV kandidat yang dijadwalkan dengannya, hasil Wawancara L&amp;D, dan mengisi penilaian. Ganti link bila link lama tersebar; link lama langsung tidak berlaku.</small>' : '<small>Link dibuat otomatis setelah disimpan.</small>') + '</div>' : '') +
       '<label for="pwk">Catatan <span class="hint" style="font-weight:400">(opsional)</span></label><input id="pwk" value="' + esc(x.catatan || '') + '" placeholder="Contoh: hanya shift pagi">' +
       '<label class="pw-act"><span><b>Aktif</b><small>Pewawancara nonaktif tidak diundang ke wawancara.</small></span><span class="sw"><input type="checkbox" id="pwa"' + (x.aktif === false ? '' : ' checked') + '><i></i></span></label>' +
       '<div id="pwerr"></div><div class="mfoot">' + (idx >= 0 ? '<button class="btn danger" id="pwdel">Hapus</button>' : '') + '<span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="pwok">Simpan</button></div></div>');
-    var keep = function () { x.nama = $('pwn').value.trim(); x.email = $('pwe2').value.trim(); x.wa = $('pww').value.trim(); x.catatan = $('pwk').value.trim(); x.aktif = $('pwa').checked; };
+    var keep = function () { x.nama = $('pwn').value.trim(); x.email = $('pwe2').value.trim(); x.wa = $('pww').value.trim(); x.catatan = $('pwk').value.trim(); x.aktif = $('pwa').checked; x.akun = $('pwak').value; };
+    if ($('pwlc')) $('pwlc').onclick = function () { copyTxt(pwLinkUrl(x.token)); };
+    if ($('pwlw')) $('pwlw').onclick = function () { keep(); pwKirimLink(Object.assign({}, x, { wa: x.wa.replace(/\D/g, '').replace(/^0/, '62') })); };
+    if ($('pwlr')) $('pwlr').onclick = function () {
+      var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yakin? Link lama mati'; return; }
+      keep(); busy(b, true);
+      call('rekPwLinkBaru', { id: x.id }).then(function (bt) { RK.boot = bt; var n = (bt.daftarPewawancara || []).filter(function (y) { return y.id === x.id; })[0]; if (n) x.token = n.token; toast('Link baru dibuat. Kirim ulang ke ' + x.nama + '.'); draw(); }).catch(function (e) { busy(b, false); toast(e.message); });
+    };
     document.querySelectorAll('#pwg button').forEach(function (b) { b.onclick = function () { keep(); x.gender = b.dataset.g; draw(); }; });
     document.querySelectorAll('.pw-seg button[data-t]').forEach(function (b) { b.onclick = function () { keep(); x.tahap = b.dataset.t; if (x.tahap === 'I') { x.departemen = ''; x.posisi = ''; } draw(); }; });
     document.querySelectorAll('#pwd button').forEach(function (b) { b.onclick = function () { keep(); if (x.departemen !== b.dataset.d) x.posisi = ''; x.departemen = b.dataset.d; draw(); }; });
@@ -1542,11 +1627,11 @@ function atUmum() {
 }
 </script>
 
-<script>if (S.token) boot(); else showLogin();</script>
+<script>var WK = typeof pwLinkToken === 'function' ? pwLinkToken() : ''; if (WK) pwLinkStart(WK); else if (S.token) boot(); else showLogin();</script>
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '13a37d5463';
+window.WEB_VER = '52ad727cac';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
