@@ -583,11 +583,25 @@ function pAkun() {
 .sk-b.sv2 input:checked+span{background:#e07b39;border-color:#e07b39;color:#fff}.sk-b.sv1 input:checked+span{background:#c0392b;border-color:#c0392b;color:#fff}
 .sv{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:2px 8px;background:#eef1f7;color:var(--ink2)}.sv.sv5{background:#e3f3ea;color:#17663f}.sv.sv4{background:#eaf5ec;color:#2f7a3d}.sv.sv3{background:#fbf3e2;color:#7a5410}.sv.sv2{background:#fdeee3;color:#9a4a16}.sv.sv1{background:#fdecea;color:#8e2a1f}
 @media(max-width:480px){.sk-o{gap:4px}.sk-b span{font-size:11.5px;padding:9px 0;letter-spacing:-.01em}}
-.info-i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy2);background:#fff;color:var(--navy2);font:italic 700 13px/1 Georgia,serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}.info-i.sm{width:18px;height:18px;font-size:11px;border-width:1.3px;margin-left:5px;vertical-align:1px}.st-w{display:inline-flex;align-items:center;white-space:nowrap}
+.info-i{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--navy2);background:#fff;color:var(--navy2);font:italic 700 13px/1 Georgia,serif;display:inline-grid;place-items:center;cursor:pointer;padding:0;flex:none}.pw-meet{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}.pw-meet .dot{width:10px;height:10px;border-radius:50%;flex:none;background:#c5ccdb;box-shadow:0 0 0 4px #eef1f6}.pw-meet.on .dot{background:var(--ok);box-shadow:0 0 0 4px #dcf3e8}.pw-meet.off{border-color:#f1d9a8;background:#fffaf0}
+.pw-bar{display:flex;gap:8px;align-items:center}.pw-s{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 12px;color:var(--mut)}.pw-s input{border:0;outline:0;padding:11px 0;margin:0;flex:1;min-width:0;background:transparent;font-size:15px}.pw-s:focus-within{border-color:var(--navy2);box-shadow:0 0 0 3px #2c52821f}
+.pw-bar .btn{padding:10px 14px;display:inline-flex;gap:6px;align-items:center}
+.pw-chips{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 4px;margin:0 -2px;scrollbar-width:none}.pw-chips::-webkit-scrollbar{display:none}
+.pw-c{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}.pw-c span{background:var(--bg);border-radius:999px;padding:1px 7px;font-size:12px;color:var(--mut)}.pw-c.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pw-c.on span{background:rgba(255,255,255,.18);color:#fff}
+.pw-grp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}.pw-grp header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfd}.pw-grp header .bar{width:4px;align-self:stretch;border-radius:4px}.pw-grp header b{display:block;font-size:15px}.pw-grp header small{color:var(--mut);font-size:12.5px}.pw-grp header .n{font-weight:700;color:var(--mut);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
+.pw-it{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}.pw-grp header+.pw-it{border-top:0}.pw-it:hover{background:#f7f9fc}.pw-it.off .pav,.pw-it.off .pw-tx{opacity:.5}
+.pav{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
+.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw-em{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw-em .tag{font-size:10.5px;font-weight:700;color:#b3261e;background:#fdecea;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.pw-pos{font-size:12.5px;color:var(--navy2);font-weight:600;margin-top:2px}
+.pw-ch{color:#b6bdcc;flex:none;display:flex}
+.pw-empty2{display:inline-flex;align-items:center;gap:4px;color:var(--navy2)!important;font-weight:600}.pw-empty{display:flex;gap:8px;align-items:center;width:100%;border:0;background:none;padding:14px;color:var(--navy2);font-weight:600;font-size:14px;cursor:pointer;text-align:left}.pw-empty:hover{background:#f7f9fc}
+.sw{position:relative;display:inline-block;width:44px;height:26px;flex:none;cursor:pointer;margin:0}.sw input{position:absolute;opacity:0;width:0;height:0}.sw i{position:absolute;inset:0;background:#cfd5e1;border-radius:999px;transition:background .15s}.sw i:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .15s}.sw input:checked+i{background:var(--ok)}.sw input:checked+i:after{transform:translateX(18px)}.sw input:focus-visible+i{box-shadow:0 0 0 3px #2c528240}.sw input:disabled+i{opacity:.6}
+.pw-sh label{margin-top:14px}.pw-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pw-seg button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer}.pw-seg button b{display:block;font-size:14.5px}.pw-seg button small{color:var(--mut);font-size:12px}.pw-seg button.on{border-color:var(--navy2);background:#eef3fb;box-shadow:inset 0 0 0 1px var(--navy2)}
+.pw-pick{display:flex;flex-wrap:wrap;gap:8px}.pw-pick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;cursor:pointer;color:var(--ink2)}.pw-pick button.on{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:600}
+.pw-act{display:flex!important;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px!important;cursor:pointer}.pw-act b{display:block;font-size:14.5px;color:var(--ink)}.pw-act small{color:var(--mut);font-weight:400;font-size:12.5px}
+@media(max-width:480px){.pw-bar .btn span{display:none}.pw-bar .btn{padding:10px 12px}}
+.info-i.sm{width:18px;height:18px;font-size:11px;border-width:1.3px;margin-left:5px;vertical-align:1px}.st-w{display:inline-flex;align-items:center;white-space:nowrap}
 .info-i:hover{background:#eef3fb}
 .bi-r{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.bi-r.ok{background:#fbf7ec;border-color:#ecdcb0}.bi-m{font-size:20px;line-height:1;width:22px;text-align:center;color:#c9962b}.bi-r.no .bi-m{color:#c5ccdb}
-.pw-g{font-size:12.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--navy2);margin:18px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line)}.pw-g:first-child{margin-top:0}
-.pw-r{border:1px solid var(--line);border-radius:12px;padding:4px 12px 10px;margin-top:10px}.pw-r.off{opacity:.55}
 .mrow3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}@media(max-width:640px){.mrow3{grid-template-columns:1fr}}
 .sc-v{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.sc-v td{padding:5px 4px;border-bottom:1px solid var(--line)}.sc-v td:last-child{text-align:right}
 .rk-subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
@@ -1148,32 +1162,103 @@ function atProfil() {
     var b = this; busy(b, true); saveBoot(call('rekProfilSimpan', { profil: cur, faktor: fk })).then(function () { busy(b, false); atProfil(); }).catch(function (e) { busy(b, false); toast(e.message); });
   };
 }
+/* ---------- Settings → Interviewers: grouped cards, search + filter chips, instant toggle, bottom-sheet editor ---------- */
+var PW = { q: '', f: 'semua' };
+var PW_COL = ['#2c5282', '#0f766e', '#b45309', '#7c3aed', '#be185d', '#15803d', '#c2410c', '#0e7490', '#4338ca'];
+function pwDeps() { var d = {}; RK.boot.posisi.forEach(function (p) { (d[p.departemen] = d[p.departemen] || []).push(p.posisi); }); return d; }
+function pwKey(x) { return x.tahap === 'I' ? 'I' : (x.departemen || '?'); }
+function pwSave(list, msg) {
+  return call('rekPewawancaraSimpan', { daftar: list }).then(function (b) { RK.boot = b; toast(msg || 'Tersimpan.'); return b; });
+}
 function atPewawancara() {
-  var L = (RK.boot.daftarPewawancara || []).map(function (x) { return Object.assign({}, x); });
-  var deps = {}; RK.boot.posisi.forEach(function (p) { (deps[p.departemen] = deps[p.departemen] || []).push(p.posisi); });
-  var order = Object.keys(deps);
-  L.sort(function (a, b) { return (a.tahap + (order.indexOf(a.departemen) + 100) + a.posisi).localeCompare(b.tahap + (order.indexOf(b.departemen) + 100) + b.posisi); });   // sorted once; edited rows stay in place
-  var draw = function () {
-    var row = function (x, i) {
-      return '<div class="pw-r' + (x.aktif === false ? ' off' : '') + '"><div class="mrow3"><div><label>Wawancara</label><select data-i="' + i + '" data-f="tahap"><option value="I"' + (x.tahap === 'I' ? ' selected' : '') + '>I · L&amp;D</option><option value="II"' + (x.tahap !== 'I' ? ' selected' : '') + '>II · User</option></select></div>' +
-        (x.tahap === 'I' ? '<div style="grid-column:span 2"><label>Kandidat</label><div class="hint" style="padding:12px 0">Semua kandidat Wawancara I</div></div>' : '<div><label>Departemen</label><select data-i="' + i + '" data-f="departemen"><option value=""></option>' + order.map(function (d) { return '<option' + (d === x.departemen ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select></div>' +
-        '<div><label>Posisi</label><select data-i="' + i + '" data-f="posisi"><option value="">Semua posisi</option>' + (deps[x.departemen] || []).map(function (p) { return '<option' + (p === x.posisi ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') + '</select></div>') + '</div>' +
-        '<div class="mrow"><div><label>Nama</label><input data-i="' + i + '" data-f="nama" value="' + esc(x.nama || '') + '"></div><div><label>Email</label><input data-i="' + i + '" data-f="email" type="email" value="' + esc(x.email || '') + '"></div></div>' +
-        ((x.email && !/@hilton\.com$/.test(x.email)) ? '<div class="hint" style="color:var(--warn)">Bukan email @hilton.com. Pastikan alamat ini benar.</div>' : '') +
-        '<div style="display:flex;gap:10px;align-items:center;margin-top:8px"><label class="rk-sw" style="margin:0"><input type="checkbox" data-i="' + i + '" data-f="aktif"' + (x.aktif === false ? '' : ' checked') + '> Aktif</label><span style="flex:1"></span><button class="btn sm danger" data-del="' + i + '">Hapus</button></div></div>';
-    };
-    $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Daftar pewawancara</b><p class="hint">Pewawancara yang aktif otomatis diundang ke Google Calendar dan Google Meet untuk setiap wawancara online. Wawancara I mengundang semua pewawancara L&amp;D. Wawancara II mengundang pewawancara sesuai departemen kandidat; pilih <b>Posisi</b> bila hanya untuk posisi tertentu, atau "Semua posisi". Wawancara tatap muka juga mendapat undangan kalender bila Google Meet sudah tersambung.</p></div>' +
-      '<div class="card pad">' + (L.length ? L.map(function (x, i) { var g = x.tahap === 'I' ? 'Wawancara I · L&amp;D' : esc(x.departemen || 'Belum pilih departemen'), pg = i ? (L[i - 1].tahap === 'I' ? 'Wawancara I · L&amp;D' : esc(L[i - 1].departemen || 'Belum pilih departemen')) : null;
-        return (g !== pg ? '<div class="pw-g">' + g + '</div>' : '') + row(x, i); }).join('') : '<p class="hint">Belum ada pewawancara.</p>') + '<button class="btn sm" style="margin-top:10px" id="pwa">' + ic('plus', 14) + 'Pewawancara</button></div>' +
-      '<button class="btn pri" style="margin-top:12px" id="pws">Simpan daftar</button><div id="pwe"></div>';
-    document.querySelectorAll('#rka [data-i]').forEach(function (e) {
-      e.addEventListener('change', function () { var y = window.scrollY; read(); if (e.dataset.f === 'tahap' || e.dataset.f === 'departemen' || e.dataset.f === 'email') { if (e.dataset.f === 'departemen') L[+e.dataset.i].posisi = ''; draw(); window.scrollTo(0, y); } });
+  var L = RK.boot.daftarPewawancara || [], deps = pwDeps(), order = Object.keys(deps), m = RK.boot.meet;
+  var groups = [{ k: 'I', t: 'Wawancara I · L&D', s: 'Diundang ke semua Wawancara I' }].concat(order.map(function (d) { return { k: d, t: d, s: 'Wawancara II · user departemen' }; }));
+  var col = function (k) { return k === 'I' ? '#b08d57' : PW_COL[order.indexOf(k) % PW_COL.length]; };
+  var cnt = function (k) { return L.filter(function (x) { return pwKey(x) === k; }).length; };
+  var q = PW.q.toLowerCase();
+  var match = function (x) { return !q || (x.nama + ' ' + x.email + ' ' + x.departemen + ' ' + x.posisi).toLowerCase().indexOf(q) >= 0; };
+  var chips = [['semua', 'Semua', L.length]].concat(groups.map(function (g) { return [g.k, g.k === 'I' ? 'Wawancara I' : g.t, cnt(g.k)]; }));
+  var h = '<div class="pw-meet ' + (m && m.ok ? 'on' : 'off') + '"><span class="dot"></span><div style="flex:1;min-width:0"><b>Google Meet ' + (m && m.ok ? 'tersambung' : 'belum tersambung') + '</b><div class="hint" style="margin:2px 0 0">' +
+    (m && m.ok ? 'Wawancara online otomatis mendapat link Meet. Pewawancara aktif di bawah ini ikut diundang.' : esc(m ? m.pesan : '')) + '</div></div><button class="btn sm" id="pwuji">Uji</button></div>' +
+    '<div class="pw-bar"><div class="pw-s">' + ic('search', 16) + '<input id="pwq" placeholder="Cari nama atau email" value="' + esc(PW.q) + '"></div><button class="btn pri sm" id="pwadd">' + ic('plus', 16) + '<span>Tambah</span></button></div>' +
+    '<div class="pw-chips">' + chips.map(function (c) { return '<button class="pw-c' + (PW.f === c[0] ? ' on' : '') + '" data-f="' + esc(c[0]) + '">' + esc(c[1]) + '<span>' + c[2] + '</span></button>'; }).join('') + '</div>';
+  var shown = groups.filter(function (g) { return PW.f === 'semua' || PW.f === g.k; });
+  var empty = PW.f === 'semua' && !q ? shown.filter(function (g) { return !cnt(g.k); }) : [];
+  shown.filter(function (g) { return empty.indexOf(g) < 0; }).forEach(function (g) {
+    var rows = L.map(function (x, i) { return [x, i]; }).filter(function (p) { return pwKey(p[0]) === g.k && match(p[0]); });
+    if (q && !rows.length) return;
+    h += '<section class="pw-grp"><header><span class="bar" style="background:' + col(g.k) + '"></span><div style="flex:1"><b>' + esc(g.t) + '</b><small>' + esc(g.s) + '</small></div><span class="n">' + cnt(g.k) + '</span></header>';
+    if (!rows.length) h += '<button class="pw-empty" data-add="' + esc(g.k) + '">' + ic('plus', 16) + '<span>Belum ada pewawancara. Tambahkan</span></button>';
+    rows.forEach(function (p) {
+      var x = p[0], gm = /@gmail\.com$/.test(x.email);
+      h += '<div class="pw-it' + (x.aktif === false ? ' off' : '') + '" data-i="' + p[1] + '"><span class="pav" style="background:' + col(g.k) + '">' + esc(initials(x.nama)) + '</span>' +
+        '<div class="pw-tx"><b>' + esc(x.nama) + '</b><div class="pw-em">' + esc(x.email) + (gm ? '<span class="tag">Gmail</span>' : '') + '</div>' +
+        (x.tahap === 'II' ? '<div class="pw-pos">' + esc(x.posisi || 'Semua posisi') + '</div>' : '') + (x.aktif === false ? '<div class="pw-pos" style="color:var(--mut)">Nonaktif, tidak diundang</div>' : '') + '</div>' +
+        '<label class="sw" title="Aktif" onclick="event.stopPropagation()"><input type="checkbox" data-tg="' + p[1] + '"' + (x.aktif === false ? '' : ' checked') + '><i></i></label>' +
+        '<span class="pw-ch">' + ic('chev', 18) + '</span></div>';
     });
-    document.querySelectorAll('#rka [data-del]').forEach(function (b) { b.onclick = function () { read(); L.splice(+b.dataset.del, 1); draw(); }; });
-    $('pwa').onclick = function () { read(); L.push({ tahap: 'II', departemen: '', posisi: '', nama: '', email: '', aktif: true }); draw(); var r = document.querySelectorAll('.pw-r'); r[r.length - 1].scrollIntoView({ block: 'center' }); };
-    $('pws').onclick = function () { read(); var b = this; busy(b, true); saveBoot(call('rekPewawancaraSimpan', { daftar: L })).then(function () { busy(b, false); atPewawancara(); }).catch(function (e) { busy(b, false); errBox('pwe', e); }); };
+    h += '</section>';
+  });
+  if (empty.length) h += '<section class="pw-grp pw-none"><header><span class="bar" style="background:var(--warn)"></span><div style="flex:1"><b>Belum ada pewawancara</b><small>Kandidat bagian ini belum mengundang siapa pun. Ketuk untuk menambahkan.</small></div><span class="n">' + empty.length + '</span></header><div class="pw-pick" style="padding:12px 14px 14px">' +
+    empty.map(function (g) { return '<button data-add="' + esc(g.k) + '" class="pw-empty2">' + ic('plus', 14) + ' ' + esc(g.k === 'I' ? 'Wawancara I · L&D' : g.t) + '</button>'; }).join('') + '</div></section>';
+  if (q && !L.some(match)) h += '<p class="hint" style="text-align:center;padding:24px 0">Tidak ada pewawancara yang cocok dengan "' + esc(PW.q) + '".</p>';
+  $('rka').innerHTML = h;
+  var qi = $('pwq');
+  qi.oninput = function () { PW.q = this.value; var pos = this.selectionStart; atPewawancara(); var n = $('pwq'); n.focus(); n.setSelectionRange(pos, pos); };
+  document.querySelectorAll('.pw-c').forEach(function (b) { b.onclick = function () { PW.f = b.dataset.f; atPewawancara(); }; });
+  document.querySelectorAll('.pw-it').forEach(function (r) { r.onclick = function () { pwEdit(+r.dataset.i); }; });
+  document.querySelectorAll('.pw-empty, .pw-empty2').forEach(function (b) { b.onclick = function () { pwEdit(-1, b.dataset.add); }; });
+  $('pwadd').onclick = function () { pwEdit(-1, PW.f !== 'semua' ? PW.f : ''); };
+  document.querySelectorAll('[data-tg]').forEach(function (t) {
+    t.onchange = function () {
+      var list = (RK.boot.daftarPewawancara || []).map(function (x) { return Object.assign({}, x); }), x = list[+t.dataset.tg], on = t.checked;
+      x.aktif = on; t.disabled = true;
+      pwSave(list, x.nama + (on ? ' diaktifkan.' : ' dinonaktifkan.')).then(atPewawancara).catch(function (e) { t.checked = !on; t.disabled = false; toast(e.message); });
+    };
+  });
+  $('pwuji').onclick = function () {
+    var b = this; busy(b, true);
+    call('rekMeetUji', {}).then(function (r) {
+      busy(b, false); RK.boot.meet = { ok: true }; atPewawancara();
+      modal('<h3>Google Meet berfungsi</h3><p>Server berhasil membuat link Meet uji coba dari Google Calendar akun HR:</p><p style="font:600 15px/1.4 ui-monospace,monospace;background:var(--bg);padding:10px 12px;border-radius:10px;word-break:break-all">' + esc(r.link) + '</p><p class="hint">Acara uji langsung dihapus lagi dan tidak ada undangan yang terkirim.</p><div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>');
+    }).catch(function (e) { busy(b, false); modal('<h3>Google Meet belum berfungsi</h3><p>' + esc(e.message) + '</p><div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>'); });
   };
-  var read = function () { document.querySelectorAll('#rka [data-i]').forEach(function (e) { var x = L[+e.dataset.i]; if (!x) return; x[e.dataset.f] = e.type === 'checkbox' ? e.checked : e.value.trim(); if (x.tahap === 'I') { x.departemen = ''; x.posisi = ''; } }); };
+}
+function pwEdit(idx, preset) {
+  var all = (RK.boot.daftarPewawancara || []).map(function (x) { return Object.assign({}, x); }), deps = pwDeps(), order = Object.keys(deps);
+  var x = idx >= 0 ? all[idx] : { tahap: preset === 'I' ? 'I' : 'II', departemen: preset && preset !== 'I' ? preset : '', posisi: '', nama: '', email: '', aktif: true, catatan: '' };
+  var draw = function () {
+    var pos = deps[x.departemen] || [];
+    modal('<div class="pw-sh"><h3>' + (idx >= 0 ? 'Ubah pewawancara' : 'Tambah pewawancara') + '</h3>' +
+      '<label>Wawancara</label><div class="pw-seg"><button data-t="I"' + (x.tahap === 'I' ? ' class="on"' : '') + '><b>Wawancara I</b><small>L&amp;D · semua kandidat</small></button><button data-t="II"' + (x.tahap !== 'I' ? ' class="on"' : '') + '><b>Wawancara II</b><small>User · per departemen</small></button></div>' +
+      (x.tahap === 'I' ? '' : '<label>Departemen</label><div class="pw-pick" id="pwd">' + order.map(function (d) { return '<button data-d="' + esc(d) + '"' + (d === x.departemen ? ' class="on"' : '') + '>' + esc(d) + '</button>'; }).join('') + '</div>' +
+        (x.departemen ? '<label>Posisi yang diwawancarai</label><div class="pw-pick" id="pwp"><button data-p=""' + (!x.posisi ? ' class="on"' : '') + '>Semua posisi</button>' + pos.map(function (p) { return '<button data-p="' + esc(p) + '"' + (p === x.posisi ? ' class="on"' : '') + '>' + esc(p) + '</button>'; }).join('') + '</div>' : '')) +
+      '<label for="pwn">Nama lengkap</label><input id="pwn" value="' + esc(x.nama) + '" autocomplete="name" placeholder="Contoh: Dian Septiana Rani">' +
+      '<label for="pwe2">Email</label><input id="pwe2" type="email" inputmode="email" autocomplete="email" value="' + esc(x.email) + '" placeholder="nama@hilton.com atau nama@gmail.com">' +
+      '<div class="hint" style="margin-top:6px">Boleh email kantor (@hilton.com) atau Gmail pribadi. Undangan Google Meet dikirim ke alamat ini.</div>' +
+      '<label for="pwk">Catatan <span class="hint" style="font-weight:400">(opsional)</span></label><input id="pwk" value="' + esc(x.catatan || '') + '" placeholder="Contoh: hanya shift pagi">' +
+      '<label class="pw-act"><span><b>Aktif</b><small>Pewawancara nonaktif tidak diundang ke wawancara.</small></span><span class="sw"><input type="checkbox" id="pwa"' + (x.aktif === false ? '' : ' checked') + '><i></i></span></label>' +
+      '<div id="pwerr"></div><div class="mfoot">' + (idx >= 0 ? '<button class="btn danger" id="pwdel">Hapus</button>' : '') + '<span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="pwok">Simpan</button></div></div>');
+    var keep = function () { x.nama = $('pwn').value.trim(); x.email = $('pwe2').value.trim(); x.catatan = $('pwk').value.trim(); x.aktif = $('pwa').checked; };
+    document.querySelectorAll('.pw-seg button').forEach(function (b) { b.onclick = function () { keep(); x.tahap = b.dataset.t; if (x.tahap === 'I') { x.departemen = ''; x.posisi = ''; } draw(); }; });
+    document.querySelectorAll('#pwd button').forEach(function (b) { b.onclick = function () { keep(); if (x.departemen !== b.dataset.d) x.posisi = ''; x.departemen = b.dataset.d; draw(); }; });
+    document.querySelectorAll('#pwp button').forEach(function (b) { b.onclick = function () { keep(); x.posisi = b.dataset.p; draw(); }; });
+    $('pwok').onclick = function () {
+      keep();
+      var err = !x.nama ? 'Nama wajib diisi.' : !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x.email) ? 'Format email belum benar.' : x.tahap === 'II' && !x.departemen ? 'Pilih departemen.' : '';
+      if (err) { $('pwerr').innerHTML = '<div class="msg err" style="margin-top:12px">' + err + '</div>'; return; }
+      if (idx >= 0) all[idx] = x; else all.push(x);
+      var b = this; busy(b, true);
+      pwSave(all, idx >= 0 ? 'Perubahan disimpan.' : x.nama + ' ditambahkan.').then(function () { closeModal(); atPewawancara(); }).catch(function (e) { busy(b, false); $('pwerr').innerHTML = '<div class="msg err" style="margin-top:12px">' + esc(e.message) + '</div>'; });
+    };
+    if ($('pwdel')) $('pwdel').onclick = function () {
+      var b = this;
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yakin hapus?'; return; }
+      all.splice(idx, 1); busy(b, true);
+      pwSave(all, x.nama + ' dihapus.').then(function () { closeModal(); atPewawancara(); }).catch(function (e) { busy(b, false); toast(e.message); });
+    };
+    if (idx < 0 && !x.nama) setTimeout(function () { var n = $('pwn'); if (n && x.tahap && (x.tahap === 'I' || x.departemen)) n.focus(); }, 250);
+  };
   draw();
 }
 function atKriteria() {
@@ -1211,7 +1296,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '26ab906069';
+window.WEB_VER = '8f86906679';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
