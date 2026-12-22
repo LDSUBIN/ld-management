@@ -288,12 +288,13 @@ function renderSchedule(d) {
   if (!d.jadwal.length) h += '<div class="msg info">Belum ada jadwal wawancara untukmu. Kami akan menghubungimu melalui WhatsApp.</div>';
   d.jadwal.forEach(function (j) {
     var link = /^https?:\/\//.test(j.lokasi) ? '<a href="' + esc(j.lokasi) + '" target="_blank" rel="noopener">' + esc(j.lokasi) + '</a>' : esc(j.lokasi || (j.mode === 'Tatap muka' ? d.alamat : 'Link akan dikirim melalui WhatsApp'));
-    h += '<div class="sch"><span class="pill">Wawancara ' + esc(j.tahap) + ' · ' + esc(j.mode) + '</span><div class="when" style="margin-top:8px">' + esc(tgl(j.tanggal, true)) + '</div><div class="when">' + esc(j.jam) + ' WIB</div>' +
+    h += '<div class="sch"><span class="pill">' + esc(j.label || ('Wawancara ' + j.tahap)) + ' · ' + esc(j.mode) + (j.format === 'Panel' ? ' · Panel' : '') + '</span><div class="when" style="margin-top:8px">' + esc(tgl(j.tanggal, true)) + '</div><div class="when">' + esc(j.jam) + (j.format === 'Panel' && j.selesai ? '–' + esc(j.selesai) : '') + ' WIB</div>' +
+      (j.format === 'Panel' ? '<div class="meta">👥 Wawancara panel: kamu akan diwawancarai bersama beberapa kandidat lain dalam satu link. Masuk tepat waktu dan siapkan perkenalan singkat.</div>' : '') +
       '<div class="meta">' + (j.mode === 'Tatap muka' ? '📍 ' : '💻 ') + link + '</div>' +
       '<div class="meta">Status: <b>' + esc(j.status) + '</b></div>' +
       (j.status === 'Terjadwal' ? '<button class="btn pri block" style="margin-top:12px" onclick="aksiJadwal(\'' + esc(j.id) + '\',\'konfirmasi\')">Konfirmasi kehadiran</button>' : '') +
       (j.pilihan && j.pilihan.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--navy2);font-weight:650">Tidak bisa hadir? Pilih waktu lain</summary><select id="ps_' + esc(j.id) + '" style="margin-top:10px">' +
-        j.pilihan.map(function (p) { return '<option value="' + esc(p.key) + '">' + esc(tgl(p.tanggal, true) + ' · ' + p.jam + ' WIB') + '</option>'; }).join('') +
+        j.pilihan.map(function (p) { return '<option value="' + esc(p.key) + '">' + esc(tgl(p.tanggal, true) + ' · ' + p.jam + (p.format === 'Panel' ? '–' + p.selesai + ' WIB · panel' : ' WIB')) + '</option>'; }).join('') +
         '</select><button class="btn block" style="margin-top:8px" onclick="aksiJadwal(\'' + esc(j.id) + '\',\'pindah\')">Pindah ke waktu ini</button></details>' : '') + '</div>';
   });
   h += '<div id="sm"></div>' + (d.kontak ? '<p class="hint" style="margin-top:14px">Pertanyaan? Hubungi L&amp;D: <a href="https://wa.me/' + esc(d.kontak) + '" target="_blank" rel="noopener">WhatsApp</a></p>' : '') + '</div>';
@@ -736,7 +737,7 @@ function submit() {
     LS.del(KEY); LS.del(KEYF);
     root('<div class="card done"><div class="ok">✓</div><h2>Lamaran terkirim!</h2><p class="sub">Terima kasih, ' + esc(res.nama) + '. Lamaranmu untuk <b>' + esc(res.posisi) + '</b> (' + esc(res.departemen) + ') sudah kami terima.</p>' +
       '<p class="sub" style="margin-top:14px">Nomor pendaftaran</p><div class="big">' + esc(res.id) + '</div><p class="hint">Simpan nomor ini (screenshot halaman ini).</p>' +
-      '<div class="msg info" style="text-align:left">Tahap berikutnya: tim L&amp;D meninjau lamaran. Bila lolos, undangan <b>Wawancara I (online)</b> dikirim ke WhatsApp ' + esc(D.wa) + ' beserta link untuk konfirmasi jadwal.</div></div>');
+      '<div class="msg info" style="text-align:left">Tahap berikutnya: tim L&amp;D meninjau lamaran. Bila lolos, undangan <b>Wawancara L&amp;D (online)</b> dikirim ke WhatsApp ' + esc(D.wa) + ' beserta link untuk konfirmasi jadwal.</div></div>');
   }).catch(function (e) { b.disabled = false; b.textContent = 'Kirim lamaran'; err(e.message); });
 }
 function saveServer() {

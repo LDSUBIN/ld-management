@@ -599,6 +599,14 @@ function pAkun() {
 .pw-pick{display:flex;flex-wrap:wrap;gap:8px}.pw-pick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font-size:13.5px;cursor:pointer;color:var(--ink2)}.pw-pick button.on{background:var(--navy2);border-color:var(--navy2);color:#fff;font-weight:600}
 .pw-act{display:flex!important;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:16px!important;cursor:pointer}.pw-act b{display:block;font-size:14.5px;color:var(--ink)}.pw-act small{color:var(--mut);font-weight:400;font-size:12.5px}
 @media(max-width:480px){.pw-bar .btn span{display:none}.pw-bar .btn{padding:10px 12px}}
+.pnl{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#6b21a8;background:#f3e8ff;border-radius:999px;padding:2px 9px}.pnl.pri{color:#1e40af;background:#e0ecff}
+.slot-act{display:flex;gap:6px;flex:none}.slot-pw{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink2);margin-top:6px}
+.ps{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px;background:#fcfbff}.ps-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ps-h b{font-size:14px}.ps-n{font-size:12px;font-weight:700;color:#6b21a8;background:#f3e8ff;border-radius:999px;padding:2px 8px}.ps-n.full{color:#fff;background:#6b21a8}.ps-h .btn{margin-left:auto}
+.pw-opts{display:grid;gap:8px}.pw-o{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;text-align:left;cursor:pointer;width:100%}.pw-o .t{flex:1;min-width:0}.pw-o b{display:block;font-size:14.5px}.pw-o small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw-o .ck{color:transparent;display:flex}.pw-o.on{border-color:var(--navy2);background:#eef3fb}.pw-o.on .ck{color:var(--navy2)}
+.pav.sm{width:32px;height:32px;font-size:12px;background:var(--navy2)}
+.pw-seg button:disabled,.pw-pick button:disabled{opacity:.5;cursor:not-allowed}
+.stp{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}.stp button{border:0;background:var(--bg);width:40px;font-size:18px;font-weight:700;color:var(--navy2);cursor:pointer}.stp input{border:0;text-align:center;margin:0;border-radius:0;min-width:0;flex:1;-moz-appearance:textfield}.stp input::-webkit-inner-spin-button{-webkit-appearance:none}
+.pw-warn{border:1.5px solid #f0c36d;background:#fff8e6;border-radius:12px;padding:12px 14px;margin-top:12px;display:grid;gap:6px}.pw-warn b{color:#8a5a00}.pw-warn span{font-size:13px;color:var(--ink2)}.pw-warn .b{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}.pw-warn.ok{border-color:#b7dfc9;background:#f1faf5}.pw-warn .y{color:var(--ok);font-weight:700}
 .info-i.sm{width:18px;height:18px;font-size:11px;border-width:1.3px;margin-left:5px;vertical-align:1px}.st-w{display:inline-flex;align-items:center;white-space:nowrap}
 .info-i:hover{background:#eef3fb}
 .bi-r{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.bi-r.ok{background:#fbf7ec;border-color:#ecdcb0}.bi-m{font-size:20px;line-height:1;width:22px;text-align:center;color:#c9962b}.bi-r.no .bi-m{color:#c5ccdb}
@@ -624,10 +632,13 @@ MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d
 var RK = { boot: null, batch: LS.get('rk.batch') || '', list: null, slots: [], tab: 'pelamar', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'batch' };
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglId(s, day) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return s || ''; var d = new Date(s.slice(0, 10) + 'T00:00:00'); return (day ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
+var TL = { I: 'Wawancara L&D', II: 'Wawancara User' }, TS = { I: 'W. L&D', II: 'W. User' };
+function slotById(key) { var id = String(key || '').split('@')[0]; return (RK.slots || []).filter(function (s) { return s.id === id; })[0] || null; }
+function jPanel(j) { var s = slotById(j && j.slot); return !!(s && s.format === 'Panel'); }
 function stars(n, big) { n = Number(n) || 0; return '<span class="stars' + (big ? ' big' : '') + '" title="' + n + ' dari 5 bintang">' + '★★★★★'.slice(0, n) + '<i>' + '★★★★★'.slice(n) + '</i></span>'; }
 var ENG_LAB = { RD: 'Membaca', KS: 'Kosakata', TB: 'Tata bahasa', LS: 'Menyimak', KR: 'Berpikir kritis' };
 function rkStaff() { return S.me && (S.me.role === 'Admin' || S.me.role === 'Editor'); }
-function stCls(t) { return { 'Baru': 'st-Baru', 'Lolos Berkas': 'st-Lolos', 'Wawancara I': 'st-W1', 'Wawancara II': 'st-W2', 'Diterima': 'st-Diterima', 'Cadangan': 'st-Cadangan', 'Tidak Lanjut': 'st-Tidak', 'Mundur': 'st-Mundur' }[t] || 'b-off'; }
+function stCls(t) { return { 'Baru': 'st-Baru', 'Lolos Berkas': 'st-Lolos', 'Wawancara L&D': 'st-W1', 'Wawancara User': 'st-W2', 'Diterima': 'st-Diterima', 'Cadangan': 'st-Cadangan', 'Tidak Lanjut': 'st-Tidak', 'Mundur': 'st-Mundur' }[t] || 'b-off'; }
 function srCls(s) { return /^Disarankan/.test(s) ? 'sr-hi' : /pendalaman/.test(s) ? 'sr-mid' : s ? 'sr-lo' : 'b-off'; }
 function portalBase() { var u = (RK.boot && RK.boot.pengaturan.portal) || (location.origin + location.pathname.replace(/[^/]*$/, '')); return u.replace(/\/?$/, '/'); }
 function lamarUrl(kode) { return portalBase() + 'lamar/?b=' + encodeURIComponent(kode); }
@@ -652,7 +663,7 @@ function rkRender() {
   var tabs = (staff ? [['ringkasan', 'Ringkasan']] : []).concat([['pelamar', 'Pelamar'], ['jadwal', 'Jadwal']]).concat(staff ? [['atur', 'Pengaturan']] : []);
   var bsel = RK.boot.batch.length ? '<div class="rk-bsel"><select id="rkb" onchange="RK.batch=this.value;LS.set(\'rk.batch\',this.value);RK.sel={};rkReload()">' + RK.boot.batch.map(function (x) {
     return '<option value="' + esc(x.id) + '"' + (x.id === RK.batch ? ' selected' : '') + '>' + esc(x.nama) + ' · ' + esc(x.status) + '</option>'; }).join('') + '</select></div>' : '';
-  $('main').innerHTML = header('Rekrutmen Magang', staff ? 'Dari lamaran sampai keputusan: seleksi, penjadwalan, wawancara digital, dan dashboard per batch.' : 'Kandidat Wawancara II untuk departemen ' + esc(RK.boot.departemen.join(', ')) + '.', bsel) +
+  $('main').innerHTML = header('Rekrutmen Magang', staff ? 'Dari lamaran sampai keputusan: seleksi, penjadwalan, wawancara digital, dan dashboard per batch.' : 'Kandidat Wawancara User untuk departemen ' + esc(RK.boot.departemen.join(', ')) + '.', bsel) +
     '<div class="rk-tabs">' + tabs.map(function (t) { return '<button class="rk-tab' + (RK.tab === t[0] ? ' on' : '') + '" onclick="RK.tab=\'' + t[0] + '\';rkRender()">' + t[1] + '</button>'; }).join('') + '</div><div id="rkv"></div>';
   if (!RK.boot.batch.length && RK.tab !== 'atur') { $('rkv').innerHTML = '<div class="card pad empty">' + (staff ? 'Belum ada batch. Buat batch pertama di <b>Pengaturan → Batch</b>.<br><br><button class="btn pri" onclick="RK.tab=\'atur\';RK.atur=\'batch\';rkRender()">Buat batch</button>' : 'Belum ada batch rekrutmen.') + '</div>'; return; }
   ({ ringkasan: rkRingkasan, pelamar: rkPelamar, jadwal: rkJadwal, atur: rkAtur })[RK.tab]();
@@ -671,7 +682,7 @@ function rkRingkasan() {
   var konf = jad.filter(function (j) { return j.status === 'Dikonfirmasi' || j.status === 'Hadir'; }).length;
   var hadir = jad.filter(function (j) { return j.status === 'Hadir'; }).length, th = jad.filter(function (j) { return j.status === 'Tidak Hadir'; }).length;
   var reached = function (t) { var o = RK.boot.tahap; var i = o.indexOf(t); return L.filter(function (c) { var k = o.indexOf(c.tahap); return c.tahap === 'Mundur' ? false : (i <= 3 ? (k >= i) : c.tahap === t); }).length; };
-  var funnel = {}; ['Baru', 'Lolos Berkas', 'Wawancara I', 'Wawancara II', 'Diterima'].forEach(function (t) { funnel[t === 'Baru' ? 'Melamar' : t] = t === 'Baru' ? L.length : reached(t); });
+  var funnel = {}; ['Baru', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User', 'Diterima'].forEach(function (t) { funnel[t === 'Baru' ? 'Melamar' : t] = t === 'Baru' ? L.length : reached(t); });
   var pos = {}; RK.boot.posisi.forEach(function (p) { pos[p.id] = { p: p, n: 0, ok: 0, w: 0 }; });
   L.forEach(function (c) { var x = pos[c.posisiId]; if (!x) return; x.n++; if (c.tahap === 'Diterima') x.ok++; if (/Wawancara/.test(c.tahap)) x.w++; });
   var link = b ? lamarUrl(b.kode) : '';
@@ -686,7 +697,7 @@ function rkRingkasan() {
     Object.keys(pos).map(function (k) { var x = pos[k]; if (!x.p.aktif && !x.n) return ''; return '<tr><td><b>' + esc(x.p.posisi) + '</b><br><span class="hint">' + esc(x.p.departemen) + '</span></td><td>' + x.n + '</td><td>' + x.w + '</td><td>' + x.ok + '</td><td>' + (x.p.kuota ? (x.ok >= +x.p.kuota ? '<span class="badge b-ok">' + x.ok + '/' + esc(x.p.kuota) + ' terpenuhi</span>' : x.ok + '/' + esc(x.p.kuota)) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div></div>' +
     '<div class="grid g3" style="margin-top:14px"><div class="card pad"><b>Asal sekolah/kampus (10 teratas)</b><div style="margin-top:10px">' + bars(count(L, function (c) { return c.institusi; }), '#1f8a5b', 0, 10) + '</div></div>' +
     '<div class="card pad"><b>Domisili (10 teratas)</b><div style="margin-top:10px">' + bars(count(L, function (c) { return c.kab; }), '#6b46c1', 0, 10) + '</div></div>' +
-    '<div class="card pad"><b>Jenjang & mode Wawancara II</b><div style="margin-top:10px">' + bars(count(L, function (c) { return c.pendidikan; }), '#c05621') + '</div><div style="margin-top:12px">' + bars(count(L, function (c) { return 'W-II ' + c.mode2.toLowerCase(); }), '#2b6cb0') + '</div></div></div>' +
+    '<div class="card pad"><b>Jenjang & mode Wawancara User</b><div style="margin-top:10px">' + bars(count(L, function (c) { return c.pendidikan; }), '#c05621') + '</div><div style="margin-top:12px">' + bars(count(L, function (c) { return 'W. User ' + c.mode2.toLowerCase(); }), '#2b6cb0') + '</div></div></div>' +
     '<div class="card pad" style="margin-top:14px"><b>Lamaran masuk per hari</b><div style="margin-top:10px">' + bars((function () { var o = {}; L.forEach(function (c) { var d = (c.dikirim || '').slice(0, 10); if (d) o[d] = (o[d] || 0) + 1; }); var s = {}; Object.keys(o).sort().slice(-14).forEach(function (k) { s[tglId(k)] = o[k]; }); return s; })(), '#14213d') + '</div></div>';
 }
 function rkQR(url) {
@@ -712,7 +723,7 @@ function rkPelamar() {
   var opt = function (id, label, arr, v) { return '<select id="' + id + '"><option value="">' + label + '</option>' + arr.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; };
   $('rkv').innerHTML = '<div class="card toolbar"><div class="search">' + ic('search', 16) + '<input id="rq" placeholder="Cari nama, sekolah, ID, nomor WA…" value="' + esc(RK.f.q) + '"></div>' +
     opt('rft', 'Semua tahap', RK.boot.tahap, RK.f.tahap) + opt('rfd', 'Semua departemen', deps.sort(), RK.f.dep) +
-    (staff ? opt('rfs', 'Semua saran', ['Disarankan lanjut wawancara', 'Perlu pendalaman saat wawancara', 'Pertimbangkan bersama user', 'Tanpa tes'], RK.f.saran) : '') + opt('rfm', 'Mode W-II', ['Tatap muka', 'Online'], RK.f.mode) + '</div>' +
+    (staff ? opt('rfs', 'Semua saran', ['Disarankan lanjut wawancara', 'Perlu pendalaman saat wawancara', 'Pertimbangkan bersama user', 'Tanpa tes'], RK.f.saran) : '') + opt('rfm', 'Mode W. User', ['Tatap muka', 'Online'], RK.f.mode) + '</div>' +
     '<div class="hint" id="rcount" style="margin:-6px 2px 8px"></div><div class="rk-list" id="rl"></div><div id="rbulk"></div>';
   var upd = function () { RK.f.q = $('rq').value; RK.f.tahap = $('rft').value; RK.f.dep = $('rfd').value; RK.f.saran = $('rfs') ? $('rfs').value : ''; RK.f.mode = $('rfm').value; rkList(); };
   $('rq').oninput = upd; ['rft', 'rfd', 'rfs', 'rfm'].forEach(function (i) { if ($(i)) $(i).onchange = upd; });
@@ -727,11 +738,11 @@ function rkList() {
       '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span> ' + '<span class="st-w">' + stars(c.bintang) + '<button class="info-i sm" aria-label="Arti bintang" onclick="event.stopPropagation();rkBintangInfo(\'' + esc(c.id) + '\')">i</button></span></h5>' +
       '<div class="m">' + esc(c.posisi) + ' · ' + esc(c.institusi) + ' · ' + esc(c.kab.replace(/^(Kabupaten|Kota) /, '')) + '</div>' +
       (c.sorotan ? '<div class="so">' + esc(c.sorotan) + '</div>' : '') +
-      (j ? '<div class="m" style="margin-top:6px">' + ic('cal', 13) + ' W-' + esc(j.tahap) + ' ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.status) + '</div>' : '') + '</div>' +
+      (j ? '<div class="m" style="margin-top:6px">' + ic('cal', 13) + ' ' + esc(TS[j.tahap] || j.tahap) + (jPanel(j) ? ' (panel)' : '') + ' ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.status) + '</div>' : '') + '</div>' +
       '<div class="rt"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.saran ? '<span class="badge ' + srCls(c.saran) + '" title="Saran Papikostik">' + (staff && c.cocok !== '' ? c.cocok + '% · ' : '') + esc(c.saran.replace(' wawancara', '')) + '</span>' : '') +
       (c.inggrisTotal !== '' && c.inggrisTotal !== undefined ? '<span class="badge b-plan" title="Nilai tes Bahasa Inggris">EN ' + c.inggrisTotal + '</span>' : '') +
-      (c.nilai1 !== '' ? '<span class="badge b-plan">W-I ' + c.nilai1 + '</span>' : '') + (c.nilai2 !== '' ? '<span class="badge b-plan">W-II ' + c.nilai2 + '</span>' : '') + '</div></div>';
-  }).join('') : '<div class="card empty">' + (RK.list.length ? 'Tidak ada pelamar yang cocok dengan filter.' : (staff ? 'Belum ada pelamar di batch ini. Bagikan link/QR pendaftaran dari tab Ringkasan.' : 'Belum ada kandidat Wawancara II untuk departemen Anda. Kandidat muncul di sini setelah L&amp;D meloloskannya ke Wawancara II.')) + '</div>';
+      (c.nilai1 !== '' ? '<span class="badge b-plan">L&amp;D ' + c.nilai1 + '</span>' : '') + (c.nilai2 !== '' ? '<span class="badge b-plan">User ' + c.nilai2 + '</span>' : '') + '</div></div>';
+  }).join('') : '<div class="card empty">' + (RK.list.length ? 'Tidak ada pelamar yang cocok dengan filter.' : (staff ? 'Belum ada pelamar di batch ini. Bagikan link/QR pendaftaran dari tab Ringkasan.' : 'Belum ada kandidat Wawancara User untuk departemen Anda. Kandidat muncul di sini setelah L&amp;D meloloskannya ke Wawancara User.')) + '</div>';
   rkBulkBar();
 }
 function rkSel(id, on) { if (on) RK.sel[id] = 1; else delete RK.sel[id]; rkBulkBar(); }
@@ -740,17 +751,27 @@ function rkSelIds() { return Object.keys(RK.sel).filter(function (id) { return R
 function rkBulkBar() {
   var ids = rkSelIds(), el = $('rbulk'); if (!el) return;
   el.innerHTML = ids.length ? '<div class="rk-bulk"><b>' + ids.length + ' dipilih</b><select id="rbt"><option value="">Ubah tahap…</option>' + RK.boot.tahap.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select>' +
-    '<button class="btn sm" onclick="rkAuto(\'I\')">Jadwalkan W-I</button><button class="btn sm" onclick="rkAuto(\'II\')">Jadwalkan W-II</button><button class="btn sm" onclick="rkWaQueue()">' + ic('wa', 15) + 'Antrian WA</button>' +
+    '<button class="btn sm" onclick="rkAuto(\'I\')">Jadwalkan W. L&amp;D</button><button class="btn sm" onclick="rkAuto(\'II\')">Jadwalkan W. User</button><button class="btn sm" onclick="rkWaQueue()">' + ic('wa', 15) + 'Antrian WA</button>' +
     '<button class="btn sm" onclick="rkCV(rkSelIds())">' + ic('print', 15) + 'CV</button><span style="flex:1"></span><button class="btn sm" onclick="RK.sel={};rkList()">Batal</button></div>' : '';
   if ($('rbt')) $('rbt').onchange = function () {
     var t = this.value; if (!t || !confirm('Ubah tahap ' + ids.length + ' pelamar menjadi "' + t + '"?')) { this.value = ''; return; }
     call('rekTahap', { ids: ids, tahap: t }).then(function (r) { toast(r.diubah + ' pelamar diubah ke ' + t + '.'); RK.sel = {}; return rkReload(); }).catch(function (e) { toast(e.message); });
   };
 }
-function rkAuto(tahap) {
+function rkAuto(tahap, fmt) {
   var ids = rkSelIds();
-  if (!confirm('Jadwalkan Wawancara ' + tahap + ' otomatis untuk ' + ids.length + ' pelamar ke slot kosong paling awal?' + (tahap === 'II' ? '\nMode mengikuti domisili (tatap muka/online) dan departemen.' : '\nWawancara I selalu online.'))) return;
-  call('rekJadwalOtomatis', { tahap: tahap, ids: ids }).then(function (r) {
+  if (fmt === undefined) {
+    var sl = (RK.slots || []).filter(function (x) { return x.tahap === tahap; }), hasP = sl.some(function (x) { return x.format === 'Panel'; }), hasI = sl.some(function (x) { return x.format !== 'Panel'; });
+    modal('<h3>Jadwalkan ' + TL[tahap] + '</h3><p class="hint" style="margin-top:0">' + ids.length + ' pelamar dibagi otomatis ke slot kosong paling awal' + (tahap === 'II' ? '. Mode (tatap muka/online), departemen, dan posisi pewawancara ikut dicocokkan.' : ', selalu online.') + '</p>' +
+      (tahap === 'I' && hasP ? '<label>Gunakan slot</label><div class="pw-seg" style="grid-template-columns:repeat(3,1fr)" id="afs">' + [['', 'Semua', 'Pribadi & panel'], ['Pribadi', 'Pribadi', '1 kandidat'], ['Panel', 'Panel', 'Beberapa kandidat']].map(function (o, k) {
+        return '<button data-f="' + o[0] + '"' + (k === 0 ? ' class="on"' : '') + (o[0] === 'Pribadi' && !hasI ? ' disabled' : '') + '><b>' + o[1] + '</b><small>' + o[2] + '</small></button>'; }).join('') + '</div>' : '') +
+      '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ago">Jadwalkan</button></div>');
+    var pick = '';
+    document.querySelectorAll('#afs button').forEach(function (b) { b.onclick = function () { pick = b.dataset.f; document.querySelectorAll('#afs button').forEach(function (x) { x.classList.toggle('on', x === b); }); }; });
+    $('ago').onclick = function () { closeModal(); rkAuto(tahap, pick); };
+    return;
+  }
+  call('rekJadwalOtomatis', { tahap: tahap, ids: ids, format: fmt }).then(function (r) {
     RK.sel = {}; return rkLoad().then(function () {
       rkRender();
       modal('<h3>Hasil penjadwalan</h3><p><b>' + r.terjadwal.length + '</b> pelamar terjadwal.</p>' +
@@ -772,13 +793,15 @@ function rkFill(isi, c, kode) {
   var tahap = kode === 'UNDANGAN_W1' ? 'I' : kode === 'UNDANGAN_W2' ? 'II' : '';
   var j = rkJ(c, tahap) || {}, b = (RK.boot.batch.filter(function (x) { return x.id === c.batch; })[0] || {});
   var map = { panggilan: c.panggilan || c.nama.split(' ')[0], nama: c.nama, id: c.id, posisi: c.posisi, departemen: c.departemen, batch: b.nama || c.batch,
-    tahap: j.tahap ? 'Wawancara ' + j.tahap : '', tanggal: j.tanggal ? tglId(j.tanggal, true) : '(belum dijadwalkan)', jam: j.jam || '', mode: j.mode || '',
+    tahap: j.tahap ? TL[j.tahap] : '', tanggal: j.tanggal ? tglId(j.tanggal, true) : '(belum dijadwalkan)', mode: j.mode || '',
+    jam: j.jam ? (jPanel(j) ? j.jam + '–' + hmAdd(j.jam, slotById(j.slot).durasi) : j.jam) : '',
+    format: jPanel(j) ? 'Wawancara panel bersama beberapa kandidat lain' : 'Wawancara pribadi (satu per satu)',
     lokasi: j.lokasi || (j.mode === 'Tatap muka' ? RK.boot.pengaturan.alamat : '(link menyusul)'), link_jadwal: jadwalUrl(c.token) };
   return String(isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; });
 }
 function rkDefaultTpl(c) {
   if (c.tahap === 'Diterima') return 'DITERIMA'; if (c.tahap === 'Cadangan') return 'CADANGAN'; if (c.tahap === 'Tidak Lanjut') return 'TIDAK_LANJUT';
-  if (c.tahap === 'Wawancara II' && rkJ(c, 'II')) return 'UNDANGAN_W2'; if (c.tahap === 'Wawancara I' && rkJ(c, 'I')) return 'UNDANGAN_W1';
+  if (c.tahap === 'Wawancara User' && rkJ(c, 'II')) return 'UNDANGAN_W2'; if (c.tahap === 'Wawancara L&D' && rkJ(c, 'I')) return 'UNDANGAN_W1';
   return 'TERIMA_LAMARAN';
 }
 function rkWa(id, kode) {
@@ -828,7 +851,7 @@ function rkProfile(c) {
   var umur = c.lahir ? Math.floor((Date.now() - new Date(c.lahir + 'T00:00:00')) / 31557600000) : '';
   var h = '<div class="card rk-hero"><div class="rk-foto" style="' + (c.foto ? 'background-image:url(' + c.foto + ')' : '') + '">' + (c.foto ? '' : 'Tanpa foto') + '</div><div style="flex:1;min-width:0">' +
     '<h2>' + esc(c.nama) + '</h2><div class="m">' + esc(c.posisi) + ' · ' + esc(c.departemen) + '</div><div class="m">' + esc(c.id) + ' · ' + esc(b.nama || c.batch) + '</div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.papi ? '<span class="badge ' + srCls(c.papi.fit.saran) + '">' + esc(c.papi.fit.saran) + '</span>' : '') + '<span class="badge b-plan">W-II ' + esc(c.mode2.toLowerCase()) + '</span></div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.papi ? '<span class="badge ' + srCls(c.papi.fit.saran) + '">' + esc(c.papi.fit.saran) + '</span>' : '') + '<span class="badge b-plan">W. User ' + esc(c.mode2.toLowerCase()) + '</span></div>' +
     '<div style="margin-top:10px;display:flex;align-items:center;gap:8px">' + stars(c.bintang, true) + '<button class="info-i" aria-label="Arti bintang" onclick="rkBintangInfo()">i</button><span class="hint" style="margin:0">' + (c.bintang || 0) + ' dari 5</span></div>' +
     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn sm" onclick="rkWa(\'' + esc(c.id) + '\')">' + ic('wa', 15) + 'WhatsApp</button><button class="btn sm" onclick="rkCV([\'' + esc(c.id) + '\'])">' + ic('print', 15) + 'CV / PDF</button>' +
     (staff ? '<select id="pt" style="width:auto">' + RK.boot.tahap.map(function (t) { return '<option' + (t === c.tahap ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' : '') + '</div></div></div>';
@@ -896,21 +919,19 @@ function rkJadwalSec(c) {
   var staff = rkStaff();
   var js = c.jadwal || [];
   var h = js.length ? js.map(function (j) {
-    return '<div class="rk-sl"><span style="flex:1"><b>Wawancara ' + esc(j.tahap) + '</b> · ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.mode) + '<br><span class="hint">' + esc(j.lokasi || '–') + (j.pewawancara ? ' · ' + esc(j.pewawancara) : '') + (j.dikonfirmasi ? ' · dikonfirmasi ' + esc(j.dikonfirmasi) : '') + '</span></span>' +
+    return '<div class="rk-sl"><span style="flex:1"><b>' + esc(TL[j.tahap] || j.tahap) + '</b>' + (jPanel(j) ? ' <span class="pnl">Panel</span>' : '') + ' · ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.mode) + '<br><span class="hint">' + esc(j.lokasi || '–') + (j.pewawancara ? ' · ' + esc(j.pewawancara) : '') + (j.dikonfirmasi ? ' · dikonfirmasi ' + esc(j.dikonfirmasi) : '') + '</span></span>' +
       '<select style="width:auto" onchange="rkJStatus(\'' + esc(j.id) + '\',this.value)">' + ['Terjadwal', 'Dikonfirmasi', 'Hadir', 'Tidak Hadir', 'Batal'].map(function (s) { return '<option' + (s === j.status ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>';
   }).join('') : '<p class="hint">Belum ada jadwal.</p>';
-  var inv = (RK.boot.daftarPewawancara || []).filter(function (x) { return x.aktif !== false && x.tahap === 'II' && x.departemen === c.departemen && (!x.posisi || x.posisi === c.posisi); });
-  if (inv.length) h += '<p class="hint">Pewawancara II yang diundang otomatis: ' + inv.map(function (x) { return esc(x.nama); }).join(', ') + '.</p>';
   h += '<p class="hint">Link jadwal pribadi kandidat: <a href="' + esc(jadwalUrl(c.token)) + '" target="_blank" rel="noopener">buka</a> · <a href="javascript:void 0" onclick="copyTxt(\'' + esc(jadwalUrl(c.token)) + '\')">salin</a></p>';
-  if (staff) h += '<div class="mrow" style="margin-top:8px"><div>' + sel('pjt', ['I', 'II'], c.tahap === 'Wawancara II' ? 'II' : 'I') + '</div><div><button class="btn sm" style="width:100%;height:100%" onclick="rkManual()">Pilih slot manual…</button></div></div>';
+  if (staff) h += '<div class="mrow" style="margin-top:8px"><div>' + '<select id="pjt">' + ['I', 'II'].map(function (t) { return '<option value="' + t + '"' + ((c.tahap === 'Wawancara User') === (t === 'II') ? ' selected' : '') + '>' + TL[t] + '</option>'; }).join('') + '</select>' + '</div><div><button class="btn sm" style="width:100%;height:100%" onclick="rkManual()">Pilih slot manual…</button></div></div>';
   return h;
 }
 function rkJStatus(id, st) { call('rekJadwalUbah', { id: id, status: st }).then(function (c) { RK.cur = c; RK.dirty = true; rkProfile(c); toast('Status jadwal: ' + st); }).catch(function (e) { toast(e.message); }); }
 function rkManual() {
   var c = RK.cur, t = $('pjt').value;
   call('rekSlotBebas', { pelamar: c.id, tahap: t }).then(function (sl) {
-    if (!sl.length) return toast('Tidak ada slot kosong untuk Wawancara ' + t + '. Tambah slot di tab Jadwal.');
-    modal('<h3>Slot Wawancara ' + t + '</h3><p class="hint">' + esc(c.nama) + (t === 'II' ? ' · disarankan ' + esc(c.mode2.toLowerCase()) : '') + '</p><select id="msl" size="8" style="height:auto">' + sl.map(function (s) { return '<option value="' + esc(s.key) + '">' + esc(tglId(s.tanggal, true) + ' · ' + s.jam + ' · ' + s.mode + (s.pewawancara ? ' · ' + s.pewawancara : '')) + '</option>'; }).join('') + '</select>' +
+    if (!sl.length) return toast('Tidak ada slot kosong untuk ' + TL[t] + '. Tambah slot di tab Jadwal.');
+    modal('<h3>Slot ' + TL[t] + '</h3><p class="hint">' + esc(c.nama) + (t === 'II' ? ' · disarankan ' + esc(c.mode2.toLowerCase()) : '') + '</p><select id="msl" size="8" style="height:auto">' + sl.map(function (s) { return '<option value="' + esc(s.key) + '">' + esc(tglId(s.tanggal, true) + ' · ' + s.jam + (s.format === 'Panel' ? '–' + s.selesai + ' · panel ' + s.terisi + '/' + s.kapasitas : '') + ' · ' + s.mode + (s.pewawancara ? ' · ' + s.pewawancara : '')) + '</option>'; }).join('') + '</select>' +
       '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="mok">Jadwalkan</button></div>');
     $('msl').selectedIndex = 0;
     $('mok').onclick = function () { var b = this; busy(b, true); call('rekJadwalManual', { pelamar: c.id, tahap: t, slot: $('msl').value }).then(function (x) { closeModal(); RK.cur = x; RK.dirty = true; rkProfile(x); toast('Terjadwal.'); }).catch(function (e) { busy(b, false); toast(e.message); }); };
@@ -952,16 +973,16 @@ function rkNilaiSec(c) {
     var mine = mineRec || { skor: {}, kacamata: 'Tidak', catatan: '', rekomendasi: '' };
     var others = all.filter(function (n) { return n !== mineRec; });
     var bisaIsi = t === 'II' || staff, locked = mineRec && mineRec.terkunci;
-    h += '<div class="nv-h"><b>Wawancara ' + t + '</b><span>' + (t === 'I' ? 'L&amp;D · sikap, komunikasi, penampilan' : 'User/departemen · keterampilan &amp; penyelesaian masalah teknis') + '</span>' + (all.length ? '<span class="badge b-plan">rata-rata ' + c['nilai' + (t === 'I' ? 1 : 2)] + '</span>' : '') + '</div>';
+    h += '<div class="nv-h"><b>' + TL[t] + '</b><span>' + (t === 'I' ? 'L&amp;D · sikap, komunikasi, penampilan' : 'User/departemen · keterampilan &amp; penyelesaian masalah teknis') + '</span>' + (all.length ? '<span class="badge b-plan">rata-rata ' + c['nilai' + (t === 'I' ? 1 : 2)] + '</span>' : '') + '</div>';
     h += others.map(function (n) { return rkNilaiView(n, t, c.departemen); }).join('');
-    if (!bisaIsi) { if (!all.length) h += '<p class="hint">Belum ada penilaian Wawancara I dari L&amp;D.</p>'; else h += '<p class="hint">🔒 Hasil Wawancara I hanya dapat dilihat dan tidak dapat diubah.</p>'; return; }
+    if (!bisaIsi) { if (!all.length) h += '<p class="hint">Belum ada penilaian Wawancara L&amp;D.</p>'; else h += '<p class="hint">🔒 Hasil Wawancara L&amp;D hanya dapat dilihat dan tidak dapat diubah.</p>'; return; }
     if (locked) { h += rkNilaiView(mineRec, t, c.departemen); return; }
-    h += '<details' + (((t === 'I' && c.tahap === 'Wawancara I') || (t === 'II' && c.tahap === 'Wawancara II')) ? ' open' : '') + ' style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">' + (mineRec ? 'Penilaian saya (indeks ' + mine.indeks + ') · ubah' : 'Isi lembar penilaian') + '</summary>' +
+    h += '<details' + (((t === 'I' && c.tahap === 'Wawancara L&D') || (t === 'II' && c.tahap === 'Wawancara User')) ? ' open' : '') + ' style="margin:8px 0 14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">' + (mineRec ? 'Penilaian saya (indeks ' + mine.indeks + ') · ubah' : 'Isi lembar penilaian') + '</summary>' +
       '<div class="sk-leg">' + sk.map(function (x) { return '<span class="sv sv' + x[0] + '">' + esc(x[1]) + '</span>'; }).join('') + '</div>' +
       K.map(function (k) { var v = mine.skor[k.no] || ''; return '<div class="sk-row"><div class="sk-q"><b>' + esc(k.nama) + '</b><span class="pd">' + esc(k.panduan) + '</span></div><div class="sk-o">' + sk.map(function (o) { return '<label class="sk-b sv' + o[0] + '"><input type="radio" name="n' + t + '_' + k.no + '" value="' + o[0] + '"' + (v === o[0] ? ' checked' : '') + '><span>' + esc(o[1]) + '</span></label>'; }).join('') + '</div></div>'; }).join('') +
       '<div class="mrow"><div><label>Kacamata</label>' + sel('nk' + t, ['Tidak', 'Ya'], mine.kacamata) + '</div><div><label>Rekomendasi</label>' + sel('nr' + t, ['', 'Lanjut', 'Pertimbangkan', 'Tidak lanjut'], mine.rekomendasi) + '</div></div>' +
       '<label>Catatan</label><textarea id="nc' + t + '" placeholder="' + (t === 'I' ? 'Kesan utama, kekuatan, hal yang perlu diperhatikan' : 'Hasil tes praktik/studi kasus teknis, kekuatan, area belajar') + '">' + esc(mine.catatan) + '</textarea>' +
-      (t === 'I' ? '<label class="rk-sw"><input type="checkbox" id="nl' + t + '"> Kunci penilaian (final, tidak dapat diubah lagi)</label><p class="hint" style="margin-top:2px">Penilaian Wawancara I juga terkunci otomatis saat kandidat masuk Wawancara II. Pewawancara departemen hanya dapat melihatnya.</p>' : '') +
+      (t === 'I' ? '<label class="rk-sw"><input type="checkbox" id="nl' + t + '"> Kunci penilaian (final, tidak dapat diubah lagi)</label><p class="hint" style="margin-top:2px">Penilaian Wawancara L&amp;D juga terkunci otomatis saat kandidat masuk Wawancara User. Pewawancara departemen hanya dapat melihatnya.</p>' : '') +
       '<div id="ne' + t + '"></div><button class="btn pri" style="margin-top:10px" data-t="' + t + '">Simpan penilaian</button></details>';
   });
   return sec('Lembar penilaian wawancara', h, 'check');
@@ -1023,7 +1044,7 @@ function cvDoc(cs) {
       '<h2>Prestasi</h2>' + li(d.prestasi, function (o, i) { return (i === d.unggulan ? '★ ' : '') + '<b>' + esc([o.peringkat, o.nama].filter(Boolean).join(' ')) + '</b> ' + esc([o.tingkat, o.tahun].filter(Boolean).join(', ')); }) +
       '<h2>Bahasa, sertifikat & keterampilan</h2><div>' + (d.bahasa || []).map(function (x) { return '<span class="tag">' + esc(x.bahasa) + (x.tingkat ? ' · ' + esc(x.tingkat) : '') + '</span>'; }).join('') + '</div>' + li(d.sertifikat, function (x) { return esc(x.nama) + (x.penerbit ? ', ' + esc(x.penerbit) : '') + (x.tahun ? ' (' + esc(x.tahun) + ')' : ''); }) + (d.keterampilan ? '<div>' + esc(d.keterampilan) + '</div>' : '') +
       '<h2>Motivasi</h2><div style="white-space:pre-line">' + esc(d.motivasi) + '</div>' +
-      '<h2>Wawancara</h2><table><tr><td>Wawancara I (online)</td><td>' + (j1 ? esc(tglId(j1.tanggal, true) + ' ' + j1.jam + ' · ' + j1.status) : '–') + '</td></tr><tr><td>Wawancara II (' + esc(c.mode2.toLowerCase()) + ')</td><td>' + (j2 ? esc(tglId(j2.tanggal, true) + ' ' + j2.jam + ' · ' + j2.status) : '–') + '</td></tr>' +
+      '<h2>Wawancara</h2><table><tr><td>Wawancara L&amp;D (online' + (j1 && jPanel(j1) ? ', panel' : '') + ')</td><td>' + (j1 ? esc(tglId(j1.tanggal, true) + ' ' + j1.jam + ' · ' + j1.status) : '–') + '</td></tr><tr><td>Wawancara User (' + esc(c.mode2.toLowerCase()) + ')</td><td>' + (j2 ? esc(tglId(j2.tanggal, true) + ' ' + j2.jam + ' · ' + j2.status) : '–') + '</td></tr>' +
       (c.papi ? '<tr><td>Saran Papikostik</td><td><b>' + esc(c.papi.fit.saran) + '</b>' + (staffView ? ' (' + c.papi.fit.persen + '%)' : '') + '</td></tr>' : '') +
       (c.inggris ? '<tr><td>Tes Bahasa Inggris</td><td><b>' + c.inggrisTotal + '</b> · ' + (RK.boot.aspekInggris || []).map(function (a) { return esc(a[1]) + ' ' + (c.inggris[a[0]] || 0); }).join(' · ') + '</td></tr>' : '') +
       '<tr><td>Bintang</td><td>' + '★★★★★'.slice(0, c.bintang || 0) + '<span style="color:#ccc">' + '★★★★★'.slice(c.bintang || 0) + '</span> ' + esc(c.bintangAlasan || '') + '</td></tr></table>' +
@@ -1035,46 +1056,104 @@ function cvDoc(cs) {
 }
 
 /* ---------- Jadwal ---------- */
+function hmAdd(t, m) { var x = hm(t) + (+m || 0); return ('0' + Math.floor(x / 60)).slice(-2) + ':' + ('0' + x % 60).slice(-2); }
 function rkJadwal() {
-  var staff = rkStaff(), b = rkBatch();
+  var staff = rkStaff();
   var slots = RK.slots.slice().sort(function (a, b2) { return (a.tanggal + a.mulai).localeCompare(b2.tanggal + b2.mulai); });
-  var booked = {}; RK.list.forEach(function (c) { (c.jadwal || []).forEach(function (j) { (booked[j.slot.split('@')[0]] = booked[j.slot.split('@')[0]] || []).push({ c: c, j: j }); }); });
+  var booked = {}; RK.list.forEach(function (c) { (c.jadwal || []).forEach(function (j) { if (j.status === 'Batal') return; (booked[j.slot.split('@')[0]] = booked[j.slot.split('@')[0]] || []).push({ c: c, j: j }); }); });
   var today = new Date().toISOString().slice(0, 10);
-  var h = '<div class="card pad" style="margin-bottom:14px"><b>Ketersediaan pewawancara (slot)</b><p class="hint">' + (staff ? 'Wawancara I selalu online bersama L&amp;D. Wawancara II per departemen: tatap muka untuk domisili dekat, online untuk yang jauh.' : 'Atur slot Wawancara II departemen Anda.') + ' Kandidat dibagi ke slot ini lewat <b>Jadwalkan otomatis</b> di tab Pelamar.</p>' +
+  var h = '<div class="card pad" style="margin-bottom:14px"><b>Ketersediaan pewawancara (slot)</b><p class="hint">' + (staff ? '<b>Wawancara L&amp;D</b> selalu online, bisa <b>pribadi</b> (1 kandidat) atau <b>panel</b> (beberapa kandidat dalam satu link). <b>Wawancara User</b> per departemen: tatap muka untuk domisili dekat, online untuk yang jauh.' : 'Atur slot Wawancara User departemen Anda.') + ' Kandidat dibagi ke slot lewat <b>Jadwalkan</b> di tab Pelamar.</p>' +
     '<button class="btn pri sm" onclick="rkSlotForm()">' + ic('plus', 15) + 'Tambah slot</button>' +
     (staff ? ' <button class="btn sm" onclick="rkMeet()">Lengkapi link Meet</button>' : '') +
-    '<p class="hint" style="margin-top:10px">' + (RK.boot.meet ? '✓ Google Meet tersambung: setiap wawancara online otomatis mendapat link Meet sendiri dan undangan kalender.' : '⚠ Google Meet belum tersambung. Pemilik akun HR menjalankan menu <b>L&amp;D Management → Sambungkan Google Meet</b> di Google Sheet sekali saja.') + '</p></div>';
+    '<p class="hint" style="margin-top:10px">' + (RK.boot.meet && RK.boot.meet.ok ? '✓ Google Meet tersambung. Setiap wawancara online mendapat link Meet; peserta panel berbagi satu link.' : '⚠ Google Meet belum tersambung. Cek di Pengaturan → Pewawancara.') + '</p></div>';
   h += slots.length ? slots.map(function (s) {
-    var bk = (booked[s.id] || []).sort(function (x, y) { return x.j.jam.localeCompare(y.j.jam); });
-    var cap = Math.floor((hm(s.selesai) - hm(s.mulai)) / s.durasi) * s.kapasitas;
-    return '<div class="card pad" style="margin-bottom:10px' + (s.tanggal < today ? ';opacity:.65' : '') + '"><div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap"><div style="flex:1"><b>' + esc(tglId(s.tanggal, true)) + ' · ' + esc(s.mulai) + '–' + esc(s.selesai) + '</b><br>' +
-      '<span class="hint">Wawancara ' + esc(s.tahap) + (s.departemen ? ' · ' + esc(s.departemen) : '') + ' · ' + esc(s.mode) + ' · ' + s.durasi + ' mnt/kandidat · terisi ' + bk.length + '/' + cap + (s.pewawancara ? ' · ' + esc(s.pewawancara) : '') + '</span>' +
-      (s.lokasi ? '<br><span class="hint" style="overflow-wrap:anywhere">' + esc(s.lokasi) + '</span>' : '') + '</div><button class="btn sm" onclick="rkSlotForm(\'' + esc(s.id) + '\')">Edit</button><button class="btn sm danger" onclick="rkSlotDel(\'' + esc(s.id) + '\')">Hapus</button></div>' +
-      (bk.length ? '<div class="rk-ag">' + bk.map(function (x) { return '<div class="rk-sl"><b style="width:48px">' + esc(x.j.jam) + '</b><span style="flex:1;cursor:pointer" onclick="rkOpen(\'' + esc(x.c.id) + '\')">' + esc(x.c.nama) + ' <span class="hint">· ' + esc(x.c.posisi) + '</span></span><span class="badge ' + (x.j.status === 'Dikonfirmasi' || x.j.status === 'Hadir' ? 'b-ok' : x.j.status === 'Tidak Hadir' ? 'sr-lo' : 'b-warn') + '">' + esc(x.j.status) + '</span>' +
-        '<button class="btn sm" onclick="rkWa(\'' + esc(x.c.id) + '\',\'PENGINGAT\')">' + ic('wa', 14) + '</button></div>'; }).join('') + '</div>' : '') + '</div>';
+    var bk = (booked[s.id] || []).sort(function (x, y) { return x.j.jam.localeCompare(y.j.jam); }), panel = s.format === 'Panel';
+    var sesi = Math.floor((hm(s.selesai) - hm(s.mulai)) / s.durasi), cap = sesi * s.kapasitas;
+    var tag = '<span class="pnl' + (panel ? '' : ' pri') + '">' + (panel ? 'Panel · ' + s.kapasitas + ' kandidat/sesi' : 'Pribadi') + '</span>';
+    var body = '';
+    if (panel) {
+      for (var k = 0; k < sesi; k++) {
+        var jm = hmAdd(s.mulai, k * s.durasi), isi = bk.filter(function (x) { return x.j.jam === jm; });
+        body += '<div class="ps"><div class="ps-h"><b>' + jm + '–' + hmAdd(jm, s.durasi) + '</b><span class="ps-n' + (isi.length >= s.kapasitas ? ' full' : '') + '">' + isi.length + '/' + s.kapasitas + ' kandidat</span>' +
+          (isi[0] && isi[0].j.lokasi ? '<a class="btn sm" href="' + esc(isi[0].j.lokasi) + '" target="_blank" rel="noopener">Buka Meet</a>' : '') + '</div>' +
+          (isi.length ? isi.map(function (x) { return '<div class="rk-sl"><span style="flex:1;cursor:pointer" onclick="rkOpen(\'' + esc(x.c.id) + '\')">' + esc(x.c.nama) + ' <span class="hint">· ' + esc(x.c.posisi) + '</span></span><span class="badge ' + (x.j.status === 'Dikonfirmasi' || x.j.status === 'Hadir' ? 'b-ok' : x.j.status === 'Tidak Hadir' ? 'sr-lo' : 'b-warn') + '">' + esc(x.j.status) + '</span><button class="btn sm" onclick="rkWa(\'' + esc(x.c.id) + '\',\'PENGINGAT\')">' + ic('wa', 14) + '</button></div>'; }).join('') : '<div class="hint" style="padding:4px 0 2px">Belum ada kandidat.</div>') + '</div>';
+      }
+    } else if (bk.length) {
+      body = '<div class="rk-ag">' + bk.map(function (x) { return '<div class="rk-sl"><b style="width:48px">' + esc(x.j.jam) + '</b><span style="flex:1;cursor:pointer" onclick="rkOpen(\'' + esc(x.c.id) + '\')">' + esc(x.c.nama) + ' <span class="hint">· ' + esc(x.c.posisi) + '</span></span><span class="badge ' + (x.j.status === 'Dikonfirmasi' || x.j.status === 'Hadir' ? 'b-ok' : x.j.status === 'Tidak Hadir' ? 'sr-lo' : 'b-warn') + '">' + esc(x.j.status) + '</span>' +
+        '<button class="btn sm" onclick="rkWa(\'' + esc(x.c.id) + '\',\'PENGINGAT\')">' + ic('wa', 14) + '</button></div>'; }).join('') + '</div>';
+    }
+    return '<div class="card pad" style="margin-bottom:10px' + (s.tanggal < today ? ';opacity:.65' : '') + '"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1;min-width:0"><b>' + esc(tglId(s.tanggal, true)) + ' · ' + esc(s.mulai) + '–' + esc(s.selesai) + '</b><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px"><span class="hint" style="margin:0">' + esc(TL[s.tahap]) + (s.departemen ? ' · ' + esc(s.departemen) : '') + ' · ' + esc(s.mode) + '</span>' + tag + '</div>' +
+      '<span class="hint">' + (panel ? s.durasi + ' mnt/sesi · ' + sesi + ' sesi' : s.durasi + ' mnt/kandidat') + ' · terisi ' + bk.length + '/' + cap + '</span>' +
+      '<div class="slot-pw">' + ic('user', 14) + (s.pewawancara ? esc(s.pewawancara) + (s.posisi ? ' <span class="hint">· ' + esc(s.posisi) + '</span>' : '') : '<span style="color:var(--warn)">Pewawancara belum dipilih</span>') + '</div>' +
+      (s.lokasi ? '<span class="hint" style="overflow-wrap:anywhere">' + esc(s.lokasi) + '</span>' : '') + '</div><div class="slot-act"><button class="btn sm" onclick="rkSlotForm(\'' + esc(s.id) + '\')">Edit</button><button class="btn sm danger" onclick="rkSlotDel(\'' + esc(s.id) + '\')">Hapus</button></div></div>' + body + '</div>';
   }).join('') : '<div class="card empty">Belum ada slot untuk batch ini.</div>';
   $('rkv').innerHTML = h;
 }
 function rkMeet() { call('rekMeetLengkapi', { batch: RK.batch }).then(function (r) { toast(r.dibuat + ' link Meet dibuat' + (r.gagal ? ', ' + r.gagal + ' gagal' : '') + '.'); return rkReload(); }).catch(function (e) { toast(e.message); }); }
 function hm(s) { var p = String(s).split(':'); return +p[0] * 60 + (+p[1] || 0); }
 function rkSlotForm(id) {
-  var s = id ? RK.slots.filter(function (x) { return x.id === id; })[0] : { tahap: rkStaff() ? 'I' : 'II', durasi: 20, kapasitas: 1, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: rkStaff() ? '' : RK.boot.departemen[0] };
-  var deps = []; RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
-  if (!rkStaff()) deps = RK.boot.departemen;
-  modal('<h3>' + (id ? 'Edit slot' : 'Tambah slot') + '</h3><div class="mrow"><div><label>Tahap</label>' + sel('st', rkStaff() ? ['I', 'II'] : ['II'], s.tahap) + '</div><div><label>Tanggal</label><input id="sd" type="date" value="' + esc(s.tanggal || '') + '"></div></div>' +
-    '<div id="s2"><div class="mrow"><div><label>Departemen</label>' + sel('sdp', deps, s.departemen) + '</div><div><label>Mode</label>' + sel('sm', ['Tatap muka', 'Online'], s.mode) + '</div></div></div>' +
-    '<div class="mrow"><div><label>Mulai</label><input id="sa" type="time" value="' + esc(s.mulai) + '"></div><div><label>Selesai</label><input id="sz" type="time" value="' + esc(s.selesai) + '"></div></div>' +
-    '<div class="mrow"><div><label>Menit per kandidat</label><input id="sdu" type="number" min="5" max="240" value="' + esc(s.durasi) + '"></div><div><label>Kandidat per waktu</label><input id="sk" type="number" min="1" max="20" value="' + esc(s.kapasitas) + '"></div></div>' +
-    '<label>Link meeting / lokasi<span class="hint"> (opsional)</span></label><input id="sl" value="' + esc(s.lokasi || '') + '" placeholder="Kosongkan agar link Google Meet dibuat otomatis"><p class="hint">Online: kosongkan, sistem membuat link Google Meet per kandidat. Tatap muka: kosongkan untuk memakai alamat hotel.</p>' +
-    '<label>Pewawancara</label><input id="sp" list="spl" value="' + esc(s.pewawancara || S.me.nama) + '"><datalist id="spl">' + (RK.boot.daftarPewawancara || []).filter(function (x) { return x.aktif !== false; }).map(function (x) { return '<option value="' + esc(x.nama) + '">'; }).join('') + '</datalist><p class="hint">Hanya label di jadwal. Undangan kalender dikirim ke daftar di Pengaturan → Pewawancara.</p><div id="se"></div>' +
-    '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ss">Simpan</button></div>');
-  var tog = function () { $('s2').classList.toggle('hidden', $('st').value === 'I'); }; $('st').onchange = tog; tog();
-  $('ss').onclick = function () {
-    var b = this; busy(b, true);
-    call('rekSlotSimpan', { slot: { id: id || '', batch: RK.batch, tahap: $('st').value, tanggal: $('sd').value, mulai: $('sa').value, selesai: $('sz').value, durasi: $('sdu').value, kapasitas: $('sk').value, departemen: $('sdp').value, mode: $('sm').value, lokasi: $('sl').value, pewawancara: $('sp').value } })
-      .then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; closeModal(); rkRender(); toast('Slot disimpan.'); })
-      .catch(function (e) { busy(b, false); errBox('se', e); });
+  var staff = rkStaff(), deps = [];
+  RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
+  if (!staff) deps = RK.boot.departemen;
+  var o = id ? RK.slots.filter(function (x) { return x.id === id; })[0] : null;
+  var x = o ? Object.assign({}, o) : { tahap: staff ? 'I' : 'II', format: 'Pribadi', durasi: 20, kapasitas: 4, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: staff ? '' : deps[0], tanggal: '' };
+  if (x.format === 'Panel') x.panelDur = x.durasi; else x.panelDur = 60;
+  if (x.format !== 'Panel') x.kapasitas = 4;
+  if (x.format === 'Panel') x.priDur = 20; else x.priDur = x.durasi;
+  var used = o ? RK.list.some(function (c) { return (c.jadwal || []).some(function (j) { return j.status !== 'Batal' && j.slot.split('@')[0] === o.id; }); }) : false;
+  var durAuto = !o || x.format !== 'Panel' || x.panelDur === 15 * x.kapasitas, yakin = false;
+  var dir = function () { return (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false && p.tahap === x.tahap && (x.tahap === 'I' || p.departemen === x.departemen); }); };
+  var draw = function () {
+    var L = dir(), panel = x.tahap === 'I' && x.format === 'Panel';
+    if (x.pewawancaraId && !L.some(function (p) { return p.id === x.pewawancaraId; })) x.pewawancaraId = '';
+    if (!x.pewawancaraId && L.length === 1) x.pewawancaraId = L[0].id;
+    var sesi = Math.floor((hm(x.selesai) - hm(x.mulai)) / (panel ? x.panelDur : x.priDur)) || 0;
+    modal('<div class="pw-sh"><h3>' + (o ? 'Edit slot' : 'Tambah slot') + '</h3>' + (used ? '<div class="msg info" style="margin:0 0 4px">Slot ini sudah dipakai kandidat. Jenis, tanggal, jam mulai, dan durasi terkunci.</div>' : '') +
+      (staff ? '<label>Jenis wawancara</label><div class="pw-seg"><button data-t="I"' + (x.tahap === 'I' ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Wawancara L&amp;D</b><small>Online · tim L&amp;D</small></button><button data-t="II"' + (x.tahap === 'II' ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Wawancara User</b><small>Departemen</small></button></div>' : '') +
+      (x.tahap === 'I' ? '<label>Format</label><div class="pw-seg" id="sfm"><button data-f="Pribadi"' + (!panel ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Pribadi</b><small>1 kandidat per wawancara</small></button><button data-f="Panel"' + (panel ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Panel</b><small>Beberapa kandidat, satu link</small></button></div>' :
+        '<label>Departemen</label><div class="pw-pick" id="sdp">' + deps.map(function (d) { return '<button data-d="' + esc(d) + '"' + (d === x.departemen ? ' class="on"' : '') + (used ? ' disabled' : '') + '>' + esc(d) + '</button>'; }).join('') + '</div>' +
+        '<label>Mode</label><div class="pw-seg" id="smo">' + ['Tatap muka', 'Online'].map(function (m) { return '<button data-m="' + m + '"' + (x.mode === m ? ' class="on"' : '') + '><b>' + m + '</b><small>' + (m === 'Online' ? 'Google Meet' : 'Di hotel') + '</small></button>'; }).join('') + '</div>') +
+      '<label>Pewawancara</label>' + (L.length ? '<div class="pw-opts">' + L.map(function (p) { return '<button data-p="' + esc(p.id) + '" class="pw-o' + (p.id === x.pewawancaraId ? ' on' : '') + '"><span class="pav sm">' + esc(initials(p.nama)) + '</span><span class="t"><b>' + esc(p.nama) + '</b><small>' + esc(x.tahap === 'I' ? p.email : (p.posisi || 'Semua posisi') + ' · ' + p.email) + '</small></span><span class="ck">' + ic('check', 16) + '</span></button>'; }).join('') + '</div>' :
+        '<div class="msg info" style="margin:0">' + (x.tahap === 'II' && !x.departemen ? 'Pilih departemen dulu.' : 'Belum ada pewawancara ' + (x.tahap === 'I' ? 'Wawancara L&amp;D' : esc(x.departemen)) + ' yang aktif.' + (staff ? ' <a href="javascript:void 0" id="sgo">Tambahkan di Pengaturan → Pewawancara</a>.' : ' Minta L&amp;D menambahkannya.')) + '</div>') +
+      '<label for="sd">Tanggal</label><input id="sd" type="date" value="' + esc(x.tanggal || '') + '"' + (used ? ' disabled' : '') + '>' +
+      '<div class="mrow"><div><label for="sa">Mulai</label><input id="sa" type="time" value="' + esc(x.mulai) + '"' + (used ? ' disabled' : '') + '></div><div><label for="sz">Selesai</label><input id="sz" type="time" value="' + esc(x.selesai) + '"></div></div>' +
+      (panel ? '<div class="mrow"><div><label for="sk">Kandidat per sesi</label><div class="stp"><button data-s="-1" aria-label="Kurangi">−</button><input id="sk" type="number" min="2" max="12" value="' + x.kapasitas + '"><button data-s="1" aria-label="Tambah">+</button></div></div><div><label for="sdu">Durasi sesi (menit)</label><input id="sdu" type="number" min="5" max="240" value="' + x.panelDur + '"' + (used ? ' disabled' : '') + '></div></div>' +
+          '<p class="hint">Patokan ±15 menit per kandidat: 4 kandidat ≈ 60 menit.' + (sesi ? ' Rentang ini memuat <b>' + sesi + ' sesi panel</b>, hingga ' + sesi * x.kapasitas + ' kandidat.' : '') + '</p>' +
+          (x.kapasitas > 4 ? '<div class="pw-warn' + (yakin ? ' ok' : '') + '"><b>Apakah Anda yakin interview panel lebih dari 4 kandidat?</b><span>' + x.kapasitas + ' kandidat dalam satu sesi membuat waktu per kandidat lebih singkat dan penilaian lebih sulit.</span>' + (yakin ? '<span class="y">✓ Ya, saya yakin</span>' : '<div class="b"><button class="btn sm" id="sno">Ubah ke 4</button><button class="btn sm pri" id="syes">Ya, saya yakin</button></div>') + '</div>' : '')
+        : '<label for="sdu">Menit per kandidat</label><input id="sdu" type="number" min="5" max="240" value="' + x.priDur + '"' + (used ? ' disabled' : '') + '>' + (sesi ? '<p class="hint">Rentang ini memuat ' + sesi + ' kandidat.</p>' : '')) +
+      '<label for="sl">' + (x.tahap === 'II' && x.mode === 'Tatap muka' ? 'Lokasi' : 'Link meeting') + ' <span class="hint" style="font-weight:400">(opsional)</span></label><input id="sl" value="' + esc(x.lokasi || '') + '" placeholder="' + (x.tahap === 'II' && x.mode === 'Tatap muka' ? 'Kosongkan untuk memakai alamat hotel' : 'Kosongkan agar link Google Meet dibuat otomatis') + '">' +
+      '<div id="se"></div><div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ss">Simpan</button></div></div>');
+    var keep = function () {
+      x.tanggal = $('sd').value; x.mulai = $('sa').value; x.selesai = $('sz').value; x.lokasi = $('sl').value.trim();
+      if ($('sk')) { var k = Math.max(2, Math.min(12, +$('sk').value || 2)); if (k !== x.kapasitas) yakin = false; x.kapasitas = k; }
+      if ($('sdu')) { if (panel) { var d = +$('sdu').value || 0; if (d !== x.panelDur) durAuto = false; x.panelDur = d; } else x.priDur = +$('sdu').value || 0; }
+    };
+    var setKap = function (k) { k = Math.max(2, Math.min(12, k)); if (k !== x.kapasitas) yakin = false; x.kapasitas = k; if (durAuto && !used) x.panelDur = 15 * k; };
+    document.querySelectorAll('.pw-seg button[data-t]').forEach(function (b) { b.onclick = function () { keep(); x.tahap = b.dataset.t; x.pewawancaraId = ''; if (x.tahap === 'II') { x.format = 'Pribadi'; } else { x.departemen = ''; x.mode = 'Online'; } draw(); }; });
+    document.querySelectorAll('#sfm button').forEach(function (b) { b.onclick = function () { keep(); x.format = b.dataset.f; draw(); }; });
+    document.querySelectorAll('#sdp button').forEach(function (b) { b.onclick = function () { keep(); if (x.departemen !== b.dataset.d) x.pewawancaraId = ''; x.departemen = b.dataset.d; draw(); }; });
+    document.querySelectorAll('#smo button').forEach(function (b) { b.onclick = function () { keep(); x.mode = b.dataset.m; draw(); }; });
+    document.querySelectorAll('.pw-o').forEach(function (b) { b.onclick = function () { keep(); x.pewawancaraId = b.dataset.p; draw(); }; });
+    document.querySelectorAll('.stp button').forEach(function (b) { b.onclick = function () { keep(); setKap(x.kapasitas + (+b.dataset.s)); draw(); }; });
+    if ($('sk')) $('sk').onchange = function () { var v = +this.value || 2; keep(); setKap(v); draw(); };
+    ['sa', 'sz'].forEach(function (i) { if ($(i)) $(i).onchange = function () { keep(); draw(); }; });
+    if ($('sdu')) $('sdu').onchange = function () { keep(); draw(); };
+    if ($('syes')) $('syes').onclick = function () { keep(); yakin = true; draw(); };
+    if ($('sno')) $('sno').onclick = function () { keep(); setKap(4); draw(); };
+    if ($('sgo')) $('sgo').onclick = function () { closeModal(); RK.tab = 'atur'; RK.atur = 'pewawancara'; PW.f = x.tahap === 'I' ? 'I' : (x.departemen || 'semua'); rkRender(); };
+    $('ss').onclick = function () {
+      keep();
+      var err = !x.pewawancaraId ? 'Pilih pewawancara.' : x.tahap === 'II' && !x.departemen ? 'Pilih departemen.' : !x.tanggal ? 'Pilih tanggal.' : '';
+      if (!err && panel && x.kapasitas > 4 && !yakin) err = 'Konfirmasi dulu: Apakah Anda yakin interview panel lebih dari 4 kandidat?';
+      if (err) { $('se').innerHTML = '<div class="msg err" style="margin-top:12px">' + err + '</div>'; var w = document.querySelector('.pw-warn'); if (w) w.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+      var b = this; busy(b, true);
+      call('rekSlotSimpan', { slot: { id: id || '', batch: RK.batch, tahap: x.tahap, format: x.tahap === 'I' ? x.format : 'Pribadi', tanggal: x.tanggal, mulai: x.mulai, selesai: x.selesai,
+          durasi: panel ? x.panelDur : x.priDur, kapasitas: panel ? x.kapasitas : 1, departemen: x.departemen, mode: x.tahap === 'I' ? 'Online' : x.mode, lokasi: x.lokasi, pewawancaraId: x.pewawancaraId, yakinPanel: yakin } })
+        .then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; closeModal(); rkRender(); toast('Slot disimpan.'); })
+        .catch(function (e) { busy(b, false); errBox('se', e); });
+    };
   };
+  draw();
 }
 function rkSlotDel(id) { if (!confirm('Hapus slot ini?')) return; call('rekSlotHapus', { id: id }).then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; rkRender(); toast('Slot dihapus.'); }).catch(function (e) { toast(e.message); }); }
 
@@ -1124,7 +1203,7 @@ function posForm(id) {
 }
 function atWilayah() {
   var W = RK.boot.wilayah.slice().sort(function (a, b) { return (a.menit === '' ? 999 : a.menit) - (b.menit === '' ? 999 : b.menit); });
-  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Wawancara II wajib tatap muka</b><p class="hint">Pelamar yang berdomisili di kabupaten/kota yang dicentang wajib hadir di hotel untuk Wawancara II; lainnya online. Waktu tempuh dihitung dari pusat kota ke DoubleTree by Hilton Surabaya tanpa kemacetan (OpenStreetMap/OSRM); waktu nyata biasanya lebih lama. Daerah di luar Jawa Timur otomatis online.</p></div>' +
+  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Wawancara User wajib tatap muka</b><p class="hint">Pelamar yang berdomisili di kabupaten/kota yang dicentang wajib hadir di hotel untuk Wawancara User; lainnya online. Waktu tempuh dihitung dari pusat kota ke DoubleTree by Hilton Surabaya tanpa kemacetan (OpenStreetMap/OSRM); waktu nyata biasanya lebih lama. Daerah di luar Jawa Timur otomatis online.</p></div>' +
     '<div class="card"><div class="tscroll"><table class="tbl"><thead><tr><th>Tatap muka</th><th>Kabupaten/kota</th><th>± menit</th></tr></thead><tbody>' + W.map(function (w, i) {
       return '<tr><td><input type="checkbox" data-i="' + i + '"' + (w.tatap ? ' checked' : '') + ' style="width:20px;height:20px;accent-color:var(--navy)"></td><td>' + esc(w.kab) + '</td><td>' + esc(w.menit) + '</td></tr>';
     }).join('') + '</tbody></table></div></div><button class="btn pri" style="margin-top:12px" id="wsv">Simpan aturan</button>';
@@ -1172,14 +1251,14 @@ function pwSave(list, msg) {
 }
 function atPewawancara() {
   var L = RK.boot.daftarPewawancara || [], deps = pwDeps(), order = Object.keys(deps), m = RK.boot.meet;
-  var groups = [{ k: 'I', t: 'Wawancara I · L&D', s: 'Diundang ke semua Wawancara I' }].concat(order.map(function (d) { return { k: d, t: d, s: 'Wawancara II · user departemen' }; }));
+  var groups = [{ k: 'I', t: 'Wawancara L&D', s: 'Tim L&D yang dapat dipilih sebagai pewawancara slot Wawancara L&D' }].concat(order.map(function (d) { return { k: d, t: d, s: 'Pewawancara Wawancara User departemen ini' }; }));
   var col = function (k) { return k === 'I' ? '#b08d57' : PW_COL[order.indexOf(k) % PW_COL.length]; };
   var cnt = function (k) { return L.filter(function (x) { return pwKey(x) === k; }).length; };
   var q = PW.q.toLowerCase();
   var match = function (x) { return !q || (x.nama + ' ' + x.email + ' ' + x.departemen + ' ' + x.posisi).toLowerCase().indexOf(q) >= 0; };
-  var chips = [['semua', 'Semua', L.length]].concat(groups.map(function (g) { return [g.k, g.k === 'I' ? 'Wawancara I' : g.t, cnt(g.k)]; }));
+  var chips = [['semua', 'Semua', L.length]].concat(groups.map(function (g) { return [g.k, g.k === 'I' ? 'Wawancara L&D' : g.t, cnt(g.k)]; }));
   var h = '<div class="pw-meet ' + (m && m.ok ? 'on' : 'off') + '"><span class="dot"></span><div style="flex:1;min-width:0"><b>Google Meet ' + (m && m.ok ? 'tersambung' : 'belum tersambung') + '</b><div class="hint" style="margin:2px 0 0">' +
-    (m && m.ok ? 'Wawancara online otomatis mendapat link Meet. Pewawancara aktif di bawah ini ikut diundang.' : esc(m ? m.pesan : '')) + '</div></div><button class="btn sm" id="pwuji">Uji</button></div>' +
+    (m && m.ok ? 'Wawancara online otomatis mendapat link Meet. Pewawancara yang dipilih pada slot ikut diundang.' : esc(m ? m.pesan : '')) + '</div></div><button class="btn sm" id="pwuji">Uji</button></div>' +
     '<div class="pw-bar"><div class="pw-s">' + ic('search', 16) + '<input id="pwq" placeholder="Cari nama atau email" value="' + esc(PW.q) + '"></div><button class="btn pri sm" id="pwadd">' + ic('plus', 16) + '<span>Tambah</span></button></div>' +
     '<div class="pw-chips">' + chips.map(function (c) { return '<button class="pw-c' + (PW.f === c[0] ? ' on' : '') + '" data-f="' + esc(c[0]) + '">' + esc(c[1]) + '<span>' + c[2] + '</span></button>'; }).join('') + '</div>';
   var shown = groups.filter(function (g) { return PW.f === 'semua' || PW.f === g.k; });
@@ -1200,7 +1279,7 @@ function atPewawancara() {
     h += '</section>';
   });
   if (empty.length) h += '<section class="pw-grp pw-none"><header><span class="bar" style="background:var(--warn)"></span><div style="flex:1"><b>Belum ada pewawancara</b><small>Kandidat bagian ini belum mengundang siapa pun. Ketuk untuk menambahkan.</small></div><span class="n">' + empty.length + '</span></header><div class="pw-pick" style="padding:12px 14px 14px">' +
-    empty.map(function (g) { return '<button data-add="' + esc(g.k) + '" class="pw-empty2">' + ic('plus', 14) + ' ' + esc(g.k === 'I' ? 'Wawancara I · L&D' : g.t) + '</button>'; }).join('') + '</div></section>';
+    empty.map(function (g) { return '<button data-add="' + esc(g.k) + '" class="pw-empty2">' + ic('plus', 14) + ' ' + esc(g.k === 'I' ? 'Wawancara L&D' : g.t) + '</button>'; }).join('') + '</div></section>';
   if (q && !L.some(match)) h += '<p class="hint" style="text-align:center;padding:24px 0">Tidak ada pewawancara yang cocok dengan "' + esc(PW.q) + '".</p>';
   $('rka').innerHTML = h;
   var qi = $('pwq');
@@ -1230,7 +1309,7 @@ function pwEdit(idx, preset) {
   var draw = function () {
     var pos = deps[x.departemen] || [];
     modal('<div class="pw-sh"><h3>' + (idx >= 0 ? 'Ubah pewawancara' : 'Tambah pewawancara') + '</h3>' +
-      '<label>Wawancara</label><div class="pw-seg"><button data-t="I"' + (x.tahap === 'I' ? ' class="on"' : '') + '><b>Wawancara I</b><small>L&amp;D · semua kandidat</small></button><button data-t="II"' + (x.tahap !== 'I' ? ' class="on"' : '') + '><b>Wawancara II</b><small>User · per departemen</small></button></div>' +
+      '<label>Wawancara</label><div class="pw-seg"><button data-t="I"' + (x.tahap === 'I' ? ' class="on"' : '') + '><b>Wawancara L&amp;D</b><small>Tim L&amp;D · semua kandidat</small></button><button data-t="II"' + (x.tahap !== 'I' ? ' class="on"' : '') + '><b>Wawancara User</b><small>Departemen · per posisi</small></button></div>' +
       (x.tahap === 'I' ? '' : '<label>Departemen</label><div class="pw-pick" id="pwd">' + order.map(function (d) { return '<button data-d="' + esc(d) + '"' + (d === x.departemen ? ' class="on"' : '') + '>' + esc(d) + '</button>'; }).join('') + '</div>' +
         (x.departemen ? '<label>Posisi yang diwawancarai</label><div class="pw-pick" id="pwp"><button data-p=""' + (!x.posisi ? ' class="on"' : '') + '>Semua posisi</button>' + pos.map(function (p) { return '<button data-p="' + esc(p) + '"' + (p === x.posisi ? ' class="on"' : '') + '>' + esc(p) + '</button>'; }).join('') + '</div>' : '')) +
       '<label for="pwn">Nama lengkap</label><input id="pwn" value="' + esc(x.nama) + '" autocomplete="name" placeholder="Contoh: Dian Septiana Rani">' +
@@ -1266,8 +1345,8 @@ function atKriteria() {
   var T = RK.ktahap, K = RK.boot.kriteria.filter(function (k) { return k.tahap === T; });
   var deps = []; RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
   var draw = function () {
-    $('rka').innerHTML = '<div class="card pad"><div class="rk-subnav" style="margin:0 0 8px">' + [['I', 'Wawancara I (L&D)'], ['II', 'Wawancara II (user)']].map(function (x) { return '<button class="btn sm' + (T === x[0] ? ' pri' : '') + '" onclick="RK.ktahap=\'' + x[0] + '\';atKriteria()">' + x[1] + '</button>'; }).join('') + '</div>' +
-      '<b>Kriteria Wawancara ' + T + '</b><p class="hint">Skala 5: Great 100 · Good 75 · Accept 50 · Moderate 25 · Bad 0. Indeks = rata-rata.' + (T === 'II' ? ' Wawancara II menitikberatkan keterampilan dan penyelesaian masalah teknis. Isi <b>Departemen</b> bila kriteria hanya untuk departemen tertentu.' : '') + '</p>' + K.map(function (k, i) {
+    $('rka').innerHTML = '<div class="card pad"><div class="rk-subnav" style="margin:0 0 8px">' + [['I', 'Wawancara L&D'], ['II', 'Wawancara User']].map(function (x) { return '<button class="btn sm' + (T === x[0] ? ' pri' : '') + '" onclick="RK.ktahap=\'' + x[0] + '\';atKriteria()">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<b>Kriteria ' + TL[T] + '</b><p class="hint">Skala 5: Great 100 · Good 75 · Accept 50 · Moderate 25 · Bad 0. Indeks = rata-rata.' + (T === 'II' ? ' Wawancara User menitikberatkan keterampilan dan penyelesaian masalah teknis. Isi <b>Departemen</b> bila kriteria hanya untuk departemen tertentu.' : '') + '</p>' + K.map(function (k, i) {
       return '<div class="rep" style="border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px"><input type="hidden" data-i="' + i + '" data-f="no" value="' + esc(k.no || '') + '"><div class="mrow"><div><label>Kriteria ' + (i + 1) + '</label><input data-i="' + i + '" data-f="nama" value="' + esc(k.nama) + '"></div><div><label>&nbsp;</label><button class="btn sm danger" onclick="this.closest(\'.rep\').remove()">Hapus</button></div></div><label>Panduan</label><input data-i="' + i + '" data-f="panduan" value="' + esc(k.panduan) + '">' +
         (T === 'II' ? '<label>Departemen</label><select data-i="' + i + '" data-f="departemen"><option value="">Semua departemen</option>' + deps.map(function (d) { return '<option' + (d === k.departemen ? ' selected' : '') + '>' + esc(d) + '</option>'; }).join('') + '</select>' : '') + '</div>';
     }).join('') + '<button class="btn sm" style="margin-top:10px" id="kad">' + ic('plus', 14) + 'Kriteria</button></div><button class="btn pri" style="margin-top:12px" id="ksv">Simpan kriteria</button>';
@@ -1296,7 +1375,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '8f86906679';
+window.WEB_VER = 'c3c331995f';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
