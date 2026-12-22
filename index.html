@@ -199,7 +199,9 @@ function toast(m) { var t = document.createElement('div'); t.className = 'toast'
 function call(action, payload) {
   return new Promise(function (res, rej) {
     var done = function (s) { var r; try { r = JSON.parse(s); } catch (e) { return rej(new Error('Respons tidak valid.')); } if (r.ok) res(r.data); else rej(new Error(r.error)); };
-    var body = JSON.stringify({ action: action, token: S.token, payload: payload || {} });
+    var pl = payload || {};
+    if (S.freshUntil && Date.now() < S.freshUntil) { pl = Object.assign({}, pl, { _fresh: true }); }   // "Muat ulang": bypass the server cache
+    var body = JSON.stringify({ action: action, token: S.token, payload: pl });
     if (window.API_URL) {
       // Installable portal (GitHub Pages) -> Apps Script doPost. text/plain avoids a CORS preflight; no cookies, so no Google-account conflicts.
       var attempt = function (n) {
@@ -255,7 +257,40 @@ function showSetup(username) {
   };
 }
 function startSession(d) { S.token = d.token; LS.set('ohld.token', d.token); boot(); }
-function logoutLocal() { S.token = ''; S.me = null; S.inst = null; S.users = null; LS.del('ohld.token'); }
+function logoutLocal() { S.token = ''; S.me = null; S.inst = null; S.users = null; LS.del('ohld.token'); LC.clear(); }
+/* ---------- local copy of the last data (instant display, refreshed in the background) ----------
+ * Kept only on this device, only for the logged-in user, removed at logout/session end and after 7 days.
+ * Photos and candidate profiles are never stored. */
+var LC = {
+  max: 7 * 864e5,
+  key: function (u, action, p) { return 'lc:' + u + ':' + action + ':' + JSON.stringify(p || {}); },
+  get: function (action, p) {
+    var u = LS.get('ohld.user'); if (!u || !S.token || S.token.indexOf('w:') === 0) return null;
+    try { var o = JSON.parse(LS.get(LC.key(u, action, p)) || 'null'); return o && Date.now() - o.t < LC.max ? o.d : null; } catch (e) { return null; }
+  },
+  set: function (action, p, d) {
+    var u = LS.get('ohld.user'); if (!u || !S.token || S.token.indexOf('w:') === 0) return;
+    try { localStorage.setItem(LC.key(u, action, p), JSON.stringify({ t: Date.now(), d: d })); }
+    catch (e) { LC.clear(); }                                            // storage full: start over rather than fail
+  },
+  clear: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('lc:') === 0) localStorage.removeItem(k); }); } catch (e) {} }
+};
+/** Show the last known data at once (cb(data, true)), then the fresh data (cb(data, false)) only if it changed. */
+function swr(action, payload, cb) {
+  var old = LC.get(action, payload), oldS = old ? JSON.stringify(old) : '';
+  if (old) cb(old, true);
+  return call(action, payload).then(function (d) {
+    var s = JSON.stringify(d);
+    LC.set(action, payload, d);
+    if (s !== oldS) cb(d, false);
+    return d;
+  }, function (e) { if (old && !/Sesi berakhir|Akses ditolak/.test(e.message)) return old; throw e; });
+}
+/** True when re-rendering would disturb the user (open dialog, open profile, typing). */
+function busyUi() {
+  var a = document.activeElement;
+  return !!($('modalRoot').innerHTML || document.getElementById('rkp') || (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName) && a.type !== 'checkbox'));
+}
 function logout() { call('logout', {}).catch(function () {}); logoutLocal(); showLogin('Anda sudah keluar.'); }
 
 /* ---------- shell ---------- */
@@ -280,8 +315,12 @@ function item(id) { var r; MENU.forEach(function (g) { g.items.forEach(function 
 function boot() {
   $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
-  call('bootstrap').then(function (d) {
+  var first = true;
+  swr('bootstrap', {}, function (d, cached) {
+    var was = S.me ? JSON.stringify([S.me, S.saya, S.perlu]) : '';
     S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya; S.perlu = d.perlu || 0;
+    if (!first) { if (was !== JSON.stringify([S.me, S.saya, S.perlu])) renderNav(); return; }
+    first = false;
     $('menuBtn').innerHTML = ic('menu', 20); $('refreshBtn').innerHTML = ic('refresh', 18);
     $('meChip').innerHTML = '<span class="av">' + esc(initials(d.me.nama)) + '</span><span class="nm">' + esc(d.me.nama) + '</span>';
     var h = (location.hash || '').replace('#', '');
@@ -307,8 +346,24 @@ function go(p) {
   var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
-function refresh() { if (window.webVerCheck) window.webVerCheck(true); S.inst = null; S.users = null; if (typeof RK !== 'undefined') RK.boot = null; go(S.page); toast('Data dimuat ulang.'); }
-function loadInst() { return S.inst ? Promise.resolve(S.inst) : call('instData').then(function (d) { S.inst = d; S.lists = d.lists; return d; }); }
+function refresh() {
+  if (window.webVerCheck) window.webVerCheck(true);
+  S.freshUntil = Date.now() + 8000; S.inst = null; S.users = null;
+  if (typeof RK !== 'undefined') RK.boot = null;
+  if (typeof perluRefresh === 'function') perluRefresh();
+  go(S.page); toast('Data dimuat ulang.');
+}
+function loadInst() {
+  if (S.inst) return Promise.resolve(S.inst);
+  return new Promise(function (res, rej) {
+    var shown = false;
+    swr('instData', {}, function (d, cached) {
+      S.inst = d; S.lists = d.lists;
+      if (!shown) { shown = true; res(d); return; }
+      if (S.page === 'institusi' && !busyUi() && typeof renderInst === 'function') renderInst(d);   // fresh data differs: refresh the view quietly
+    }).then(function (d) { if (!shown) { shown = true; res(d); } }, function (e) { if (!shown) rej(e); });
+  });
+}
 function header(t, sub, right) { return '<div class="ph"><div><h3>' + esc(t) + '</h3>' + (sub ? '<p>' + sub + '</p>' : '') + '</div><div class="sp"></div>' + (right || '') + '</div>'; }
 
 /* ---------- Beranda ---------- */
@@ -677,17 +732,26 @@ function errBox(id, e) { var el = $(id); if (el) el.innerHTML = '<div class="msg
 
 function pRekrut() {
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
-  call('rekBoot').then(function (b) {
-    RK.boot = b;
-    if (!b.batch.some(function (x) { return x.id === RK.batch; })) RK.batch = (b.batch.filter(function (x) { return x.status === 'Dibuka'; })[0] || b.batch[0] || {}).id || '';
+  var ready = function () { return RK.boot && RK.list; };
+  var redraw = function () { if (S.page === 'rekrut' && ready() && !busyUi()) rkRender(); };
+  var fixBatch = function (b) {
+    if (!b.batch.some(function (x) { return x.id === RK.batch; })) { RK.batch = (b.batch.filter(function (x) { return x.status === 'Dibuka'; })[0] || b.batch[0] || {}).id || ''; LS.set('rk.batch', RK.batch); }
     if (!rkStaff() && (RK.tab === 'atur' || RK.tab === 'ringkasan')) RK.tab = 'pelamar';
-    return rkLoad();
-  }).then(rkRender).catch(function (e) { $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  };
+  var drawn = false;
+  // settings and applicant list are requested at the same time; the last known copy is shown at once
+  var pb = swr('rekBoot', {}, function (b) { RK.boot = b; fixBatch(b); if (drawn) redraw(); });   // cached copy arrives synchronously
+  var batch0 = RK.batch;
+  var pl = batch0 ? swr('rekList', { batch: batch0 }, function (d) { if (RK.batch !== batch0) return; RK.list = d.pelamar; RK.slots = d.slot; if (drawn) redraw(); }) : null;
+  if (ready()) { drawn = true; rkRender(); }
+  pb.then(function () { return RK.batch !== batch0 || !pl ? rkLoad() : pl; })
+    .then(function () { if (!drawn) { drawn = true; rkRender(); } })
+    .catch(function (e) { if (!drawn) $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; else toast(e.message); });
 }
-function rkLoad() { return call('rekList', { batch: RK.batch }).then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; }); }
+function rkLoad() { return call('rekList', { batch: RK.batch }).then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; LC.set('rekList', { batch: RK.batch }, d); }); }
 function rkReload() { return rkLoad().then(rkRender); }
 function rkRender() {
-  if (S.page !== 'rekrut') return;
+  if (S.page !== 'rekrut' || !RK.boot || !RK.list) return;
   var b = rkBatch(), staff = rkStaff();
   var tabs = (staff ? [['ringkasan', 'Ringkasan']] : []).concat([['pelamar', 'Pelamar'], ['jadwal', 'Jadwal']]).concat(staff ? [['atur', 'Pengaturan']] : []);
   var bsel = RK.boot.batch.length ? '<div class="rk-bsel"><select id="rkb" onchange="RK.batch=this.value;LS.set(\'rk.batch\',this.value);RK.sel={};rkReload()">' + RK.boot.batch.map(function (x) {
@@ -932,10 +996,10 @@ function pwLinkLoad() {
 }
 function pSaya() {
   $('main').innerHTML = header('Jadwal Wawancara Saya', 'Semua wawancara yang dijadwalkan untuk Anda sebagai pewawancara. Ketuk nama kandidat untuk membuka profil dan lembar penilaian.') + '<div id="rkv"><div class="loading"><span class="spin"></span></div></div>';
-  (RK.boot ? Promise.resolve(RK.boot) : call('rekBoot').then(function (b) { RK.boot = b; return b; }))
-    .then(function () { return call('rekJadwalSaya'); })
-    .then(function (d) { if (S.page === 'saya') $('rkv').innerHTML = rkSayaHtml(d); })
-    .catch(function (e) { $('rkv').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  var pb = RK.boot ? Promise.resolve(RK.boot) : swr('rekBoot', {}, function (b) { RK.boot = b; });
+  var last = null, show = function () { if (S.page === 'saya' && RK.boot && last && !busyUi()) $('rkv').innerHTML = rkSayaHtml(last); };
+  var pj = swr('rekJadwalSaya', {}, function (d) { last = d; show(); });
+  pb.then(function () { show(); return pj; }).catch(function (e) { if (!last) $('rkv').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function rkSayaHtml(d) {
   var S0 = d.sesi || [], today = hariIni();
@@ -979,13 +1043,16 @@ function perluRefresh() {
 }
 function pPerlu() {
   if (!$('na')) $('main').innerHTML = header('Need Action', 'Hal yang perlu ditindaklanjuti admin rekrutmen, diperbarui otomatis dari data kandidat.') + '<div id="na"><div class="loading"><span class="spin"></span></div></div>';
-  (RK.boot ? Promise.resolve(RK.boot) : call('rekBoot').then(function (b) { RK.boot = b; return b; }))
-    .then(function () { return call('rekPerlu'); })
-    .then(function (d) {
-      if (S.page !== 'perlu') return;
-      RK.perlu = d; if (d.total !== S.perlu) { S.perlu = d.total; renderNav(); }
-      $('na').innerHTML = perluHtml(d); perluBind(d);
-    }).catch(function (e) { $('na').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  var pb = RK.boot ? Promise.resolve(RK.boot) : swr('rekBoot', {}, function (b) { RK.boot = b; });
+  var show = function (d) {
+    if (S.page !== 'perlu' || !RK.boot) return;
+    RK.perlu = d; if (d.total !== S.perlu) { S.perlu = d.total; renderNav(); }
+    if (busyUi() && $('na').querySelector('.na-s')) return;
+    $('na').innerHTML = perluHtml(d); perluBind(d);
+  };
+  var last = null;
+  var pp = swr('rekPerlu', {}, function (d) { last = d; if (RK.boot) show(d); });
+  pb.then(function () { if (last) show(last); return pp; }).catch(function (e) { if (!$('na').querySelector('.na-s')) $('na').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function naSec(n, judul, ket, body, warna) {
   return '<section class="na-s"><header><span class="na-n" style="background:' + warna + '">' + n + '</span><div><b>' + judul + '</b><small>' + ket + '</small></div></header>' + body + '</section>';
@@ -1723,7 +1790,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'e14051172d';
+window.WEB_VER = '21b49ee607';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
