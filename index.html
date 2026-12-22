@@ -99,6 +99,7 @@ mark{background:#fff1b8;border-radius:3px;padding:0 1px}
 /* modal */
 .mbg{position:fixed;inset:0;background:rgba(20,33,61,.45);z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0}
 .modal{background:#fff;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;overflow-y:auto;border-radius:18px 18px 0 0;padding:20px 20px 24px;animation:up .2s ease-out}
+.modal.nudge{animation:nudge .32s ease}@keyframes nudge{20%{transform:translateX(-6px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}100%{transform:none}}
 .modal h3{margin:0 0 4px;font-size:18px}.mrow{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 .mfoot{display:flex;gap:8px;margin-top:20px;align-items:center}.mfoot .sp{flex:1}
 @keyframes up{from{transform:translateY(24px);opacity:.4}to{transform:none;opacity:1}}
@@ -410,9 +411,16 @@ function copyTxt(s) {
 }
 
 /* ---------- modals ---------- */
-function modal(html) { $('modalRoot').innerHTML = '<div class="mbg" onclick="if(event.target===this)closeModal()"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>'; document.documentElement.style.overflow = 'hidden'; }
+function modal(html) { $('modalRoot').innerHTML = '<div class="mbg" onclick="if(event.target===this)modalOutside()"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>'; document.documentElement.style.overflow = 'hidden'; }
+/* A click outside closes only information windows. Windows with a form stay open so typed data is never lost; they close with Batal/Simpan. */
+function modalOutside() {
+  var m = document.querySelector('#modalRoot .modal'); if (!m) return;
+  if (!m.querySelector('input:not([type=hidden]),textarea,select')) return closeModal();
+  m.classList.remove('nudge'); void m.offsetWidth; m.classList.add('nudge');
+  toast('Jendela tetap terbuka agar isian tidak hilang. Tekan Batal untuk menutup.');
+}
 function closeModal() { $('modalRoot').innerHTML = ''; document.documentElement.style.overflow = ''; }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modalRoot').innerHTML) closeModal(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modalRoot').innerHTML) modalOutside(); });
 function sel(id, arr, v) { return '<select id="' + id + '">' + arr.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; }
 function busy(b, on) { b.disabled = on; b.dataset.t = b.dataset.t || b.textContent; b.innerHTML = on ? '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>' : esc(b.dataset.t); }
 function instForm(id) {
@@ -591,7 +599,8 @@ function pAkun() {
 .pw-grp{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:14px;overflow:hidden}.pw-grp header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbfd}.pw-grp header .bar{width:4px;align-self:stretch;border-radius:4px}.pw-grp header b{display:block;font-size:15px}.pw-grp header small{color:var(--mut);font-size:12.5px}.pw-grp header .n{font-weight:700;color:var(--mut);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px}
 .pw-it{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 14px;border-top:1px solid var(--line);cursor:pointer;transition:background .12s}.pw-grp header+.pw-it{border-top:0}.pw-it:hover{background:#f7f9fc}.pw-it.off .pav,.pw-it.off .pw-tx{opacity:.5}
 .pav{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px}
-.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rb-f{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}.rb-h{display:flex;align-items:center;gap:8px}.rb-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font:700 12px/1 inherit;flex:none}.rb-w{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}.rb-f textarea{margin-top:4px;font-size:14px;line-height:1.5}.rb-prev{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;background:#fbfaf7;font-size:14.5px;line-height:1.55}.rb-prev h4{margin:14px 0 4px;color:var(--navy)}.rb-prev ol,.rb-prev ul{padding-left:20px;margin:4px 0}.rb-prev li{margin:3px 0}
+.pw-tx{flex:1;min-width:0}.pw-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl-end{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:14px;background:#eef4fb;border:1px solid #cfe0f3}.sl-end span{font-size:13px;color:var(--ink2);font-weight:600}.sl-end b{grid-row:span 2;font:800 26px/1 inherit;color:var(--navy);font-variant-numeric:tabular-nums}.sl-end small{font-size:12.5px;color:var(--ink2)}.sl-end.bad{background:#fdeeee;border-color:#f3c9c9}.sl-end.bad b{color:var(--bad)}
+.rb-f{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:#fff}.rb-h{display:flex;align-items:center;gap:8px}.rb-n{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font:700 12px/1 inherit;flex:none}.rb-w{margin-left:auto;font-size:12px;color:var(--mut);white-space:nowrap}.rb-f textarea{margin-top:4px;font-size:14px;line-height:1.5}.rb-prev{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:10px;background:#fbfaf7;font-size:14.5px;line-height:1.55}.rb-prev h4{margin:14px 0 4px;color:var(--navy)}.rb-prev ol,.rb-prev ul{padding-left:20px;margin:4px 0}.rb-prev li{margin:3px 0}
 .pw-wa{font-size:12.5px;color:var(--ink2);margin-top:2px}.pw-wa.miss{color:var(--warn)}
 .pw-em{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pw-em .tag{font-size:10.5px;font-weight:700;color:#b3261e;background:#fdecea;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}.pw-pos{font-size:12.5px;color:var(--navy2);font-weight:600;margin-top:2px}
 .pw-ch{color:#b6bdcc;flex:none;display:flex}
@@ -1143,12 +1152,23 @@ function rkSlotForm(id) {
   if (x.format === 'Panel') x.priDur = 20; else x.priDur = x.durasi;
   var used = o ? RK.list.some(function (c) { return (c.jadwal || []).some(function (j) { return j.status !== 'Batal' && j.slot.split('@')[0] === o.id; }); }) : false;
   var durAuto = !o || x.format !== 'Panel' || x.panelDur === 15 * x.kapasitas, yakin = false;
+  // end time is computed: start + number of candidates (private) / sessions (panel) × minutes
+  x.n = o ? Math.max(1, Math.floor((hm(x.selesai) - hm(x.mulai)) / (x.format === 'Panel' ? x.panelDur : x.priDur)) || 1) : 0;
+  x.nPri = x.format === 'Panel' ? 6 : (x.n || 6); x.nPan = x.format === 'Panel' ? x.n : 1;
+  var jamOf = function (m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
+  var hitung = function () {
+    var panel = x.tahap === 'I' && x.format === 'Panel', dur = panel ? x.panelDur : x.priDur, n = panel ? x.nPan : x.nPri;
+    if (!/^\d{1,2}:\d{2}$/.test(x.mulai || '') || !(dur > 0) || !(n > 0)) return { ok: false, teks: '—', info: 'Isi jam mulai, menit, dan jumlah ' + (panel ? 'sesi' : 'kandidat') + '.' };
+    var end = hm(x.mulai) + n * dur;
+    if (end > 23 * 60 + 59) return { ok: false, teks: '—', info: 'Melewati tengah malam. Kurangi jumlah ' + (panel ? 'sesi' : 'kandidat') + ' atau menit.' };
+    return { ok: true, teks: jamOf(end), info: n + (panel ? ' sesi × ' + dur + ' menit · hingga ' + n * x.kapasitas + ' kandidat' : ' kandidat × ' + dur + ' menit') + ' = ' + (n * dur) + ' menit', end: jamOf(end) };
+  };
   var dir = function () { return (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false && p.tahap === x.tahap && (x.tahap === 'I' || p.departemen === x.departemen); }); };
   var draw = function () {
     var L = dir(), panel = x.tahap === 'I' && x.format === 'Panel';
     if (x.pewawancaraId && !L.some(function (p) { return p.id === x.pewawancaraId; })) x.pewawancaraId = '';
     if (!x.pewawancaraId && L.length === 1) x.pewawancaraId = L[0].id;
-    var sesi = Math.floor((hm(x.selesai) - hm(x.mulai)) / (panel ? x.panelDur : x.priDur)) || 0;
+    var H = hitung();
     modal('<div class="pw-sh"><h3>' + (o ? 'Edit slot' : 'Tambah slot') + '</h3>' + (used ? '<div class="msg info" style="margin:0 0 4px">Slot ini sudah dipakai kandidat. Jenis, tanggal, jam mulai, dan durasi terkunci.</div>' : '') +
       (staff ? '<label>Jenis wawancara</label><div class="pw-seg"><button data-t="I"' + (x.tahap === 'I' ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Wawancara L&amp;D</b><small>Online · tim L&amp;D</small></button><button data-t="II"' + (x.tahap === 'II' ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Wawancara User</b><small>Departemen</small></button></div>' : '') +
       (x.tahap === 'I' ? '<label>Format</label><div class="pw-seg" id="sfm"><button data-f="Pribadi"' + (!panel ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Pribadi</b><small>1 kandidat per wawancara</small></button><button data-f="Panel"' + (panel ? ' class="on"' : '') + (used ? ' disabled' : '') + '><b>Panel</b><small>Beberapa kandidat, satu link</small></button></div>' :
@@ -1157,15 +1177,18 @@ function rkSlotForm(id) {
       '<label>Pewawancara</label>' + (L.length ? '<div class="pw-opts">' + L.map(function (p) { return '<button data-p="' + esc(p.id) + '" class="pw-o' + (p.id === x.pewawancaraId ? ' on' : '') + '"><span class="pav sm">' + esc(initials(p.nama)) + '</span><span class="t"><b>' + esc(p.nama) + '</b><small>' + esc(x.tahap === 'I' ? p.email : (p.posisi || 'Semua posisi') + ' · ' + p.email) + '</small></span><span class="ck">' + ic('check', 16) + '</span></button>'; }).join('') + '</div>' :
         '<div class="msg info" style="margin:0">' + (x.tahap === 'II' && !x.departemen ? 'Pilih departemen dulu.' : 'Belum ada pewawancara ' + (x.tahap === 'I' ? 'Wawancara L&amp;D' : esc(x.departemen)) + ' yang aktif.' + (staff ? ' <a href="javascript:void 0" id="sgo">Tambahkan di Pengaturan → Pewawancara</a>.' : ' Minta L&amp;D menambahkannya.')) + '</div>') +
       '<label for="sd">Tanggal</label><input id="sd" type="date" value="' + esc(x.tanggal || '') + '"' + (used ? ' disabled' : '') + '>' +
-      '<div class="mrow"><div><label for="sa">Mulai</label><input id="sa" type="time" value="' + esc(x.mulai) + '"' + (used ? ' disabled' : '') + '></div><div><label for="sz">Selesai</label><input id="sz" type="time" value="' + esc(x.selesai) + '"></div></div>' +
+      '<label for="sa">Jam mulai</label><input id="sa" type="time" value="' + esc(x.mulai) + '"' + (used ? ' disabled' : '') + '>' +
       (panel ? '<div class="mrow"><div><label for="sk">Kandidat per sesi</label><div class="stp"><button data-s="-1" aria-label="Kurangi">−</button><input id="sk" type="number" min="2" max="12" value="' + x.kapasitas + '"><button data-s="1" aria-label="Tambah">+</button></div></div><div><label for="sdu">Durasi sesi (menit)</label><input id="sdu" type="number" min="5" max="240" value="' + x.panelDur + '"' + (used ? ' disabled' : '') + '></div></div>' +
-          '<p class="hint">Patokan ±15 menit per kandidat: 4 kandidat ≈ 60 menit.' + (sesi ? ' Rentang ini memuat <b>' + sesi + ' sesi panel</b>, hingga ' + sesi * x.kapasitas + ' kandidat.' : '') + '</p>' +
+          '<p class="hint">Patokan ±15 menit per kandidat: 4 kandidat ≈ 60 menit.' + '' + '</p>' +
           (x.kapasitas > 4 ? '<div class="pw-warn' + (yakin ? ' ok' : '') + '"><b>Apakah Anda yakin interview panel lebih dari 4 kandidat?</b><span>' + x.kapasitas + ' kandidat dalam satu sesi membuat waktu per kandidat lebih singkat dan penilaian lebih sulit.</span>' + (yakin ? '<span class="y">✓ Ya, saya yakin</span>' : '<div class="b"><button class="btn sm" id="sno">Ubah ke 4</button><button class="btn sm pri" id="syes">Ya, saya yakin</button></div>') + '</div>' : '')
-        : '<label for="sdu">Menit per kandidat</label><input id="sdu" type="number" min="5" max="240" value="' + x.priDur + '"' + (used ? ' disabled' : '') + '>' + (sesi ? '<p class="hint">Rentang ini memuat ' + sesi + ' kandidat.</p>' : '')) +
+        : '<div class="mrow"><div><label for="sdu">Menit per kandidat</label><input id="sdu" type="number" inputmode="numeric" min="5" max="240" value="' + x.priDur + '"' + (used ? ' disabled' : '') + '></div><div><label for="sn">Jumlah kandidat</label><input id="sn" type="number" inputmode="numeric" min="1" max="40" value="' + x.nPri + '"></div></div>') +
+      (panel ? '<label for="sn">Jumlah sesi panel</label><input id="sn" type="number" inputmode="numeric" min="1" max="12" value="' + x.nPan + '">' : '') +
+      '<div class="sl-end' + (H.ok ? '' : ' bad') + '"><span>Selesai otomatis</span><b id="sze">' + H.teks + '</b><small id="szi">' + esc(H.info) + '</small></div>' +
       '<label for="sl">' + (x.tahap === 'II' && x.mode === 'Tatap muka' ? 'Lokasi' : 'Link meeting') + ' <span class="hint" style="font-weight:400">(opsional)</span></label><input id="sl" value="' + esc(x.lokasi || '') + '" placeholder="' + (x.tahap === 'II' && x.mode === 'Tatap muka' ? 'Kosongkan untuk memakai alamat hotel' : 'Kosongkan agar link Google Meet dibuat otomatis') + '">' +
       '<div id="se"></div><div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ss">Simpan</button></div></div>');
     var keep = function () {
-      x.tanggal = $('sd').value; x.mulai = $('sa').value; x.selesai = $('sz').value; x.lokasi = $('sl').value.trim();
+      x.tanggal = $('sd').value; x.mulai = $('sa').value; x.lokasi = $('sl').value.trim();
+      if ($('sn')) { var nn = Math.max(1, Math.min(40, Math.round(+$('sn').value) || 1)); if (panel) x.nPan = nn; else x.nPri = nn; }
       if ($('sk')) { var k = Math.max(2, Math.min(12, +$('sk').value || 2)); if (k !== x.kapasitas) yakin = false; x.kapasitas = k; }
       if ($('sdu')) { if (panel) { var d = +$('sdu').value || 0; if (d !== x.panelDur) durAuto = false; x.panelDur = d; } else x.priDur = +$('sdu').value || 0; }
     };
@@ -1177,14 +1200,20 @@ function rkSlotForm(id) {
     document.querySelectorAll('.pw-o').forEach(function (b) { b.onclick = function () { keep(); x.pewawancaraId = b.dataset.p; draw(); }; });
     document.querySelectorAll('.stp button').forEach(function (b) { b.onclick = function () { keep(); setKap(x.kapasitas + (+b.dataset.s)); draw(); }; });
     if ($('sk')) $('sk').onchange = function () { var v = +this.value || 2; keep(); setKap(v); draw(); };
-    ['sa', 'sz'].forEach(function (i) { if ($(i)) $(i).onchange = function () { keep(); draw(); }; });
-    if ($('sdu')) $('sdu').onchange = function () { keep(); draw(); };
+    var live = function () {                                    // real-time end time while typing, without redrawing (keeps focus)
+      keep(); var h = hitung(), box = document.querySelector('.sl-end');
+      $('sze').textContent = h.teks; $('szi').textContent = h.info; if (box) box.classList.toggle('bad', !h.ok);
+    };
+    ['sa', 'sdu', 'sn'].forEach(function (i) { if ($(i)) { $(i).oninput = live; $(i).onchange = live; } });
+    if (panel && $('sdu')) $('sdu').onchange = function () { keep(); draw(); };
     if ($('syes')) $('syes').onclick = function () { keep(); yakin = true; draw(); };
     if ($('sno')) $('sno').onclick = function () { keep(); setKap(4); draw(); };
     if ($('sgo')) $('sgo').onclick = function () { closeModal(); RK.tab = 'atur'; RK.atur = 'pewawancara'; PW.f = x.tahap === 'I' ? 'I' : (x.departemen || 'semua'); rkRender(); };
     $('ss').onclick = function () {
       keep();
-      var err = !x.pewawancaraId ? 'Pilih pewawancara.' : x.tahap === 'II' && !x.departemen ? 'Pilih departemen.' : !x.tanggal ? 'Pilih tanggal.' : '';
+      var h = hitung();
+      var err = !x.pewawancaraId ? 'Pilih pewawancara.' : x.tahap === 'II' && !x.departemen ? 'Pilih departemen.' : !x.tanggal ? 'Pilih tanggal.' : !h.ok ? h.info : '';
+      if (!err) x.selesai = h.end;
       if (!err && panel && x.kapasitas > 4 && !yakin) err = 'Konfirmasi dulu: Apakah Anda yakin interview panel lebih dari 4 kandidat?';
       if (err) { $('se').innerHTML = '<div class="msg err" style="margin-top:12px">' + err + '</div>'; var w = document.querySelector('.pw-warn'); if (w) w.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
       var b = this; busy(b, true);
@@ -1506,7 +1535,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'c5673b2869';
+window.WEB_VER = '2833a71381';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
