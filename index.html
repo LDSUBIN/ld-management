@@ -1146,15 +1146,15 @@ function rkSlotForm(id) {
   RK.boot.posisi.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
   if (!staff) deps = RK.boot.departemen;
   var o = id ? RK.slots.filter(function (x) { return x.id === id; })[0] : null;
-  var x = o ? Object.assign({}, o) : { tahap: staff ? 'I' : 'II', format: 'Pribadi', durasi: 20, kapasitas: 4, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: staff ? '' : deps[0], tanggal: '' };
+  var x = o ? Object.assign({}, o) : { tahap: staff ? 'I' : 'II', format: 'Pribadi', durasi: 15, kapasitas: 4, mode: 'Online', mulai: '09:00', selesai: '12:00', departemen: staff ? '' : deps[0], tanggal: '' };
   if (x.format === 'Panel') x.panelDur = x.durasi; else x.panelDur = 60;
   if (x.format !== 'Panel') x.kapasitas = 4;
-  if (x.format === 'Panel') x.priDur = 20; else x.priDur = x.durasi;
+  if (x.format === 'Panel') x.priDur = 15; else x.priDur = x.durasi;
   var used = o ? RK.list.some(function (c) { return (c.jadwal || []).some(function (j) { return j.status !== 'Batal' && j.slot.split('@')[0] === o.id; }); }) : false;
   var durAuto = !o || x.format !== 'Panel' || x.panelDur === 15 * x.kapasitas, yakin = false;
   // end time is computed: start + number of candidates (private) / sessions (panel) × minutes
   x.n = o ? Math.max(1, Math.floor((hm(x.selesai) - hm(x.mulai)) / (x.format === 'Panel' ? x.panelDur : x.priDur)) || 1) : 0;
-  x.nPri = x.format === 'Panel' ? 6 : (x.n || 6); x.nPan = x.format === 'Panel' ? x.n : 1;
+  x.nPri = x.format === 'Panel' ? 1 : (x.n || 1); x.nPan = x.format === 'Panel' ? x.n : 1;
   var jamOf = function (m) { return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2); };
   var hitung = function () {
     var panel = x.tahap === 'I' && x.format === 'Panel', dur = panel ? x.panelDur : x.priDur, n = panel ? x.nPan : x.nPri;
@@ -1164,7 +1164,14 @@ function rkSlotForm(id) {
     return { ok: true, teks: jamOf(end), info: n + (panel ? ' sesi × ' + dur + ' menit · hingga ' + n * x.kapasitas + ' kandidat' : ' kandidat × ' + dur + ' menit') + ' = ' + (n * dur) + ' menit', end: jamOf(end) };
   };
   var dir = function () { return (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false && p.tahap === x.tahap && (x.tahap === 'I' || p.departemen === x.departemen); }); };
-  var draw = function () {
+  var draw = function () {                                   // redraw keeps the scroll position and the focused field
+    var m0 = document.querySelector('#modalRoot .modal'), y = m0 ? m0.scrollTop : 0, f = document.activeElement && m0 && m0.contains(document.activeElement) ? document.activeElement.id : '';
+    draw0();
+    var m1 = document.querySelector('#modalRoot .modal');
+    if (m1) { m1.style.animation = m0 ? 'none' : ''; m1.scrollTop = y; }
+    if (f && $(f) && !$(f).disabled) try { $(f).focus({ preventScroll: true }); } catch (e) {}
+  };
+  var draw0 = function () {
     var L = dir(), panel = x.tahap === 'I' && x.format === 'Panel';
     if (x.pewawancaraId && !L.some(function (p) { return p.id === x.pewawancaraId; })) x.pewawancaraId = '';
     if (!x.pewawancaraId && L.length === 1) x.pewawancaraId = L[0].id;
@@ -1535,7 +1542,7 @@ function atUmum() {
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '2833a71381';
+window.WEB_VER = '1eb3cdb33e';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
