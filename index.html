@@ -265,11 +265,11 @@ var LC = {
   max: 7 * 864e5,
   key: function (u, action, p) { return 'lc:' + u + ':' + action + ':' + JSON.stringify(p || {}); },
   get: function (action, p) {
-    var u = LS.get('ohld.user'); if (!u || !S.token || S.token.indexOf('w:') === 0) return null;
+    var u = LS.get('ohld.user'); if (!u || !S.token || /^[wo]:/.test(S.token)) return null;
     try { var o = JSON.parse(LS.get(LC.key(u, action, p)) || 'null'); return o && Date.now() - o.t < LC.max ? o.d : null; } catch (e) { return null; }
   },
   set: function (action, p, d) {
-    var u = LS.get('ohld.user'); if (!u || !S.token || S.token.indexOf('w:') === 0) return;
+    var u = LS.get('ohld.user'); if (!u || !S.token || /^[wo]:/.test(S.token)) return;
     try { localStorage.setItem(LC.key(u, action, p), JSON.stringify({ t: Date.now(), d: d })); }
     catch (e) { LC.clear(); }                                            // storage full: start over rather than fail
   },
@@ -297,7 +297,8 @@ function logout() { call('logout', {}).catch(function () {}); logoutLocal(); sho
 var MENU = [
   { g: 'Ringkasan', items: [{ id: 'beranda', t: 'Beranda', ic: 'home', c: '#1f3a5f' }] },
   { g: 'Peran & Tata Kelola', items: [{ id: 'profil', t: 'Profil Jabatan', ic: 'id', c: '#6b46c1', soon: 1 }, { id: 'sop', t: 'SOP & Kebijakan', ic: 'book', c: '#2b6cb0', soon: 1 }] },
-  { g: 'Operasional', items: [{ id: 'kalender', t: 'Kalender Kegiatan', ic: 'cal', c: '#c05621', soon: 1 }, { id: 'proyek', t: 'Proyek & Program', ic: 'proj', c: '#b7791f', soon: 1 }, { id: 'institusi', t: 'Kerjasama Institusi', ic: 'school', c: '#1f8a5b' }] },
+  { g: 'Project', items: [{ id: 'overhandle', t: 'Over Handle', ic: 'check', c: '#0f766e', staff: 1 }, { id: 'proyek', t: 'Proyek & Program', ic: 'proj', c: '#b7791f', soon: 1 }] },
+  { g: 'Operasional', items: [{ id: 'kalender', t: 'Kalender Kegiatan', ic: 'cal', c: '#c05621', soon: 1 }, { id: 'institusi', t: 'Kerjasama Institusi', ic: 'school', c: '#1f8a5b' }] },
   { g: 'Arsip', items: [{ id: 'dokumen', t: 'Dokumen & Tautan', ic: 'folder', c: '#4a5568', soon: 1 }] },
   { g: 'Sistem', items: [{ id: 'pengguna', t: 'Pengguna', ic: 'users', c: '#2c5282', admin: 1 }, { id: 'akun', t: 'Akun Saya', ic: 'user', c: '#718096' }] }
 ];
@@ -317,9 +318,9 @@ function boot() {
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
   var first = true;
   swr('bootstrap', {}, function (d, cached) {
-    var was = S.me ? JSON.stringify([S.me, S.saya, S.perlu]) : '';
-    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya; S.perlu = d.perlu || 0;
-    if (!first) { if (was !== JSON.stringify([S.me, S.saya, S.perlu])) renderNav(); return; }
+    var was = S.me ? JSON.stringify([S.me, S.saya, S.perlu, S.oh]) : '';
+    S.me = d.me; S.lists = d.lists; S.sheetUrl = d.sheetUrl || ''; S.saya = !!d.saya; S.perlu = d.perlu || 0; S.oh = d.oh || 0;
+    if (!first) { if (was !== JSON.stringify([S.me, S.saya, S.perlu, S.oh])) renderNav(); return; }
     first = false;
     $('menuBtn').innerHTML = ic('menu', 20); $('refreshBtn').innerHTML = ic('refresh', 18);
     $('meChip').innerHTML = '<span class="av">' + esc(initials(d.me.nama)) + '</span><span class="nm">' + esc(d.me.nama) + '</span>';
@@ -334,7 +335,7 @@ function renderNav() {
     var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (!i.staff || S.me.role === 'Admin' || S.me.role === 'Editor') && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
     if (!its.length) return '';
     return '<div class="ngrp">' + esc(g.g) + '</div>' + its.map(function (i) {
-      return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + (i.id === 'perlu' && S.perlu ? '<span class="nbadge">' + (S.perlu > 99 ? '99+' : S.perlu) + '</span>' : '') + '</button>';
+      return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + (i.id === 'perlu' && S.perlu ? '<span class="nbadge">' + (S.perlu > 99 ? '99+' : S.perlu) + '</span>' : '') + (i.id === 'overhandle' && S.oh ? '<span class="nbadge" style="background:#d97706">' + S.oh + '</span>' : '') + '</button>';
     }).join('');
   }).join('') + '<div class="ngrp">&nbsp;</div><button class="nl" onclick="logout()"><span class="ic" style="color:#c0392b">' + ic('logout') + '</span>Keluar</button>';
 }
@@ -343,7 +344,7 @@ function go(p) {
   S.page = p; try { history.replaceState(null, '', '#' + p); } catch (e) {}
   renderNav(); toggleNav(false); window.scrollTo(0, 0);
   if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun' && p !== 'saya') p = S.page = 'rekrut';
-  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null };
+  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null, overhandle: typeof pOh === 'function' ? pOh : null };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
 function refresh() {
@@ -664,6 +665,22 @@ function pAkun() {
 .na-n{min-width:30px;height:30px;padding:0 8px;border-radius:999px;color:#fff;font:800 14px/30px inherit;text-align:center;flex:none}
 .na-g{border-top:1px solid var(--line)}.na-gh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f6f8fb}.na-gh b{flex:1}
 .na-pw{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px 12px;border-top:1px dashed var(--line)}.na-pw small{width:100%;color:var(--ink2)}
+.oh-ring{display:inline-grid;place-items:center;border-radius:50%;flex:none;position:relative}.oh-ring::after{content:'';position:absolute;inset:16%;background:#fff;border-radius:50%}.oh-ring b{position:relative;z-index:1;color:var(--navy)}
+.oh-hero{padding:16px}.oh-hl{display:flex;gap:16px;align-items:center}.oh-big{font-size:18px;color:var(--navy)}
+.oh-sts{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin-top:14px}.oh-sts button{border:1px solid var(--line);border-left:4px solid var(--c);background:#fff;border-radius:12px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column}.oh-sts b{font-size:20px;color:var(--c)}.oh-sts span{font-size:12px;color:var(--ink2)}
+.oh-pen{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}.oh-pc{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);font:inherit;text-align:left;cursor:pointer;background:#fff}.oh-pc.on{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.2)}.oh-pt{display:flex;flex-direction:column;min-width:0}.oh-pt small{font-size:12.5px;color:var(--ink2)}
+.oh-fb{margin:16px 0 4px}.oh-fb input{width:100%}.oh-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.oh-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;cursor:pointer;color:var(--ink)}.oh-chip span{color:var(--mut);font-weight:700}.oh-chip.on{background:var(--c,#1f3a5f);border-color:var(--c,#1f3a5f);color:#fff}.oh-chip.on span{color:#fff}
+.oh-k{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}.oh-k>header{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px 14px;background:#f6f8fb;border-bottom:1px solid var(--line)}.oh-k>header small{color:var(--ink2);font-size:12.5px}.oh-k>header i{grid-column:1/-1;height:6px;border-radius:99px;background:#e6ebf2;overflow:hidden}.oh-k>header u{display:block;height:100%;background:#0f766e;border-radius:99px}
+.oh-r{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border:0;border-top:1px solid var(--line);background:#fff;font:inherit;text-align:left;cursor:pointer}.oh-r:first-of-type{border-top:0}.oh-r:active{background:#f3f6fa}
+.oh-si{width:28px;height:28px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:13px;flex:none}.oh-rt{flex:1;min-width:0;display:flex;flex-direction:column}.oh-rt b{line-height:1.3}.oh-rt small{font-size:12.5px;color:var(--ink2)}
+.oh-dots{display:flex;gap:3px;flex:none}.oh-dots i{width:7px;height:7px;border-radius:50%;background:#dbe2ec}.oh-dots i.on{background:#2563eb}.oh-dots i.cf{border-radius:2px;margin-left:2px}.oh-dots i.cf.on{background:#16a34a}
+.oh-d h3{margin:8px 0 6px}.oh-dh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.oh-dh small{color:var(--ink2)}.oh-desc{margin:0 0 8px;color:var(--ink2);line-height:1.5}.oh-meta{display:flex;flex-direction:column;gap:4px;font-size:14px;margin-bottom:6px}.oh-meta span{display:flex;gap:6px;align-items:center}.oh-meta svg{color:var(--mut);flex:none}
+.oh-ln{margin:4px 0 0;padding-left:18px}.oh-ln li{margin:3px 0;overflow-wrap:anywhere}
+.oh-steps{display:flex;flex-direction:column;gap:6px}.oh-st{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer}.oh-st.on{background:#eff6ff;border-color:#bfdbfe}.oh-st input{width:20px;height:20px;flex:none}
+.oh-vv{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center}.oh-vb{border:1px dashed var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px;min-width:0}.oh-vb.ok{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 8%,#fff)}.oh-vb small{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.oh-vb b{font-size:14px;overflow-wrap:anywhere}.oh-vb span{font-size:12.5px;color:var(--ink2)}.oh-ar{font-size:20px;color:var(--mut)}
+.oh-act{margin-top:12px}.oh-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}@media(max-width:420px){.oh-2{grid-template-columns:1fr}}
+.oh-re{margin-top:10px}.oh-re summary{cursor:pointer;color:var(--navy2);font-weight:600}.oh-cm{display:flex;gap:8px;align-items:flex-end}.oh-cm textarea{flex:1}
+.oh-tl{list-style:none;margin:4px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}.oh-tl li{position:relative;margin:0 0 10px;font-size:13.5px}.oh-tl li::before{content:'';position:absolute;left:-20px;top:5px;width:10px;height:10px;border-radius:50%;background:#0f766e}.oh-tl small{color:var(--mut)}.oh-tl q{display:block;margin-top:2px;color:var(--ink2);font-style:italic}
 .sy-st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px}.sy-st div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.sy-st b{font-size:22px;color:var(--navy)}.sy-st span{font-size:12px;color:var(--ink2)}.sy-st .warn b{color:#b45309}
 .sy-s{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:12px;overflow:hidden}.sy-s.today{border-color:#0f766e;box-shadow:0 0 0 2px rgba(15,118,110,.15)}.sy-s.past{opacity:.85}
 .sy-s header{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#f6f8fb;border-bottom:1px solid var(--line)}.sy-d{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sy-d span{font-size:13px;color:var(--ink2);overflow-wrap:anywhere}
@@ -1116,6 +1133,193 @@ function perluBind(d) {
       $('kgo').onclick = function () { window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent($('kom').value), '_blank', 'noopener'); closeModal(); toast('WhatsApp dibuka. Tekan Kirim di WhatsApp.'); };
     };
   });
+}
+
+
+/* ---------- Project → Over Handle ---------- */
+var OH = { d: null, f: 'semua', q: '' };
+var OH_COL = { 'Belum mulai': '#94a3b8', 'Berjalan': '#2563eb', 'Menunggu konfirmasi': '#d97706', 'Perlu tindak lanjut': '#dc2626', 'Selesai': '#16a34a' };
+var OH_IC = { 'Belum mulai': '–', 'Berjalan': '…', 'Menunggu konfirmasi': '?', 'Perlu tindak lanjut': '↩', 'Selesai': '✓' };
+function ohWkt(s) { return s ? tglId(s.slice(0, 10)) + ' · ' + s.slice(11, 16) : ''; }
+function ohLinkToken() { var m = /(?:^#|[#&])o=([a-f0-9]{32})\b/.exec(location.hash || ''); return m ? m[1] : ''; }
+function ohBase() { return (location.origin + location.pathname).replace(/#.*$/, ''); }
+function ohLinkStart(k) {
+  S.token = 'o:' + k; S.page = 'overhandle';                             // in memory only: never replaces a staff login on this device
+  document.body.classList.add('pwlink');
+  $('auth').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('menuBtn').style.display = 'none'; $('nav').style.display = 'none';
+  $('refreshBtn').innerHTML = ic('refresh', 18); $('refreshBtn').onclick = function () { S.freshUntil = Date.now() + 8000; pOh(); toast('Data dimuat ulang.'); };
+  S.me = { role: 'Pembaca', username: '', nama: '', ohLink: true };
+  pOh();
+}
+function ohMine(x, P) { return (P.kode && x.penerima === P.kode && x.status === 'Menunggu konfirmasi') || (P.pemberi && x.status === 'Perlu tindak lanjut'); }
+function pOh() {
+  if (!$('ohv')) $('main').innerHTML = header('Over Handle', 'Serah terima tanggung jawab L&amp;D Manager kepada tim HRD.') + '<div id="ohv"><div class="loading"><span class="spin"></span></div></div>';
+  var show = function (d) {
+    OH.d = d;
+    if (S.me && S.me.ohLink) { S.me.nama = d.peran.nama; $('meChip').innerHTML = '<span class="av">' + esc(initials(d.peran.nama)) + '</span><span class="nm">' + esc(d.peran.nama) + '</span>'; $('meChip').onclick = null; }
+    else if (d.perluSaya !== S.oh) { S.oh = d.perluSaya; renderNav(); }
+    if (S.page === 'overhandle' && !busyUi()) ohRender();
+  };
+  (S.me && S.me.ohLink ? call('ohData').then(show) : swr('ohData', {}, show))
+    .catch(function (e) { if (!OH.d) $('ohv').innerHTML = '<div class="card pad" style="max-width:520px;margin:30px auto;text-align:center"><h3 style="margin-top:0">Data tidak dapat dibuka</h3><p>' + esc(e.message) + '</p></div>'; else toast(e.message); });
+}
+function ohRing(pct, size, col) {
+  return '<span class="oh-ring" style="width:' + size + 'px;height:' + size + 'px;background:conic-gradient(' + (col || '#0f766e') + ' ' + pct * 3.6 + 'deg,#e6ebf2 0)"><b style="font-size:' + Math.round(size / 4.2) + 'px">' + pct + '%</b></span>';
+}
+function ohAvg(xs) { return xs.length ? Math.round(xs.reduce(function (s, x) { return s + x.progres; }, 0) / xs.length) : 0; }
+function ohRender() {
+  var d = OH.d, P = d.peran, items = d.items, pen = {};
+  d.penerima.forEach(function (p) { pen[p.kode] = p; });
+  var cnt = {}; d.status.forEach(function (s) { cnt[s] = 0; }); items.forEach(function (x) { cnt[x.status]++; });
+  var late = items.filter(function (x) { return x.terlambat; }).length, mine = items.filter(function (x) { return ohMine(x, P); });
+  var who = P.pemberi ? 'Anda <b>pemberi</b> over handle: tandai langkah serah terima, lalu ajukan validasi ke penerima.' :
+    P.kode ? 'Anda <b>penerima</b>: konfirmasi item yang sudah diserahkan kepada Anda, atau kembalikan bila masih perlu penjelasan.' : 'Anda melihat sebagai admin.';
+  var right = P.admin ? '<button class="btn sm" onclick="ohPenForm()">' + ic('users', 15) + '<span>Penerima &amp; link</span></button><button class="btn pri sm" onclick="ohForm()">' + ic('plus', 15) + '<span>Item</span></button>' : '';
+  var chip = function (f, t, n, col) { return '<button class="oh-chip' + (OH.f === f ? ' on' : '') + '" data-f="' + f + '"' + (col ? ' style="--c:' + col + '"' : '') + '>' + t + (n !== undefined ? ' <span>' + n + '</span>' : '') + '</button>'; };
+  var h = header('Over Handle', 'Serah terima tanggung jawab <b>L&amp;D Manager</b>' + (/L&D Manager/i.test(d.pemberi.nama) ? '' : ' (' + esc(d.pemberi.nama) + ')') + ' kepada tim HRD. Setiap item selesai bila <b>diserahkan</b> pemberi <b>dan dikonfirmasi</b> penerima.', right) +
+    '<div class="oh-hero card"><div class="oh-hl">' + ohRing(ohAvg(items), 104) + '<div><b class="oh-big">' + cnt['Selesai'] + ' dari ' + items.length + ' item selesai</b><p class="hint" style="margin:4px 0 0">' + who + '</p></div></div>' +
+    '<div class="oh-sts">' + d.status.map(function (s) { return '<button data-f="s:' + esc(s) + '" style="--c:' + OH_COL[s] + '"><b>' + cnt[s] + '</b><span>' + esc(s) + '</span></button>'; }).join('') +
+    (late ? '<button data-f="late" style="--c:#b91c1c"><b>' + late + '</b><span>Lewat target</span></button>' : '') + '</div></div>' +
+    (mine.length ? '<button class="card pad na-ban" data-f="saya" style="margin-top:12px"><span class="na-ic" style="background:#d97706">' + ic('bell', 20) + '</span><span style="flex:1;text-align:left"><b>' + mine.length + ' item menunggu tindakan Anda</b><br><small>' +
+      (P.pemberi ? 'Dikembalikan penerima untuk penjelasan tambahan.' : 'Sudah diserahkan dan menunggu konfirmasi Anda.') + '</small></span>' + ic('chev', 18) + '</button>' : '') +
+    '<div class="oh-pen">' + d.penerima.filter(function (p) { return p.aktif; }).map(function (p) {
+      var xs = items.filter(function (x) { return x.penerima === p.kode; }), dn = xs.filter(function (x) { return x.status === 'Selesai'; }).length, w = xs.filter(function (x) { return x.status === 'Menunggu konfirmasi'; }).length;
+      return '<button class="card oh-pc' + (OH.f === 'p:' + p.kode ? ' on' : '') + '" data-f="p:' + esc(p.kode) + '">' + ohRing(ohAvg(xs), 58) + '<span class="oh-pt"><b>' + esc(p.nama) + '</b><small>' + esc(p.jabatan) + '</small><small>' + dn + '/' + xs.length + ' selesai' + (w ? ' · <span style="color:#d97706">' + w + ' menunggu</span>' : '') + '</small></span></button>';
+    }).join('') + '</div>' +
+    '<div class="oh-fb"><input id="ohq" type="search" placeholder="Cari item…" value="' + esc(OH.q) + '"><div class="oh-chips">' + chip('semua', 'Semua', items.length) + (mine.length ? chip('saya', 'Perlu aksi saya', mine.length, '#d97706') : '') +
+    (OH.f.indexOf('p:') === 0 ? chip(OH.f, esc((pen[OH.f.slice(2)] || {}).nama || ''), undefined, '#0f766e') : '') + (OH.f.indexOf('s:') === 0 ? chip(OH.f, esc(OH.f.slice(2)), undefined, OH_COL[OH.f.slice(2)]) : '') + (OH.f === 'late' ? chip('late', 'Lewat target', late, '#b91c1c') : '') + '</div></div><div id="ohl"></div>';
+  $('main').innerHTML = '<div id="ohv">' + h + '</div>';
+  ohList();
+  document.querySelectorAll('#main [data-f]').forEach(function (b) { b.onclick = function () { OH.f = OH.f === b.dataset.f && b.dataset.f !== 'semua' ? 'semua' : b.dataset.f; ohRender(); }; });
+  $('ohq').oninput = function () { OH.q = this.value; ohList(); };
+}
+function ohList() {
+  var d = OH.d, P = d.peran, pen = {}, q = OH.q.trim().toLowerCase(), f = OH.f;
+  d.penerima.forEach(function (p) { pen[p.kode] = p; });
+  var xs = d.items.filter(function (x) {
+    if (f === 'saya' && !ohMine(x, P)) return false;
+    if (f.indexOf('p:') === 0 && x.penerima !== f.slice(2)) return false;
+    if (f.indexOf('s:') === 0 && x.status !== f.slice(2)) return false;
+    if (f === 'late' && !x.terlambat) return false;
+    return !q || (x.item + ' ' + x.kategori + ' ' + x.deskripsi).toLowerCase().indexOf(q) >= 0;
+  });
+  var kats = []; xs.forEach(function (x) { if (kats.indexOf(x.kategori) < 0) kats.push(x.kategori); });
+  $('ohl').innerHTML = !xs.length ? '<div class="card pad empty">Tidak ada item untuk filter ini.</div>' : kats.map(function (k) {
+    var ks = xs.filter(function (x) { return x.kategori === k; }), all = d.items.filter(function (x) { return x.kategori === k; });
+    return '<section class="oh-k"><header><b>' + esc(k) + '</b><small>' + all.filter(function (x) { return x.status === 'Selesai'; }).length + '/' + all.length + ' selesai</small><i><u style="width:' + ohAvg(all) + '%"></u></i></header>' +
+      ks.map(function (x) {
+        var p = pen[x.penerima];
+        return '<button class="oh-r" data-oh="' + esc(x.id) + '"><span class="oh-si" style="background:' + OH_COL[x.status] + '">' + OH_IC[x.status] + '</span><span class="oh-rt"><b>' + esc(x.item) + '</b><small>' +
+          (p ? esc(p.nama.split(' ')[0]) : '<span style="color:#b91c1c">Belum ada penerima</span>') + (x.target ? ' · target ' + esc(tglId(x.target)) : '') + (x.prioritas === 'Tinggi' ? ' · <span style="color:#b45309">prioritas tinggi</span>' : '') +
+          (x.terlambat ? ' · <span style="color:#b91c1c">lewat target</span>' : '') + '</small></span><span class="oh-dots">' + x.langkah.map(function (v) { return '<i' + (v ? ' class="on"' : '') + '></i>'; }).join('') +
+          '<i class="cf' + (x.status === 'Selesai' ? ' on' : '') + '" title="Konfirmasi penerima"></i></span>' + (ohMine(x, P) ? '<span class="badge b-warn">Aksi Anda</span>' : '') + '<span class="pw-ch">' + ic('chev', 18) + '</span></button>';
+      }).join('') + '</section>';
+  }).join('');
+  document.querySelectorAll('#ohl [data-oh]').forEach(function (b) { b.onclick = function () { ohOpen(b.dataset.oh); }; });
+}
+function ohDo(id, p, ok) {
+  return call('ohAksi', Object.assign({ id: id }, p)).then(function (d) {
+    OH.d = d; if (!S.me.ohLink && d.perluSaya !== S.oh) { S.oh = d.perluSaya; renderNav(); }
+    var y = document.querySelector('#modalRoot .modal') ? document.querySelector('#modalRoot .modal').scrollTop : 0;
+    ohRender(); ohOpen(id); var m = document.querySelector('#modalRoot .modal'); if (m) { m.style.animation = 'none'; m.scrollTop = y; }
+    if (ok) toast(ok);
+  });
+}
+function ohLinks(s) {
+  return String(s || '').split(/\n+/).map(function (l) { l = l.trim(); if (!l) return ''; var m = /(https?:\/\/\S+)/.exec(l); return '<li>' + (m ? esc(l.replace(m[1], '').replace(/[:\-–]\s*$/, '').trim() || m[1]) + ' <a href="' + esc(m[1]) + '" target="_blank" rel="noopener">buka ↗</a>' : esc(l)) + '</li>'; }).join('');
+}
+function ohOpen(id) {
+  var d = OH.d, P = d.peran, x = d.items.filter(function (i) { return i.id === id; })[0]; if (!x) return;
+  var p = d.penerima.filter(function (r) { return r.kode === x.penerima; })[0], saya = P.kode && P.kode === x.penerima, all = d.langkah.length === x.langkah.filter(Boolean).length;
+  var riw = d.riwayat.filter(function (r) { return r.item === id; });
+  var vb = function (lab, nama, ok, txt, col) { return '<div class="oh-vb' + (ok ? ' ok' : '') + '" style="--c:' + col + '"><small>' + lab + '</small><b>' + esc(nama) + '</b><span>' + txt + '</span></div>'; };
+  var pSt = x.status === 'Selesai' || x.status === 'Menunggu konfirmasi' ? '✓ Diserahkan ' + esc(ohWkt(x.diajukan)) : x.status === 'Perlu tindak lanjut' ? '↩ Dikembalikan, perlu penjelasan' : all ? 'Siap diajukan' : x.langkah.filter(Boolean).length + '/' + d.langkah.length + ' langkah';
+  var rSt = x.status === 'Selesai' ? '✓ Dikonfirmasi ' + esc(ohWkt(x.dikonfirmasi)) : x.status === 'Menunggu konfirmasi' ? 'Menunggu konfirmasi…' : x.status === 'Perlu tindak lanjut' ? '↩ Minta penjelasan lagi' : 'Belum diajukan';
+  var act = '';
+  if (P.pemberi && ['Belum mulai', 'Berjalan', 'Perlu tindak lanjut'].indexOf(x.status) >= 0)
+    act += '<button class="btn pri block" id="ohaj"' + (all && x.penerima ? '' : ' disabled') + '>Ajukan validasi ke ' + esc(p ? p.nama.split(' ')[0] : 'penerima') + '</button>' + (all ? '' : '<p class="hint" style="margin:6px 0 0">Tandai keempat langkah di atas dulu.</p>');
+  if (P.pemberi && x.status === 'Menunggu konfirmasi' && p && p.wa) act += '<button class="btn block" id="ohwa" style="margin-top:8px">' + ic('wa', 16) + 'Kabari ' + esc(p.nama.split(' ')[0]) + ' via WhatsApp</button>';
+  if (saya && x.status === 'Menunggu konfirmasi') act += '<label for="ohtc">Catatan untuk pemberi <span class="hint">(wajib bila perlu penjelasan)</span></label><textarea id="ohtc" rows="2" placeholder="Mis. bagian laporan bulanan belum saya pahami"></textarea>' +
+    '<div class="oh-2"><button class="btn pri" id="ohok">✓ Saya terima &amp; mampu menjalankan</button><button class="btn" id="ohno">↩ Perlu penjelasan lagi</button></div>';
+  if (x.status === 'Selesai' && (P.pemberi || saya || P.admin)) act += '<details class="oh-re"><summary>Buka kembali item ini</summary><textarea id="ohbc" rows="2" placeholder="Alasan membuka kembali"></textarea><button class="btn sm" id="ohbk" style="margin-top:6px">Buka kembali</button></details>';
+  var boleh = P.pemberi || saya || P.admin;
+  modal('<div class="oh-d"><div class="oh-dh"><span class="badge" style="background:' + OH_COL[x.status] + '22;color:' + OH_COL[x.status] + '">' + OH_IC[x.status] + ' ' + esc(x.status) + '</span><small>' + esc(x.kategori) + ' · prioritas ' + esc(x.prioritas.toLowerCase()) + '</small></div>' +
+    '<h3>' + esc(x.item) + '</h3>' + (x.deskripsi ? '<p class="oh-desc">' + esc(x.deskripsi) + '</p>' : '') +
+    '<div class="oh-meta"><span>' + ic('user', 15) + ' ' + (p ? esc(p.nama) + ' · ' + esc(p.jabatan) : '<b style="color:#b91c1c">Belum ada penerima</b>') + '</span><span>' + ic('cal', 15) + ' ' + (x.target ? 'Target ' + esc(tglId(x.target, true)) + (x.terlambat ? ' <b style="color:#b91c1c">(lewat)</b>' : '') : 'Belum ada target') + '</span></div>' +
+    (x.tautan ? '<div class="pg">Dokumen &amp; tautan</div><ul class="oh-ln">' + ohLinks(x.tautan) + '</ul>' : '') + (x.catatan ? '<div class="pg">Catatan</div><p class="oh-desc" style="white-space:pre-line">' + esc(x.catatan) + '</p>' : '') +
+    '<div class="pg">Langkah serah terima' + (P.pemberi ? '' : ' <span class="hint">(ditandai oleh pemberi)</span>') + '</div><div class="oh-steps">' + d.langkah.map(function (l, i) {
+      return '<label class="oh-st' + (x.langkah[i] ? ' on' : '') + '"><input type="checkbox" data-st="' + i + '"' + (x.langkah[i] ? ' checked' : '') + (P.pemberi && x.status !== 'Selesai' ? '' : ' disabled') + '><span>' + (i + 1) + '. ' + esc(l) + '</span></label>';
+    }).join('') + '</div>' +
+    '<div class="pg">Validasi dua arah</div><div class="oh-vv">' + vb('Pemberi', d.pemberi.nama, x.status === 'Selesai' || x.status === 'Menunggu konfirmasi', pSt, '#2563eb') + '<span class="oh-ar">⇄</span>' + vb('Penerima', p ? p.nama : '–', x.status === 'Selesai', rSt, '#16a34a') + '</div>' +
+    '<div class="oh-act">' + act + '</div><div id="ohe"></div>' +
+    (boleh ? '<div class="pg">Catatan &amp; diskusi</div><div class="oh-cm"><textarea id="ohcm" rows="2" placeholder="Tulis catatan untuk ' + (P.pemberi ? 'penerima' : 'pemberi') + '…"></textarea><button class="btn sm" id="ohcs">Kirim</button></div>' : '') +
+    (riw.length ? '<div class="pg">Riwayat</div><ol class="oh-tl">' + riw.map(function (r) { return '<li><b>' + esc(r.oleh) + '</b> <small>' + esc(r.peran) + ' · ' + esc(ohWkt(r.waktu)) + '</small><div>' + esc(r.aksi) + '</div>' + (r.catatan ? '<q>' + esc(r.catatan) + '</q>' : '') + '</li>'; }).join('') + '</ol>' : '') +
+    '<div class="mfoot">' + (P.admin ? '<button class="btn" onclick="ohForm(\'' + esc(x.id) + '\')">' + ic('edit', 15) + 'Edit</button>' : '') + '<span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div></div>');
+  var err = function (e) { $('ohe').innerHTML = '<div class="msg err" style="margin-top:10px">' + esc(e.message) + '</div>'; };
+  document.querySelectorAll('[data-st]').forEach(function (c) { c.onchange = function () { c.disabled = true; ohDo(id, { aksi: 'langkah', langkah: +c.dataset.st, nilai: c.checked ? 1 : 0 }).catch(function (e) { c.checked = !c.checked; c.disabled = false; err(e); }); }; });
+  if ($('ohaj')) $('ohaj').onclick = function () { var b = this; busy(b, true); ohDo(id, { aksi: 'ajukan' }, 'Diajukan. ' + (p ? p.nama.split(' ')[0] : 'Penerima') + ' akan melihatnya di Over Handle.').catch(function (e) { busy(b, false); err(e); }); };
+  if ($('ohok')) $('ohok').onclick = function () { var b = this; busy(b, true); ohDo(id, { aksi: 'terima', catatan: $('ohtc').value }, 'Terima kasih. Item tercatat selesai.').catch(function (e) { busy(b, false); err(e); }); };
+  if ($('ohno')) $('ohno').onclick = function () { var b = this; if ($('ohtc').value.trim().length < 5) { $('ohtc').focus(); return err(new Error('Tuliskan apa yang masih perlu dijelaskan.')); } busy(b, true); ohDo(id, { aksi: 'tolak', catatan: $('ohtc').value }, 'Dikembalikan ke pemberi.').catch(function (e) { busy(b, false); err(e); }); };
+  if ($('ohbk')) $('ohbk').onclick = function () { var b = this; busy(b, true); ohDo(id, { aksi: 'buka', catatan: $('ohbc').value }, 'Item dibuka kembali.').catch(function (e) { busy(b, false); err(e); }); };
+  if ($('ohcs')) $('ohcs').onclick = function () { var b = this; busy(b, true); ohDo(id, { aksi: 'komentar', catatan: $('ohcm').value }, 'Catatan terkirim.').catch(function (e) { busy(b, false); err(e); }); };
+  if ($('ohwa')) $('ohwa').onclick = function () {
+    var sap = p.gender === 'Perempuan' ? 'Ibu' : p.gender === 'Laki-laki' ? 'Bapak' : 'Bapak/Ibu', url = p.akun ? ohBase() + '#overhandle' : (p.token ? ohBase() + '#o=' + p.token : ohBase() + '#overhandle');
+    var msg = 'Selamat ' + rkSalam() + ' ' + sap + ' ' + p.nama + ',\n\nItem over handle *' + x.item + '* sudah saya serahkan. Mohon ' + sap + ' konfirmasi di portal L&D Management bila sudah diterima dan dapat dijalankan, atau kembalikan bila masih perlu penjelasan:\n' + url + '\n\nTerima kasih.\n' + d.pemberi.nama;
+    window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+  };
+}
+function ohForm(id) {
+  var d = OH.d, x = id ? Object.assign({}, d.items.filter(function (i) { return i.id === id; })[0]) : { prioritas: 'Sedang', kategori: '', penerima: '' };
+  var kats = []; d.items.forEach(function (i) { if (kats.indexOf(i.kategori) < 0) kats.push(i.kategori); });
+  modal('<div class="pw-sh"><h3>' + (id ? 'Ubah item' : 'Item over handle baru') + '</h3>' +
+    '<label>Kategori</label><input id="ofk" list="ofkl" value="' + esc(x.kategori) + '" placeholder="Mis. Sistem & Data"><datalist id="ofkl">' + kats.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist>' +
+    '<label>Item yang diserahkan</label><input id="ofi" value="' + esc(x.item || '') + '" placeholder="Mis. Laporan KPI bulanan">' +
+    '<label>Deskripsi <span class="hint">(apa saja yang termasuk)</span></label><textarea id="ofd" rows="3">' + esc(x.deskripsi || '') + '</textarea>' +
+    '<div class="mrow"><div><label>Penerima</label><select id="ofp"><option value="">Belum ditentukan</option>' + d.penerima.map(function (p) { return '<option value="' + esc(p.kode) + '"' + (p.kode === x.penerima ? ' selected' : '') + '>' + esc(p.nama) + '</option>'; }).join('') + '</select></div>' +
+    '<div><label>Target selesai</label><input id="oft" type="date" value="' + esc(x.target || '') + '"></div></div>' +
+    '<label>Prioritas</label><div class="pw-seg" id="ofr">' + d.prioritas.map(function (r) { return '<button data-r="' + r + '"' + (r === x.prioritas ? ' class="on"' : '') + '><b>' + r + '</b></button>'; }).join('') + '</div>' +
+    '<label>Dokumen &amp; tautan <span class="hint">(satu per baris, mis. "SOP Orientasi: https://…")</span></label><textarea id="ofl" rows="3">' + esc(x.tautan || '') + '</textarea>' +
+    '<label>Catatan</label><textarea id="ofc" rows="2">' + esc(x.catatan || '') + '</textarea>' +
+    (id && x.status !== 'Belum mulai' && x.status !== 'Berjalan' ? '<p class="hint">Mengganti penerima akan mengembalikan item ke status Berjalan (validasi diulang).</p>' : '') + '<div id="ofe"></div>' +
+    '<div class="mfoot">' + (id ? '<button class="btn danger" id="ofh">Hapus</button>' : '') + '<span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ofs">Simpan</button></div></div>');
+  document.querySelectorAll('#ofr button').forEach(function (b) { b.onclick = function () { x.prioritas = b.dataset.r; document.querySelectorAll('#ofr button').forEach(function (o) { o.classList.toggle('on', o === b); }); }; });
+  var go = function (item, b, msg) { busy(b, true); call('ohSimpan', { item: item }).then(function (dd) { OH.d = dd; closeModal(); ohRender(); toast(msg); }).catch(function (e) { busy(b, false); $('ofe').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }); };
+  $('ofs').onclick = function () { go({ id: id || '', kategori: $('ofk').value, item: $('ofi').value, deskripsi: $('ofd').value, penerima: $('ofp').value, target: $('oft').value, prioritas: x.prioritas, tautan: $('ofl').value, catatan: $('ofc').value }, this, 'Item disimpan.'); };
+  if ($('ofh')) $('ofh').onclick = function () { var b = this; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yakin hapus?'; return; } go({ id: id, hapus: true }, b, 'Item dihapus.'); };
+}
+function ohPenForm() {
+  var d = OH.d, L = d.penerima.map(function (p) { return Object.assign({}, p); }), pem = d.pemberi.username;
+  var draw = function () {
+    modal('<div class="pw-sh"><h3>Penerima &amp; link</h3><p class="hint">Penerima dengan <b>akun portal</b> memvalidasi lewat menu Over Handle. Penerima tanpa akun memakai <b>link pribadi</b> (tanpa login, hanya halaman Over Handle).</p>' +
+      '<label>Pemberi over handle (akun portal)</label><select id="opg">' + d.akunPortal.map(function (a) { return '<option value="' + esc(a.username) + '"' + (a.username === pem ? ' selected' : '') + '>' + esc(a.username + ' · ' + a.nama) + '</option>'; }).join('') + '</select>' +
+      L.map(function (p, i) {
+        return '<div class="rb-f"><div class="rb-h"><span class="rb-n">' + esc(p.kode || '?') + '</span><b style="flex:1">' + esc(p.nama || 'Penerima baru') + '</b><label class="rk-sw"><input type="checkbox" data-pa="' + i + '"' + (p.aktif === false ? '' : ' checked') + '> Aktif</label></div>' +
+          '<div class="mrow"><div><label>Kode</label><input data-pk="' + i + '" value="' + esc(p.kode) + '" maxlength="6"></div><div><label>Nama</label><input data-pn="' + i + '" value="' + esc(p.nama) + '"></div></div>' +
+          '<div class="mrow"><div><label>Jabatan</label><input data-pj="' + i + '" value="' + esc(p.jabatan) + '"></div><div><label>WhatsApp</label><input data-pw="' + i + '" type="tel" value="' + esc(p.wa) + '" placeholder="0812…"></div></div>' +
+          '<div class="mrow"><div><label>Akun portal</label><select data-pu="' + i + '"><option value="">Tanpa akun (pakai link)</option>' + d.akunPortal.map(function (a) { return '<option value="' + esc(a.username) + '"' + (a.username === p.akun ? ' selected' : '') + '>' + esc(a.username) + '</option>'; }).join('') + '</select></div>' +
+          '<div><label>Sapaan</label><select data-pg="' + i + '"><option value="">–</option><option value="Laki-laki"' + (p.gender === 'Laki-laki' ? ' selected' : '') + '>Bapak</option><option value="Perempuan"' + (p.gender === 'Perempuan' ? ' selected' : '') + '>Ibu</option></select></div></div>' +
+          (p.token ? '<div class="pw-link"><b>Link pribadi</b><input readonly value="' + esc(ohBase() + '#o=' + p.token) + '" onclick="this.select()"><div class="b"><button class="btn sm" data-lc="' + i + '">Salin</button>' + (p.wa ? '<button class="btn sm" data-lw="' + i + '">' + ic('wa', 14) + 'Kirim via WA</button>' : '') + '<button class="btn sm danger" data-lr="' + i + '">Ganti link</button></div></div>' : '') + '</div>';
+      }).join('') + '<button class="btn sm" id="opadd" style="margin-top:10px">' + ic('plus', 14) + 'Tambah penerima</button><div id="ope"></div>' +
+      '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="ops">Simpan</button></div></div>');
+    var read = function () {
+      pem = $('opg').value;
+      L.forEach(function (p, i) { var q = function (a) { return document.querySelector('[data-' + a + '="' + i + '"]'); };
+        p.kode = q('pk').value; p.nama = q('pn').value; p.jabatan = q('pj').value; p.wa = q('pw').value; p.akun = q('pu').value; p.gender = q('pg').value; p.aktif = q('pa').checked; });
+    };
+    $('opadd').onclick = function () { read(); L.push({ kode: '', nama: '', jabatan: '', wa: '', akun: '', gender: '', aktif: true }); draw(); };
+    document.querySelectorAll('[data-lc]').forEach(function (b) { b.onclick = function () { copyTxt(ohBase() + '#o=' + L[+b.dataset.lc].token); }; });
+    document.querySelectorAll('[data-lw]').forEach(function (b) { b.onclick = function () {
+      var p = L[+b.dataset.lw], sap = p.gender === 'Perempuan' ? 'Ibu' : p.gender === 'Laki-laki' ? 'Bapak' : 'Bapak/Ibu';
+      var msg = 'Selamat ' + rkSalam() + ' ' + sap + ' ' + p.nama + ',\n\nBerikut link pribadi ' + sap + ' untuk memantau dan memvalidasi *over handle* tanggung jawab L&D Manager di portal L&D Management:\n' + ohBase() + '#o=' + p.token +
+        '\n\nTidak perlu login. Di halaman itu ' + sap + ' dapat melihat kemajuan seluruh serah terima, dan mengonfirmasi item yang sudah diserahkan kepada ' + sap + '. Mohon link ini tidak dibagikan.\n\nTerima kasih.\n' + d.pemberi.nama;
+      window.open('https://wa.me/' + String(p.wa).replace(/\D/g, '').replace(/^0/, '62') + '?text=' + encodeURIComponent(msg), '_blank', 'noopener'); }; });
+    document.querySelectorAll('[data-lr]').forEach(function (b) { b.onclick = function () {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Yakin? Link lama mati'; return; }
+      read(); busy(b, true); call('ohLinkBaru', { kode: L[+b.dataset.lr].kode }).then(function (dd) { OH.d = d = dd; var n = dd.penerima.filter(function (x) { return x.kode === L[+b.dataset.lr].kode; })[0]; if (n) L[+b.dataset.lr].token = n.token; toast('Link baru dibuat.'); draw(); }).catch(function (e) { busy(b, false); toast(e.message); }); }; });
+    $('ops').onclick = function () { read(); var b = this; busy(b, true); call('ohPenerimaSimpan', { penerima: L, pemberi: pem }).then(function (dd) { OH.d = dd; closeModal(); ohRender(); toast('Penerima disimpan.'); }).catch(function (e) { busy(b, false); $('ope').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; }); };
+  };
+  draw();
 }
 
 /* ---------- Profil kandidat ---------- */
@@ -1791,11 +1995,12 @@ function atUmum() {
 }
 </script>
 
-<script>var WK = typeof pwLinkToken === 'function' ? pwLinkToken() : ''; if (WK) pwLinkStart(WK); else if (S.token) boot(); else showLogin();</script>
+<script>var WK = typeof pwLinkToken === 'function' ? pwLinkToken() : '', OK = typeof ohLinkToken === 'function' ? ohLinkToken() : '';
+if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot(); else showLogin();</script>
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '08f9dc6867';
+window.WEB_VER = 'ff0d322bcc';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
