@@ -1970,11 +1970,12 @@ function pmParse(txt, defPos, defJal) {
   return lines.slice(0, 300).map(function (l) {
     var c = l.split(sep).map(function (x) { return x.trim().replace(/^"|"$/g, ''); });
     if (/^\d{1,3}\.?$/.test(c[0]) && c.length > 1) c.shift();                                                      // leading "No" column
-    var pos = c[1] ? pmMatch(c[1]) : defPos, tg = pmTgl(c[3]), gb = pmTgl(c[4]);
+    var pos = c[1] ? pmMatch(c[1]) : defPos, tg = pmTgl(c[3]), gb = pmTgl(c[4]), sl = pmTgl(c[7]);
     return { nama: c[0] || '', posisiTeks: c[1] || '', posisiId: pos || (c[1] ? '' : defPos || ''), instTeks: c[2] || '', institusiId: c[2] ? pmImatch(c[2]) : '',
       tanggalTeks: c[3] || '', tanggal: tg || '', tglSalah: tg === null, bergabungTeks: c[4] || '', bergabung: gb || '', gbSalah: gb === null,
       status: c[5] ? pmStatus(c[5]) : (gb && gb <= new Date().toISOString().slice(0, 10) ? 'Bergabung' : 'Diterima'),
-      jalur: /maganghub|kemnaker|hub/i.test(c[6] || '') ? 'MagangHub' : /reg/i.test(c[6] || '') ? 'Regular' : defJal || 'Regular' };
+      jalur: /maganghub|kemnaker|hub/i.test(c[6] || '') ? 'MagangHub' : /reg/i.test(c[6] || '') ? 'Regular' : defJal || 'Regular',
+      selesaiTeks: c[7] || '', selesai: sl || '', slSalah: sl === null };
   });
 }
 function pmRowErr(r, today) {
@@ -1986,6 +1987,11 @@ function pmRowErr(r, today) {
   if (r.tanggal && r.tanggal > today) return 'Tanggal diterima di masa depan.';
   if (r.tanggal && r.bergabung && r.bergabung < r.tanggal) return 'Tanggal bergabung sebelum tanggal diterima.';
   if ((r.status === 'Bergabung' || r.status === 'Selesai') && r.bergabung > today) return 'Status ' + r.status + ' tetapi tanggal bergabung belum tiba.';
+  if (r.jalur === 'MagangHub') {
+    if (r.slSalah) return 'Tanggal selesai "' + r.selesaiTeks + '" tidak terbaca.';
+    if (r.selesai && !r.bergabung) return 'Isi tanggal bergabung sebelum tanggal selesai.';
+    if (r.selesai && r.selesai <= r.bergabung) return 'Tanggal selesai harus sesudah tanggal bergabung.';
+  }
   return '';
 }
 /* v1.30: applicants selected OUTSIDE the portal — MagangHub (always) and Regular before the portal — as counts per position
@@ -2049,13 +2055,14 @@ function pmManual(posId, tab) {
       '<div id="hiw" class="pm-iw"></div>' +
       '<div class="mrow"><div><label>Tanggal diterima</label><input id="ht" type="date" min="2015-01-01" max="' + today + '" value="' + esc(e.tanggal || '') + '"></div>' +
       '<div><label>Batch / join date</label>' + pmGabungSel('hg', e.bergabung) + '<input id="hb" type="date" min="2015-01-01" max="2099-12-31" value="' + esc(e.bergabung || '') + '" style="margin-top:6px' + (pmGabungLain(e.bergabung) ? '' : ';display:none') + '" aria-label="Tanggal bergabung lain"></div></div>' +
+      '<div id="hsw"' + ((e.jalur || 'Regular') === 'MagangHub' ? '' : ' style="display:none"') + '><label>Tanggal selesai magang <span class="hint">(MagangHub, sesuai program MagangHub)</span></label><input id="hz" type="date" min="2015-01-01" max="2099-12-31" value="' + esc(e.selesai || '') + '"></div>' +
       '<label>Status</label><select id="hs">' + pmOpts(d.status, e.status || 'Diterima') + '</select><p class="hint" style="margin:4px 0 0"><b>Diterima</b>: lolos, belum mulai · <b>Bergabung</b>: sedang magang · <b>Selesai</b>: program selesai · <b>Mundur</b>: tidak dihitung.</p>' +
       '<label>Catatan <span class="hint">(opsional)</span></label><input id="hc" value="' + esc(e.catatan || '') + '">';
   } else if (PM.tab === 'tempel') {
     if (!PM.paste) {
-      body = '<ol class="pm-how"><li>Buka file rekap intern Anda (Excel atau Google Sheets).</li><li>Susun kolom dengan urutan: <b>Nama</b> · <b>Posisi</b> · <b>Sekolah/kampus</b> · <b>Tanggal diterima</b> · <b>Tanggal bergabung</b> · <b>Status</b> · <b>Jalur</b>. Kolom setelah Posisi boleh kosong.</li><li>Blok barisnya, salin (Ctrl+C), lalu tempel di kotak di bawah. Baris judul dilewati otomatis.</li></ol>' +
+      body = '<ol class="pm-how"><li>Buka file rekap intern Anda (Excel atau Google Sheets).</li><li>Susun kolom dengan urutan: <b>Nama</b> · <b>Posisi</b> · <b>Sekolah/kampus</b> · <b>Tanggal diterima</b> · <b>Tanggal bergabung</b> · <b>Status</b> · <b>Jalur</b> · <b>Tanggal selesai</b> (khusus MagangHub). Kolom setelah Posisi boleh kosong.</li><li>Blok barisnya, salin (Ctrl+C), lalu tempel di kotak di bawah. Baris judul dilewati otomatis.</li></ol>' +
         '<div class="mrow"><div><label>Posisi bila kolom kosong</label><select id="hdp">' + pmPosOpts(posId || '') + '</select></div><div><label>Jalur bila kolom kosong</label><select id="hdj">' + pmOpts(d.jalurList, 'Regular') + '</select></div></div>' +
-        '<textarea id="hx" rows="7" placeholder="Dewi Lestari&#9;Front Office Attendant&#9;SMK Negeri 3 Surabaya&#9;20/08/2026&#9;01/09/2026&#9;Bergabung&#9;Regular"></textarea>';
+        '<textarea id="hx" rows="7" placeholder="Dewi Lestari&#9;Front Office Attendant&#9;SMK Negeri 3 Surabaya&#9;20/08/2026&#9;01/09/2026&#9;Bergabung&#9;Regular&#10;Rina Kartika&#9;HK All Function&#9;&#9;20/11/2026&#9;16/12/2026&#9;Bergabung&#9;MagangHub&#9;15/06/2027"></textarea>';
     } else {
       var P = PM.paste, errs = P.map(function (r) { return pmRowErr(r, today); }), nb = errs.filter(String).length, ni = 0, seenI = {};
       P.forEach(function (r) { if (r.instTeks && !r.institusiId && !seenI[pmInorm(r.instTeks)]) { seenI[pmInorm(r.instTeks)] = 1; ni++; } });
@@ -2068,6 +2075,7 @@ function pmManual(posId, tab) {
           '<input data-pi="' + i + '" list="pmIl" value="' + esc(r.institusiId ? pmIname(r.institusiId) : r.instTeks) + '" placeholder="Sekolah/kampus (opsional)">' +
           (r.instTeks && !r.institusiId ? '<button class="btn sm" data-pa="' + i + '">' + ic('plus', 14) + 'Tambah "' + esc(r.instTeks) + '" ke Kerjasama Institusi</button>' : '') +
           '<div class="mrow"><label class="pm-sl">Diterima<input type="date" max="' + today + '" data-pd="' + i + '" value="' + esc(r.tanggal) + '"></label><label class="pm-sl">Bergabung<input type="date" data-pb="' + i + '" value="' + esc(r.bergabung) + '"></label></div>' +
+          (r.jalur === 'MagangHub' ? '<label class="pm-sl">Selesai (MagangHub)<input type="date" min="2015-01-01" max="2099-12-31" data-pz="' + i + '" value="' + esc(r.selesai || '') + '"></label>' : '') +
           '<select data-ps="' + i + '">' + pmOpts(d.status, r.status) + '</select>' + (er ? '<small class="pm-e">' + esc(er) + '</small>' : '') + '</div>';
       }).join('') + '</div>';
     }
@@ -2104,8 +2112,8 @@ function pmManual(posId, tab) {
   document.querySelectorAll('[data-ht]').forEach(function (b) { b.onclick = function () { if (b.dataset.ht !== 'satu') { PM.edit = null; PM.draft = null; } PM.tab = b.dataset.ht; pmManual(posId); }; });
   /* one-by-one form */
   var jal = (PM.draft || PM.edit || {}).jalur || 'Regular';
-  document.querySelectorAll('#hj button').forEach(function (b) { b.onclick = function () { jal = b.dataset.j; document.querySelectorAll('#hj button').forEach(function (o) { o.classList.toggle('on', o === b); }); }; });
-  var form1 = function () { return { posisiId: $('hp').value, nama: $('hn').value, jalur: jal, institusiTeks: $('hi').value.trim(), institusiId: pmImatch($('hi').value), tanggal: $('ht').value, bergabung: $('hg').value === '*' ? $('hb').value : $('hg').value === '-' ? '' : $('hg').value, status: $('hs').value, catatan: $('hc').value }; };
+  document.querySelectorAll('#hj button').forEach(function (b) { b.onclick = function () { jal = b.dataset.j; document.querySelectorAll('#hj button').forEach(function (o) { o.classList.toggle('on', o === b); }); if ($('hsw')) $('hsw').style.display = jal === 'MagangHub' ? '' : 'none'; }; });
+  var form1 = function () { return { posisiId: $('hp').value, nama: $('hn').value, jalur: jal, institusiTeks: $('hi').value.trim(), institusiId: pmImatch($('hi').value), tanggal: $('ht').value, bergabung: $('hg').value === '*' ? $('hb').value : $('hg').value === '-' ? '' : $('hg').value, status: $('hs').value, catatan: $('hc').value, selesai: jal === 'MagangHub' && $('hz') ? $('hz').value : '' }; };
   var instHint = function () {
     if (!$('hi')) return; var v = $('hi').value.trim(), id = pmImatch(v);
     $('hiw').className = 'pm-iw' + (v && !id ? ' on' : '');
@@ -2122,13 +2130,15 @@ function pmManual(posId, tab) {
     if (!f.posisiId) return err(new Error('Pilih posisi.'));
     if (f.institusiTeks && !f.institusiId) return err(new Error('Sekolah/kampus belum terdaftar. Tambahkan dulu ke Kerjasama Institusi, atau pilih dari daftar.'));
     busy(b, true);
-    var row = { posisiId: f.posisiId, nama: f.nama, jalur: f.jalur, institusiId: f.institusiId, tanggal: f.tanggal, bergabung: f.bergabung, status: f.status, catatan: f.catatan };
+    if (f.selesai && !/^20\d\d-/.test(f.selesai)) return err(new Error('Tahun tanggal selesai tidak wajar. Tulis tahun 4 angka, misalnya 30/06/2027.'));
+    if (f.selesai && f.bergabung && f.selesai <= f.bergabung) return err(new Error('Tanggal selesai harus sesudah tanggal bergabung.'));
+    var row = { posisiId: f.posisiId, nama: f.nama, jalur: f.jalur, institusiId: f.institusiId, tanggal: f.tanggal, bergabung: f.bergabung, selesai: f.selesai, status: f.status, catatan: f.catatan };
     var req = PM.edit ? call('rekHistoriSimpan', { batch: d.batch.id, id: PM.edit.id, row: row }) : call('rekHistoriSimpan', { batch: d.batch.id, rows: [row] });
     req.then(function (dd) {
       var was = PM.edit; PM.edit = null; PM.draft = null; d = PM.d = dd; pmSet(dd);
       if (was) { PM.tab = 'diterima'; pmManual(posId); toast('Perubahan disimpan.'); return; }
       if (dd.dilewati && dd.dilewati.length) { PM.draft = f; pmManual(posId, 'satu'); return err(new Error(f.nama + ' sudah tercatat untuk posisi ini.')); }
-      toast(f.nama + ' disimpan.'); PM.draft = { posisiId: f.posisiId, jalur: f.jalur, institusiId: f.institusiId, tanggal: f.tanggal, bergabung: f.bergabung, status: f.status }; pmManual(f.posisiId, 'satu');
+      toast(f.nama + ' disimpan.'); PM.draft = { posisiId: f.posisiId, jalur: f.jalur, institusiId: f.institusiId, tanggal: f.tanggal, bergabung: f.bergabung, selesai: f.selesai, status: f.status }; pmManual(f.posisiId, 'satu');
       setTimeout(function () { if ($('hn')) $('hn').focus(); }, 50);
     }).catch(function (e) { busy(b, false); err(e); });
   };
@@ -2140,9 +2150,10 @@ function pmManual(posId, tab) {
     r.nama = q('pn').value; r.posisiId = q('pp').value; r.jalur = q('pj').value; r.status = q('ps').value;
     var iv = q('pi').value.trim(); if (iv !== (r.institusiId ? pmIname(r.institusiId) : r.instTeks)) { r.instTeks = iv; r.institusiId = pmImatch(iv); }
     if (q('pd').value !== r.tanggal) { r.tanggal = q('pd').value; r.tglSalah = false; }
-    if (q('pb').value !== r.bergabung) { r.bergabung = q('pb').value; r.gbSalah = false; } }); };
+    if (q('pb').value !== r.bergabung) { r.bergabung = q('pb').value; r.gbSalah = false; }
+    if (q('pz') && q('pz').value !== r.selesai) { r.selesai = q('pz').value; r.slSalah = false; } }); };
   document.querySelectorAll('[data-px]').forEach(function (b) { b.onclick = function () { readP(); PM.paste.splice(+b.dataset.px, 1); if (!PM.paste.length) PM.paste = null; pmManual(posId, 'tempel'); }; });
-  document.querySelectorAll('[data-pp],[data-pd],[data-pb],[data-pi],[data-ps]').forEach(function (s) { s.onchange = function () { if (s.type === 'date' && s.value && !/^(199\d|20\d\d)-/.test(s.value)) return;   /* v1.28.1: wait until the 4-digit year is typed */ var y = document.querySelector('.pm-pv') ? document.querySelector('.pm-pv').scrollTop : 0; readP(); pmManual(posId, 'tempel'); var v = document.querySelector('.pm-pv'); if (v) v.scrollTop = y; }; });
+  document.querySelectorAll('[data-pp],[data-pd],[data-pb],[data-pi],[data-ps],[data-pz],[data-pj]').forEach(function (s) { s.onchange = function () { if (s.type === 'date' && s.value && !/^(199\d|20\d\d)-/.test(s.value)) return;   /* v1.28.1: wait until the 4-digit year is typed */ var y = document.querySelector('.pm-pv') ? document.querySelector('.pm-pv').scrollTop : 0; readP(); pmManual(posId, 'tempel'); var v = document.querySelector('.pm-pv'); if (v) v.scrollTop = y; }; });
   document.querySelectorAll('[data-pa]').forEach(function (b) { b.onclick = function () {
     readP(); var r = PM.paste[+b.dataset.pa], key = pmInorm(r.instTeks);
     pmAddInst(r.instTeks, function (nid) { if (nid) PM.paste.forEach(function (x) { if (!x.institusiId && pmInorm(x.instTeks) === key) x.institusiId = nid; }); pmManual(posId, 'tempel'); });
@@ -2151,7 +2162,7 @@ function pmManual(posId, tab) {
     readP(); var b = this, P = PM.paste, i = P.findIndex(function (r) { return pmRowErr(r, today); });
     if (i >= 0) return err(new Error('Baris ' + (i + 1) + ': ' + pmRowErr(P[i], today)));
     busy(b, true);
-    call('rekHistoriSimpan', { batch: d.batch.id, rows: P.map(function (r) { return { posisiId: r.posisiId, nama: r.nama, institusiId: r.institusiId, tanggal: r.tanggal, bergabung: r.bergabung, status: r.status, jalur: r.jalur }; }) }).then(function (dd) {
+    call('rekHistoriSimpan', { batch: d.batch.id, rows: P.map(function (r) { return { posisiId: r.posisiId, nama: r.nama, institusiId: r.institusiId, tanggal: r.tanggal, bergabung: r.bergabung, selesai: r.jalur === 'MagangHub' ? r.selesai : '', status: r.status, jalur: r.jalur }; }) }).then(function (dd) {
       PM.paste = null; d = PM.d = dd; pmSet(dd); PM.tab = 'diterima'; pmManual();
       toast(dd.disimpan + ' data disimpan' + (dd.dilewati.length ? ', ' + dd.dilewati.length + ' sudah ada (dilewati)' : '') + '.');
     }).catch(function (e) { busy(b, false); err(e); });
@@ -3056,7 +3067,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'd575714316';
+window.WEB_VER = 'c9f32e9856';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
