@@ -781,6 +781,17 @@ function pAkun() {
 @media(max-width:860px){.pos-g{grid-template-columns:1fr}.pos-v{position:static;order:-1}.pos-v .pos-fr{max-height:none;max-width:420px}.pos-fr.big{max-width:none}}
 .pos-fr.big{max-width:none!important;max-height:none!important}
 .pos-f textarea{width:100%;font:inherit;font-size:14px}.pos-f label{display:block;margin-top:6px}
+.pos-sug{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.pos-sug button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--ink2)}.pos-sug button:hover{border-color:var(--navy);color:var(--navy)}
+.pos-ag{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#fff}.pos-ag.off{background:#f8fafc;opacity:.7}
+.pos-agh{display:grid;grid-template-columns:26px minmax(0,1fr) 96px auto 26px;gap:6px;align-items:center}.pos-agh input[data-an]{font-weight:700}
+.pos-no{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.pos-sw{display:flex!important;align-items:center;gap:4px;font-size:12.5px;margin:0!important;white-space:nowrap}
+.pos-fs{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px 32px}
+.pos-fz{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto minmax(0,1fr) 26px;gap:6px;align-items:center}.pos-fz input{padding:7px 8px;font-size:13.5px;min-width:0}
+.pos-sd{font-size:12px;color:var(--mut)}
+.pos-addf{margin-left:32px;border:0;background:none;color:var(--navy);font:inherit;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;gap:4px;align-items:center;padding:4px 0}
+@media(max-width:560px){.pos-agh{grid-template-columns:24px minmax(0,1fr) auto 26px}.pos-agh input[data-an]{grid-column:2/4}.pos-agh [data-ad]{grid-column:4;grid-row:1}.pos-agh select,.pos-agh .pos-sw{grid-row:2}.pos-agh select{grid-column:2}.pos-agh .pos-sw{grid-column:3/5}
+ .pos-fs{margin-left:0}.pos-fz{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 26px}.pos-fz input[data-fn]{grid-column:1/3}.pos-fz .pos-sd{display:none}.pos-fz [data-fd]{grid-column:3;grid-row:1}.pos-addf{margin-left:0}}
 .pos-sb{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mut);margin:12px 0 2px}
 .pos-tr{display:grid;grid-template-columns:150px minmax(0,1fr) 24px;gap:8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--line)}
 .pos-tr label{margin:0!important;font-size:12px;color:var(--mut)}.pos-tr input,.pos-tr textarea{margin-top:2px}.pos-tr .pm-x{margin-top:20px}
@@ -978,32 +989,47 @@ function posterPreview(b) {
     '<p class="hint" style="margin:8px 0 0">Ini tampilan yang dilihat pelamar saat membuka link poster. Data posisi mengikuti Dashboard saat ini.</p></div>');
   document.querySelector('#modalRoot .modal').classList.add('wide');
 }
+var POSTER_SLOGAN = [          // Hilton employer-brand lines (jobs.hilton.com) + DoubleTree culture; see docs/rekrutmen/SPEC-INTERNSHIP-POSTER.md
+  'Find your thing.', 'Every job makes the stay.', 'Come for the job, stay for the career.', 'More than just an internship.',
+  'Unlock your full potential.', 'The little things mean everything.', 'Start your story here.', 'Your career starts with CARE.'];
 function posterEdit(b) {
-  var P = { d: null };
+  var P = { d: null }, c;
   modal('<div class="pw-sh pm-m pos-ed"><h3>Atur Internship Poster · ' + esc(b.nama) + '</h3><div id="posB"><div class="card pad"><span class="spin"></span></div></div></div>');
   document.querySelector('#modalRoot .modal').classList.add('xwide');
-  call('rekPosterAdmin', { batch: b.id }).then(function (d) { P.d = d; draw(); }).catch(function (e) { errBox('posB', e); });
-  var c;
-  var row = function (k, r, lab, ph) {
-    return '<div class="pos-tr" data-tl="' + k + '"><label>' + lab + '<input data-w value="' + esc(r.waktu) + '" placeholder="' + esc(ph || 'mis. December 2026') + '"></label>' +
-      '<label>Kegiatan<textarea data-k rows="2" placeholder="Satu kegiatan per baris">' + esc(r.kegiatan) + '</textarea></label>' + (k === 'fase' ? '<button class="pm-x" data-fd title="Hapus fase">✕</button>' : '') + '</div>';
+  call('rekPosterAdmin', { batch: b.id }).then(function (d) { P.d = d; c = JSON.parse(JSON.stringify(d.cfg)); draw(); }).catch(function (e) { errBox('posB', e); });
+  var inp = function (fmt, v, key) {                 // month or exact-day picker; values are 'YYYY-MM' or 'YYYY-MM-DD'
+    v = v || ''; if (fmt === 'bulan') v = v.slice(0, 7); else if (v.length === 7) v += '-01';
+    return '<input type="' + (fmt === 'bulan' ? 'month' : 'date') + '" data-' + key + ' value="' + esc(v) + '">';
+  };
+  var agendaHtml = function () {
+    return c.agenda.map(function (a, ai) {
+      return '<div class="pos-ag' + (a.sembunyi ? ' off' : '') + '" data-ai="' + ai + '"><div class="pos-agh"><span class="pos-no">' + (ai + 1) + '</span>' +
+        '<input data-an value="' + esc(a.nama) + '" placeholder="Nama agenda" aria-label="Nama agenda">' +
+        '<select data-af aria-label="Format tanggal"><option value="bulan"' + (a.format === 'bulan' ? ' selected' : '') + '>Bulan</option><option value="tanggal"' + (a.format === 'tanggal' ? ' selected' : '') + '>Tanggal</option></select>' +
+        '<label class="pos-sw" title="Tampilkan di poster"><input type="checkbox" data-ah' + (a.sembunyi ? '' : ' checked') + '> Tampil</label>' +
+        '<button class="pm-x" data-ad title="Hapus agenda" aria-label="Hapus agenda ' + esc(a.nama) + '">✕</button></div>' +
+        '<div class="pos-fs">' + a.fase.map(function (f, fi) {
+          return '<div class="pos-fz" data-fi="' + fi + '"><input data-fn value="' + esc(f.nama) + '" placeholder="Label (opsional), mis. Batch A" aria-label="Label fase">' +
+            inp(a.format, f.mulai, 'fm') + '<span class="pos-sd">s.d.</span>' + inp(a.format, f.selesai, 'fs') +
+            '<button class="pm-x" data-fd title="Hapus fase" aria-label="Hapus fase">✕</button></div>';
+        }).join('') + '</div>' +
+        '<button class="pos-addf" data-fa>' + ic('plus', 14) + 'Tambah fase</button></div>';
+    }).join('');
   };
   function draw() {
-    c = JSON.parse(JSON.stringify(P.d.cfg));
     var deps = P.d.departemen;
     $('posB').innerHTML = '<div class="pos-g"><div class="pos-f">' +
-      '<div class="pg">Judul & periode</div><div class="mrow"><div><label>Judul (huruf sambung)<input id="pJ" value="' + esc(c.judul) + '"></label></div><div><label>Sub-judul<input id="pS" value="' + esc(c.sub) + '"></label></div></div>' +
-      '<label>Periode magang <small class="hint">(satu baris per pilihan periode)</small><textarea id="pPe" rows="2">' + esc(c.periode) + '</textarea></label>' +
-      '<label>Kalimat pembuka<textarea id="pI" rows="2">' + esc(c.intro) + '</textarea></label>' +
-      '<div class="pg">Requirements</div><p class="hint" style="margin:0 0 4px">Satu syarat per baris. Awali dengan 2 spasi atau "- " untuk sub-poin (✓). Tulis <b>**teks**</b> untuk huruf tebal.</p><textarea id="pR" rows="8">' + esc(c.persyaratan) + '</textarea>' +
-      '<div class="pg">Benefits</div><textarea id="pBn" rows="6">' + esc(c.benefit) + '</textarea>' +
-      '<div class="pg">Timeline</div><p class="hint" style="margin:0 0 6px">Fase rekrutmen bisa ditambah. Baris dengan waktu yang sama otomatis digabung di poster (mis. Medical check-up & Orientation di bulan yang sama).</p>' +
-      '<div class="pos-sb">Fase rekrutmen</div><div id="pF">' + c.fase.map(function (r) { return row('fase', r, 'Waktu'); }).join('') + '</div><button class="pm-add" id="pFa" style="--c:#1f3a5f">' + ic('plus', 15) + 'Tambah fase rekrutmen</button>' +
-      '<div class="pos-sb">Medical check-up</div>' + row('mcu', c.mcu, 'Waktu') + '<div class="pos-sb">Orientation</div>' + row('orientasi', c.orientasi, 'Waktu') +
-      '<div class="pos-sb">Join date</div>' + row('join', c.join, 'Waktu', 'mis. Dec. 2026 / Jan. 2027') + '<div class="pos-sb">Graduation</div>' + row('wisuda', c.wisuda, 'Waktu', 'mis. June 2027 / July 2027') +
-      '<div class="pg">Available positions & departments <small class="hint">(otomatis dari Dashboard)</small></div>' +
-      '<p class="hint" style="margin:0 0 6px">Tampil di poster: posisi aktif yang kebutuhannya belum 100%. Ubah nama yang tampil bila perlu, atau sembunyikan posisi tertentu.</p>' +
-      '<label class="chk"><input type="checkbox" id="pNum"' + (c.jumlah ? ' checked' : '') + '> Tampilkan jumlah yang dibutuhkan (mis. Hot Kitchen ×2)</label>' +
+      '<div class="pg">Judul & slogan</div><div class="mrow"><div><label>Judul<input id="pJ" value="' + esc(c.judul) + '"></label></div><div><label>Baris kedua judul<input id="pS" value="' + esc(c.sub) + '"></label></div></div>' +
+      '<label>Slogan <small class="hint">(pilih dari saran atau tulis sendiri)</small><input id="pSl" list="pSlL" value="' + esc(c.slogan) + '"><datalist id="pSlL">' + POSTER_SLOGAN.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist></label>' +
+      '<div class="pos-sug">' + POSTER_SLOGAN.map(function (x) { return '<button data-sg="' + esc(x) + '">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<div class="mrow"><div><label>Kalimat di atas judul<input id="pI" value="' + esc(c.intro) + '" maxlength="90"></label></div><div><label>Label pojok kanan atas <small class="hint">(kosong = otomatis)</small><input id="pBg" value="' + esc(c.badge) + '" placeholder="' + esc(b.nama) + ' · Open now" maxlength="40"></label></div></div>' +
+      '<div class="pg">Timeline per agenda</div><p class="hint" style="margin:0 0 6px">Setiap agenda bisa punya beberapa fase (mis. Phase 1 & 2, Batch A/B). Pilih <b>Bulan</b> atau <b>Tanggal</b> spesifik; isi "s.d." bila berupa rentang. Agenda <b>Internship Period</b> juga tampil di bawah judul poster.</p>' +
+      '<div id="pAg">' + agendaHtml() + '</div><button class="pm-add" id="pAa" style="--c:#1f3a5f">' + ic('plus', 15) + 'Tambah agenda</button>' +
+      '<div class="pg">Why you\'ll love it (benefits)</div><p class="hint" style="margin:0 0 4px">Satu benefit per baris, singkat (2–4 kata). Tulis <b>**teks**</b> untuk huruf tebal. Ikon dipilih otomatis.</p><textarea id="pBn" rows="6">' + esc(c.benefit) + '</textarea>' +
+      '<div class="pg">Who can apply (requirements)</div><textarea id="pR" rows="4">' + esc(c.persyaratan) + '</textarea>' +
+      '<div class="pg">Available positions <small class="hint">(otomatis dari Dashboard)</small></div>' +
+      '<p class="hint" style="margin:0 0 6px">Tampil di poster: posisi aktif yang kebutuhannya belum 100%. Ganti nama yang tampil bila perlu, atau sembunyikan posisi tertentu.</p>' +
+      '<label class="chk"><input type="checkbox" id="pNum"' + (c.jumlah ? ' checked' : '') + '> Tampilkan jumlah yang dibutuhkan</label>' +
       '<div class="pos-ps">' + (deps.length ? deps.map(function (d) {
         return '<div class="pos-pd"><b>' + esc(d.nama) + '</b>' + d.posisi.map(function (q) {
           var open = q.kurang > 0;
@@ -1011,32 +1037,42 @@ function posterEdit(b) {
             '<span><input data-lb="' + esc(q.id) + '" value="' + esc(c.label[q.id] || '') + '" placeholder="' + esc(q.auto) + '"' + (open ? '' : ' disabled') + '><small>' + esc(q.posisi) + ' · ' + (open ? 'kurang ' + q.kurang + ' dari ' + q.target : 'terpenuhi, tidak tampil') + '</small></span></div>';
         }).join('') + '</div>';
       }).join('') : '<p class="hint">Belum ada kebutuhan intern untuk batch ini. Isi di <b>Dashboard → Atur kebutuhan</b>.</p>') + '</div>' +
-      '<div class="pg">Ajakan di samping QR</div><textarea id="pA" rows="3">' + esc(c.ajakan) + '</textarea>' +
+      '<div class="pg">Ajakan di samping QR</div><textarea id="pA" rows="2">' + esc(c.ajakan) + '</textarea>' +
       '<p class="hint">QR otomatis mengarah ke link pendaftaran batch ini (sama dengan QR di Proses Seleksi).</p>' +
-      '</div><div class="pos-v"><div class="pos-vh"><b>Preview langsung</b><small>berubah saat Anda mengetik</small></div><div class="pos-fr"><iframe id="pIf" src="' + esc(posterBase() + 'poster/?embed=1&draft=1') + '"></iframe></div></div></div>' +
+      '</div><div class="pos-v"><div class="pos-vh"><b>Preview langsung</b><small>berubah saat Anda mengetik</small></div><div class="pos-fr" id="pFr"><iframe id="pIf" src="' + esc(posterBase() + 'poster/?embed=1&draft=1') + '"></iframe></div></div></div>' +
       '<div id="pE"></div><div class="mfoot"><button class="btn" id="pPv">' + ic('eye', 15) + 'Preview penuh</button><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="pSv">Simpan</button></div>';
     var box = $('posB');
-    box.querySelectorAll('input,textarea').forEach(function (i) { i.addEventListener('input', push); i.addEventListener('change', push); });
-    $('pFa').onclick = function () { read(); c.fase.push({ waktu: '', kegiatan: '' }); $('pF').insertAdjacentHTML('beforeend', row('fase', { waktu: '', kegiatan: '' }, 'Waktu')); wire(); var n = $('pF').lastElementChild.querySelector('input'); n.focus(); };
-    var wire = function () {
-      box.querySelectorAll('[data-fd]').forEach(function (x) { x.onclick = function () { x.parentNode.remove(); push(); }; });
-      box.querySelectorAll('#pF input,#pF textarea').forEach(function (i) { i.oninput = push; });
-    };
-    wire();
+    box.addEventListener('input', push); box.addEventListener('change', push);
+    box.querySelectorAll('[data-sg]').forEach(function (x) { x.onclick = function () { $('pSl').value = x.dataset.sg; push(); }; });
+    wireAg();
+    $('pAa').onclick = function () { read(); if (c.agenda.length >= 8) return toast('Maksimal 8 agenda.'); c.agenda.push({ id: '', nama: '', format: 'bulan', sembunyi: false, fase: [{ nama: '', mulai: '', selesai: '' }] }); redrawAg(); var n = document.querySelectorAll('#pAg [data-an]'); n[n.length - 1].focus(); };
     $('pIf').onload = push;
-    $('pPv').onclick = function () { read(); var f = $('pIf'); f.parentNode.classList.toggle('big'); this.innerHTML = f.parentNode.classList.contains('big') ? 'Perkecil preview' : ic('eye', 15) + 'Preview penuh'; };
+    $('pPv').onclick = function () { var f = $('pFr'); f.classList.toggle('big'); this.innerHTML = f.classList.contains('big') ? 'Perkecil preview' : ic('eye', 15) + 'Preview penuh'; };
     $('pSv').onclick = function () {
       var bt = this; read(); busy(bt, true);
       call('rekPosterSimpan', { batch: b.id, cfg: c }).then(function (d) { P.d = d; closeModal(); toast('Poster disimpan. Link poster langsung menampilkan isi terbaru.'); rkRender(); })
         .catch(function (e) { busy(bt, false); $('pE').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
     };
   }
+  function redrawAg() { $('pAg').innerHTML = agendaHtml(); wireAg(); push(); }
+  function wireAg() {
+    document.querySelectorAll('#pAg [data-ai]').forEach(function (el) {
+      var ai = +el.dataset.ai;
+      el.querySelector('[data-ad]').onclick = function () { read(); c.agenda.splice(ai, 1); redrawAg(); };
+      el.querySelector('[data-fa]').onclick = function () { read(); if (c.agenda[ai].fase.length >= 6) return toast('Maksimal 6 fase per agenda.'); c.agenda[ai].fase.push({ nama: '', mulai: '', selesai: '' }); redrawAg(); };
+      el.querySelector('[data-af]').onchange = function () { read(); redrawAg(); };              // switch month ↔ date pickers
+      el.querySelectorAll('[data-fd]').forEach(function (x) { x.onclick = function () { read(); c.agenda[ai].fase.splice(+x.parentNode.dataset.fi, 1); redrawAg(); }; });
+    });
+  }
   function read() {
     var v = function (id) { return $(id).value; };
-    c.judul = v('pJ'); c.sub = v('pS'); c.periode = v('pPe'); c.intro = v('pI'); c.persyaratan = v('pR'); c.benefit = v('pBn'); c.ajakan = v('pA'); c.jumlah = $('pNum').checked;
-    var tl = function (el) { return { waktu: el.querySelector('[data-w]').value, kegiatan: el.querySelector('[data-k]').value }; };
-    c.fase = [].map.call(document.querySelectorAll('#pF [data-tl]'), tl);
-    ['mcu', 'orientasi', 'join', 'wisuda'].forEach(function (k) { c[k] = tl(document.querySelector('#posB [data-tl="' + k + '"]')); });
+    c.judul = v('pJ'); c.sub = v('pS'); c.slogan = v('pSl'); c.intro = v('pI'); c.badge = v('pBg'); c.persyaratan = v('pR'); c.benefit = v('pBn'); c.ajakan = v('pA'); c.jumlah = $('pNum').checked;
+    c.agenda = [].map.call(document.querySelectorAll('#pAg [data-ai]'), function (el) {
+      var old = c.agenda[+el.dataset.ai] || {}, fmt = el.querySelector('[data-af]').value;
+      var norm = function (x) { return !x ? '' : fmt === 'bulan' ? x.slice(0, 7) : (x.length === 7 ? x + '-01' : x); };
+      return { id: old.id || '', nama: el.querySelector('[data-an]').value, format: fmt, sembunyi: !el.querySelector('[data-ah]').checked,
+        fase: [].map.call(el.querySelectorAll('[data-fi]'), function (f) { return { nama: f.querySelector('[data-fn]').value, mulai: norm(f.querySelector('[data-fm]').value), selesai: norm(f.querySelector('[data-fs]').value) }; }) };
+    });
     c.label = {}; document.querySelectorAll('#posB [data-lb]').forEach(function (i) { if (i.value.trim()) c.label[i.dataset.lb] = i.value.trim(); });
     c.sembunyi = []; document.querySelectorAll('#posB [data-sh]').forEach(function (i) { if (!i.checked && !i.disabled) c.sembunyi.push(i.dataset.sh); });
   }
@@ -1044,10 +1080,13 @@ function posterEdit(b) {
   function push() {
     clearTimeout(tmr); tmr = setTimeout(function () {
       if (!$('pIf') || !P.d) return; read();
+      document.querySelectorAll('#pAg [data-ai]').forEach(function (el) { el.classList.toggle('off', !el.querySelector('[data-ah]').checked); });
       var deps = P.d.departemen.map(function (d) {
         return { nama: d.nama, posisi: d.posisi.filter(function (q) { return q.kurang > 0 && c.sembunyi.indexOf(q.id) < 0; }).map(function (q) { return { label: c.label[q.id] || q.auto, kurang: c.jumlah ? q.kurang : 0 }; }) };
       }).filter(function (d) { return d.posisi.length; });
-      try { $('pIf').contentWindow.postMessage({ type: 'poster-draft', data: { batch: P.d.batch, cfg: c, departemen: deps, diperbarui: '' } }, location.origin); } catch (e) {}
+      var draft = JSON.parse(JSON.stringify(c));
+      draft.agenda = draft.agenda.map(function (a) { a.fase = a.fase.filter(function (f) { return f.mulai; }); return a; });
+      try { $('pIf').contentWindow.postMessage({ type: 'poster-draft', data: { batch: P.d.batch, cfg: draft, departemen: deps, diperbarui: '' } }, location.origin); } catch (e) {}
     }, 150);
   }
 }
@@ -2671,7 +2710,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '7be9655743';
+window.WEB_VER = '173818e577';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
