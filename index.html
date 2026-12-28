@@ -263,8 +263,10 @@ function logoutLocal() { S.token = ''; S.me = null; S.inst = null; S.users = nul
  * Photos and candidate profiles are never stored. */
 var LC = {
   max: 7 * 864e5,
-  key: function (u, action, p) { return 'lc:' + u + ':' + action + ':' + JSON.stringify(p || {}); },
+  // the web build version is part of the key: a new release never reads copies made by older code (their data shape may differ)
+  key: function (u, action, p) { return 'lc:' + u + ':' + (window.WEB_VER || 'dev') + ':' + action + ':' + JSON.stringify(p || {}); },
   get: function (action, p) {
+    if (!LC.pruned && window.WEB_VER) { LC.pruned = true; LC.prune(); }          // first use, after the build version is known
     var u = LS.get('ohld.user'); if (!u || !S.token || /^[wo]:/.test(S.token)) return null;
     try { var o = JSON.parse(LS.get(LC.key(u, action, p)) || 'null'); return o && Date.now() - o.t < LC.max ? o.d : null; } catch (e) { return null; }
   },
@@ -273,12 +275,20 @@ var LC = {
     try { localStorage.setItem(LC.key(u, action, p), JSON.stringify({ t: Date.now(), d: d })); }
     catch (e) { LC.clear(); }                                            // storage full: start over rather than fail
   },
+  del: function (action, p) { var u = LS.get('ohld.user'); try { if (u) localStorage.removeItem(LC.key(u, action, p)); } catch (e) {} },
+  /** Drop copies made by other web versions (called once at start). */
+  prune: function () {
+    try { var v = ':' + (window.WEB_VER || 'dev') + ':'; Object.keys(localStorage).forEach(function (k) { if (k.indexOf('lc:') === 0 && k.indexOf(v) < 0) localStorage.removeItem(k); }); } catch (e) {}
+  },
   clear: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('lc:') === 0) localStorage.removeItem(k); }); } catch (e) {} }
 };
 /** Show the last known data at once (cb(data, true)), then the fresh data (cb(data, false)) only if it changed. */
 function swr(action, payload, cb) {
   var old = LC.get(action, payload), oldS = old ? JSON.stringify(old) : '';
-  if (old) cb(old, true);
+  if (old) {
+    // a local copy that the current screen cannot show must never block the fresh request: drop it and wait for the server
+    try { cb(old, true); } catch (e) { LC.del(action, payload); old = null; oldS = ''; if (window.console) console.warn('local copy dropped', action, e); }
+  }
   return call(action, payload).then(function (d) {
     var s = JSON.stringify(d);
     LC.set(action, payload, d);
@@ -350,8 +360,9 @@ function go(p, keepTab) {
 }
 function refresh() {
   if (window.webVerCheck) window.webVerCheck(true);
-  S.freshUntil = Date.now() + 8000; S.inst = null; S.users = null;
-  if (typeof RK !== 'undefined') RK.boot = null;
+  S.freshUntil = Date.now() + 8000; S.inst = null; S.users = null; LC.clear();
+  if (typeof RK !== 'undefined') { RK.boot = null; RK.list = null; }
+  if (typeof PM !== 'undefined') PM.d = null;
   if (typeof perluRefresh === 'function') perluRefresh();
   go(S.page); toast('Data dimuat ulang.');
 }
@@ -2291,7 +2302,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '8148597e04';
+window.WEB_VER = '8a0c9dcc16';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
