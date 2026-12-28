@@ -104,6 +104,7 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
 .pjt td small{color:var(--mut)}.pjt tr.lw td{color:#7a8299}.pjt tr.tt td{font-weight:750;background:#eef2f8;border-top:1.5px solid var(--navy)}
 .it td:nth-child(3),.it td:nth-child(4){white-space:normal;text-align:left;color:var(--ink2)}.it th:nth-child(3),.it th:nth-child(4){text-align:left}.it td:nth-child(1){color:var(--mut);font-weight:500}
 .pt td:first-child{max-width:110px;white-space:normal}
+.ppos td:first-child{max-width:none;white-space:nowrap}.ppos th{vertical-align:bottom;line-height:1.25}.ppos th .nw{white-space:nowrap}
 svg text{font-family:'PSans',system-ui,sans-serif}
 @media(max-width:820px){.pages{zoom:calc(100vw / 820px)}}
 @supports not (zoom:1){@media(max-width:820px){.pages{transform-origin:top center}}}
@@ -151,7 +152,7 @@ var TX = {
     stFull: 'Terpenuhi', stGo: 'Ada kandidat', stNo: 'Perlu kandidat', stNa: 'Tanpa kebutuhan',
     week: 'Lamaran masuk per minggu', weekS: 'minggu dimulai hari Senin', noApp: 'Belum ada lamaran.',
     inst: 'Sekolah/kampus intern yang diterima', instS: '', city: 'Asal kota/kabupaten', cityS: '5 teratas', edu: 'Jenjang pendidikan',
-    colBatch: 'Batch', started: '(sudah berjalan)', noJoin: 'Belum ada join date', special: 'Join date khusus', endNote: function (d) { return 'Selesai untuk durasi ' + d; }, colStart: 'Mulai', colDur: 'Durasi', colEnd: 'Selesai', colAcc: 'Diterima', colInP: 'Proses',
+    colBatch: 'Batch', started: '(sudah berjalan)', noJoin: 'Belum ada join date', special: 'Join date lain', specialTh: '<span class="nw">Join date</span><br><span class="nw">lain</span>', endNote: function (d) { return 'Selesai untuk durasi ' + d; }, colStart: 'Mulai', colDur: 'Durasi', colEnd: 'Selesai', colAcc: 'Diterima', colInP: 'Proses',
     noPer: 'Periode magang belum diatur untuk batch ini.',
     cost: 'Perkiraan biaya magang per bulan', costPlan: function (n) { return 'Rencana (' + n + ' intern)'; }, costNow: function (n) { return 'Saat ini (' + n + ' intern berjalan)'; }, costMiss: 'Belum ada nilai: ',
     att: 'Perlu perhatian & langkah berikutnya', attNone: 'Tidak ada hal mendesak. Rekrutmen berjalan sesuai kebutuhan.',
@@ -201,7 +202,7 @@ var TX = {
     stFull: 'Filled', stGo: 'In process', stNo: 'Needs candidates', stNa: 'No target',
     week: 'Applications per week', weekS: 'weeks start on Monday', noApp: 'No applications yet.',
     inst: 'Schools/universities of accepted interns', instS: '', city: 'Applicant city/regency', cityS: 'top 5', edu: 'Education level',
-    colBatch: 'Batch', started: '(started)', noJoin: 'No join date yet', special: 'Special join date', endNote: function (d) { return 'End date for ' + d; }, colStart: 'Start', colDur: 'Duration', colEnd: 'End', colAcc: 'Accepted', colInP: 'In process',
+    colBatch: 'Batch', started: '(started)', noJoin: 'No join date yet', special: 'Other join date', specialTh: '<span class="nw">Other</span><br><span class="nw">join date</span>', endNote: function (d) { return 'End date for ' + d; }, colStart: 'Start', colDur: 'Duration', colEnd: 'End', colAcc: 'Accepted', colInP: 'In process',
     noPer: 'The internship period has not been set for this batch.',
     cost: 'Estimated monthly internship cost', costPlan: function (n) { return 'Plan (' + n + ' interns)'; }, costNow: function (n) { return 'Current (' + n + ' active interns)'; }, costMiss: 'No value yet: ',
     att: 'Attention points & next steps', attNone: 'Nothing urgent. Recruitment is on track.',
@@ -321,7 +322,7 @@ function blocks() {
     (BG.tanpa ? '<tr><td><i>' + L.noJoin + '</i></td><td>–</td><td>–</td><td class="n">' + BG.tanpa + '</td></tr>' : '') +
     '<tr class="tt"><td colspan="3">' + L.total + '</td><td class="n">' + accT + '</td></tr>';
   out.push({ h: '<div class="sec"><h2 class="h2">' + L.plan + ' <small>' + L.planS + (d.lebih.length ? ' · ' + L.planOver(S.f, S.o) : '') + '</small></h2><table class="per pjt"><thead><tr><th>' + L.colType + '</th><th>' + L.colStart + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th></tr></thead><tbody>' + sumRows + '</tbody></table></div>' });
-  var cols = G.map(function (g) { return { k: g.mulai, n: g.nama }; }).concat((BG.khusus || []).map(function (g) { return { k: g.mulai, n: L.special + ' · ' + tglS(g.mulai) }; })); if (BG.tanpa) cols.push({ k: '-', n: L.noJoin });
+  var cols = G.map(function (g) { return { k: g.mulai, n: g.nama }; }).concat((BG.khusus || []).map(function (g, i, A) { return { k: g.mulai, h: L.specialTh + (A.length > 1 ? '<br>' + tglS(g.mulai) : '') }; })); if (BG.tanpa) cols.push({ k: '-', n: L.noJoin });
   var pr = [], pd = '', CT = { mh: 0, t: 0 }; cols.forEach(function (c) { CT[c.k] = 0; });
   rows.forEach(function (x) {
     var o = BG.posisi[x.id] || { mh: 0, gel: {}, tanpa: 0 }, cells = cols.map(function (c) { var v = c.k === '-' ? o.tanpa : (o.gel[c.k] || 0); CT[c.k] += v; return v; }), tt = o.mh + cells.reduce(function (s, v) { return s + v; }, 0);
@@ -331,7 +332,7 @@ function blocks() {
     pd = x.departemen;
   });
   pr.push('<tr class="tt"><td colspan="2">' + L.total + '</td><td>' + CT.mh + '</td>' + cols.map(function (c) { return '<td>' + CT[c.k] + '</td>'; }).join('') + '<td>' + CT.t + '</td></tr>');
-  out.push({ table: true, head: '<div class="sec"><h2 class="h2">' + L.planPos + ' <small>' + L.planPosS + '</small></h2><table class="pt"><thead><tr><th>' + L.colDept + '</th><th>' + L.colPos + '</th><th>MagangHub</th>' + cols.map(function (c) { return '<th>' + esc(c.n) + '</th>'; }).join('') + '<th>' + L.colPlan + '</th></tr></thead><tbody>', rows: pr, tail: '</tbody></table></div>' });
+  out.push({ table: true, head: '<div class="sec"><h2 class="h2">' + L.planPos + ' <small>' + L.planPosS + '</small></h2><table class="pt ppos"><thead><tr><th>' + L.colDept + '</th><th>' + L.colPos + '</th><th>MagangHub</th>' + cols.map(function (c) { return '<th>' + (c.h || esc(c.n)) + '</th>'; }).join('') + '<th>' + L.colPlan + '</th></tr></thead><tbody>', rows: pr, tail: '</tbody></table></div>' });
   // 8 accepted schools/campuses (as on the Dashboard)
   var A = pm.asal || [], ar = A.map(function (g, k) { return '<tr><td>' + (k + 1) + '</td><td>' + esc(g.jenis === 'Tidak diisi' ? (L.jenis[g.jenis] || g.nama) : g.nama) + '</td><td>' + esc(L.jenis[g.jenis] || g.jenis) + '</td><td>' + esc(g.kab || '–') + '</td><td>' + (g.mh || '–') + '</td><td>' + (g.reg || '–') + '</td><td class="t">' + g.n + '</td></tr>'; });
   if (A.length) {

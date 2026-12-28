@@ -2101,7 +2101,7 @@ function pmManual(posId, tab) {
     var src = L.filter(function (x) { return !posId || x.posisiId === posId; });
     var cnt = function (f) { return src.filter(function (x) { return !x.dup && x.status !== 'Mundur' && f(x); }).length; };
     var chips = [['', 'Semua', cnt(function () { return true; })]].concat(G.map(function (g) { return [g.mulai, g.nama, cnt(function (x) { return x.mulai === g.mulai; })]; }))
-      .concat([['*', 'Join date khusus', cnt(function (x) { return x.mulai && !x.gelombang; })], ['-', 'Belum ada join date', cnt(function (x) { return !x.mulai; })]])
+      .concat([['*', 'Join date lain', cnt(function (x) { return x.mulai && !x.gelombang; })], ['-', 'Belum ada join date', cnt(function (x) { return !x.mulai; })]])
       .filter(function (c, k) { return k === 0 || c[2] || (c[0] !== '-' && c[0] !== '*'); });
     var vis = src.filter(function (x) { return !PM.g || (PM.g === '-' ? !x.mulai : PM.g === '*' ? x.mulai && !x.gelombang : x.mulai === PM.g); });
     body = '<div class="pm-gc" role="tablist">' + chips.map(function (c) { return '<button class="pm-g' + ((PM.g || '') === c[0] ? ' on' : '') + '" data-gf="' + esc(c[0]) + '">' + esc(c[1]) + ' <b>' + c[2] + '</b></button>'; }).join('') + '</div>' +
@@ -3085,7 +3085,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'f900608ac6';
+window.WEB_VER = '0f8d603c77';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
