@@ -438,7 +438,7 @@ function renderInst() {
   var provs = uniq(d.institusi.map(function (i) { return i.provinsi; }));
   var kabs = uniq(d.institusi.filter(function (i) { return !f.prov || i.provinsi === f.prov; }).map(function (i) { return i.kab; }));
   var html = '<div class="card toolbar"><div class="search">' + ic('search', 16) + '<input id="iq" placeholder="Cari institusi, singkatan, nama kontak, kota, atau nomor HP" value="' + esc(f.q) + '"></div>' +
-    '<select id="ip" aria-label="Provinsi">' + opt(provs, f.prov, 'Semua provinsi') + '</select><select id="ik" aria-label="Kabupaten/Kota">' + opt(kabs, f.kab, 'Semua kabupaten/kota') + '</select><select id="is" aria-label="Status">' + opt(L['Status Kerjasama'], f.status, 'Semua status') + '</select>' +
+    '<select id="ip" aria-label="Provinsi">' + opt(provs, f.prov, 'Semua provinsi') + '</select><select id="ik" aria-label="Kabupaten/Kota"><option value="">Semua kabupaten/kota</option>' + kabOpts(kabs, f.kab) + '</select><select id="is" aria-label="Status">' + opt(L['Status Kerjasama'], f.status, 'Semua status') + '</select>' +
     (S.sheetUrl ? '<a class="btn" href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">' + ic('sheet', 16) + 'Sheet</a>' : '') + '</div>' +
     '<div class="jcards">' + jenisAll.filter(function (j) { return cnt[j] && cnt[j].i; }).map(function (j) {
       return '<button class="jc' + (f.jenis === j ? ' on' : '') + '" style="--c:' + jcol(j) + '" onclick="setJ(\'' + esc(j).replace(/'/g, "\\'") + '\')"><b>' + cnt[j].i + '</b><span>' + esc(j) + '</span><span style="color:var(--mut)">' + cnt[j].k + ' kontak</span></button>';
@@ -502,12 +502,18 @@ function busy(b, on) { b.disabled = on; b.dataset.t = b.dataset.t || b.textConte
 function kabSel(prov, cur) {
   var W = S.inst && S.inst.wilayah;
   if (!W) return '<input id="fk" value="' + esc(cur || '') + '" placeholder="mis. Kota Surabaya">';              // older server: free text
-  var key = function (n) { return n.replace(/^(Kabupaten Administrasi|Kota Administrasi|Kabupaten|Kota) /, ''); };
-  var list = (W[prov] || []).slice().sort(function (a, b) { return key(a).localeCompare(key(b), 'id') || a.localeCompare(b); });
-  var odd = cur && list.indexOf(cur) < 0;
+  var list = W[prov] || [], odd = cur && list.indexOf(cur) < 0;
   return '<select id="fk"' + (prov ? '' : ' disabled') + '><option value="">' + (prov ? 'Pilih kabupaten/kota (' + list.length + ')' : 'Pilih provinsi dulu') + '</option>' +
-    (odd ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (perlu dicek)</option>' : '') +
-    list.map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
+    (odd ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (perlu dicek)</option>' : '') + kabOpts(list, cur) + '</select>';
+}
+/** Options grouped "Kota" / "Kabupaten" with the full official name, so Kota Bandung and Kabupaten Bandung can never be confused. */
+function kabOpts(list, cur) {
+  var base = function (n) { return n.replace(/^(Kabupaten Administrasi|Kota Administrasi|Kabupaten|Kota) /, ''); };
+  var grp = function (lab, re) {
+    var xs = list.filter(function (n) { return re.test(n); }).sort(function (a, b) { return base(a).localeCompare(base(b), 'id'); });
+    return xs.length ? '<optgroup label="' + lab + ' (' + xs.length + ')">' + xs.map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</optgroup>' : '';
+  };
+  return grp('Kota', /^Kota /) + grp('Kabupaten', /^Kabupaten /) + list.filter(function (n) { return !/^(Kota|Kabupaten) /.test(n); }).map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('');
 }
 function instForm(id, opt) {   // opt (from other menus): { nama, onDone(result), onCancel() } — returns there instead of the Institusi page
   opt = opt || {};
@@ -900,7 +906,7 @@ function rkList() {
     var j = (c.jadwal || []).slice(-1)[0];
     return '<div class="card rk-c" onclick="rkOpen(\'' + esc(c.id) + '\')">' + (staff ? '<input type="checkbox" class="cb" onclick="event.stopPropagation();rkSel(\'' + esc(c.id) + '\',this.checked)"' + (RK.sel[c.id] ? ' checked' : '') + '>' : '') +
       '<span class="av">' + esc(initials(c.nama)) + '</span><div class="mid"><h5>' + esc(c.nama) + ' <span class="hint" style="font-weight:500">· ' + esc(c.id) + '</span> ' + '<span class="st-w">' + stars(c.bintang) + '<button class="info-i sm" aria-label="Arti bintang" onclick="event.stopPropagation();rkBintangInfo(\'' + esc(c.id) + '\')">i</button></span></h5>' +
-      '<div class="m">' + esc(c.posisi) + ' · ' + esc(c.institusi) + ' · ' + esc(c.kab.replace(/^(Kabupaten|Kota) /, '')) + '</div>' +
+      '<div class="m">' + esc(c.posisi) + ' · ' + esc(c.institusi) + ' · ' + esc(c.kab.replace(/^Kabupaten /, 'Kab. ')) + '</div>' +
       (c.sorotan ? '<div class="so">' + esc(c.sorotan) + '</div>' : '') +
       (j ? '<div class="m" style="margin-top:6px">' + ic('cal', 13) + ' ' + esc(TS[j.tahap] || j.tahap) + (jPanel(j) ? ' (panel)' : '') + ' ' + esc(tglId(j.tanggal, true)) + ' ' + esc(j.jam) + ' · ' + esc(j.status) + '</div>' : '') + '</div>' +
       '<div class="rt"><span class="badge ' + stCls(c.tahap) + '">' + esc(c.tahap) + '</span>' + (c.ulang ? '<span class="badge b-warn" title="Kandidat tidak bersedia dengan jadwal yang ditawarkan dan minta dijadwalkan di agenda berikutnya">Minta jadwal ulang</span>' : '') + (c.saran ? '<span class="badge ' + srCls(c.saran) + '" title="Saran Papikostik">' + (staff && c.cocok !== '' ? c.cocok + '% · ' : '') + esc(c.saran.replace(' wawancara', '')) + '</span>' : '') +
@@ -2319,7 +2325,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'cbd3b4c685';
+window.WEB_VER = '37da910ef1';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();

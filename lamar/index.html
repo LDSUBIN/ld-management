@@ -561,7 +561,12 @@ function sDiri() {
     $('provinsi').innerHTML = '<option value="">Pilih provinsi</option>' + ps.map(function (p) { return '<option' + (p === D.provinsi ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('');
     var fill = function () {
       var p = $('provinsi').value;
-      $('kabkota').innerHTML = '<option value="">' + (p ? 'Pilih kabupaten/kota' : 'Pilih provinsi dulu') + '</option>' + WIL.kabkota.filter(function (k) { return k.prov === p; }).map(function (k) { return '<option' + (k.nama === D.kabkota ? ' selected' : '') + '>' + esc(k.nama) + '</option>'; }).join('');
+      $('kabkota').innerHTML = '<option value="">' + (p ? 'Pilih kabupaten/kota' : 'Pilih provinsi dulu') + '</option>' + (function () {
+        var xs = WIL.kabkota.filter(function (k) { return k.prov === p; }), base = function (n) { return n.replace(/^(Kabupaten Administrasi|Kota Administrasi|Kabupaten|Kota) /, ''); };
+        var grp = function (lab, re) { var g = xs.filter(function (k) { return re.test(k.nama); }).sort(function (a, b) { return base(a.nama).localeCompare(base(b.nama), 'id'); });
+          return g.length ? '<optgroup label="' + lab + '">' + g.map(function (k) { return '<option' + (k.nama === D.kabkota ? ' selected' : '') + '>' + esc(k.nama) + '</option>'; }).join('') + '</optgroup>' : ''; };
+        return grp('Kota', /^Kota /) + grp('Kabupaten', /^Kabupaten /);
+      })();
     };
     fill(); $('provinsi').addEventListener('change', function () { D.kabkota = ''; fill(); });
   }).catch(function () { err('Daftar wilayah gagal dimuat. Periksa koneksi lalu buka langkah ini lagi.'); });
