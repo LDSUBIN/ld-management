@@ -357,11 +357,11 @@ function renderNav() {
 }
 function toggleNav(v) { var n = $('nav'), on = v === undefined ? !n.classList.contains('open') : v; n.classList.toggle('open', on); $('scrim').classList.toggle('on', on); }
 function go(p, keepTab) {
-  if (p === 'rekrut' && !keepTab && typeof RK !== 'undefined') RK.tab = '';    // from the menu: start on the dashboard (staff) / list (others)
+  if (p === 'rekrut' && !keepTab && typeof RK !== 'undefined') { RK.tab = ''; RK.batch = ''; }    // from the menu: the batch doors (v1.26)
   S.page = p; try { history.replaceState(null, '', '#' + p); } catch (e) {}
   renderNav(); toggleNav(false); window.scrollTo(0, 0);
   if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun' && p !== 'saya') p = S.page = 'rekrut';
-  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null, overhandle: typeof pOh === 'function' ? pOh : null, logo: pLogo };
+  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, rekmaster: typeof pRekMaster === 'function' ? pRekMaster : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null, overhandle: typeof pOh === 'function' ? pOh : null, logo: pLogo };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
 function refresh() {
@@ -370,7 +370,7 @@ function refresh() {
   if (typeof RK !== 'undefined') { RK.boot = null; RK.list = null; }
   if (typeof PM !== 'undefined') PM.d = null;
   if (typeof perluRefresh === 'function') perluRefresh();
-  go(S.page); toast('Data dimuat ulang.');
+  go(S.page, 1); toast('Data dimuat ulang.');
 }
 function loadInst() {
   if (S.inst) return Promise.resolve(S.inst);
@@ -679,7 +679,23 @@ function pAkun() {
 .rk-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
 .rk-tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:650;font-size:13.5px;cursor:pointer;color:var(--ink2)}
 .rk-tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.rk-bsel{display:flex;gap:8px;align-items:center}.rk-bsel select{width:auto;min-width:180px}
+.rk-ro #pmT,.rk-ro #pmW,.rk-ro #posE,.rk-ro .slot-act{display:none!important}
+.rk-back{display:inline-flex;align-items:center;gap:4px;border:0;background:none;color:var(--mut,#64748b);font:600 13px inherit;padding:2px 0;margin:0 0 6px;cursor:pointer}.rk-back:hover{color:var(--ink)}
+.rk-ph-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rk-lk{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;color:#1f3a5f}
+.rk-lock{display:flex;gap:10px;align-items:flex-start;background:#eef3fa;border:1px solid #c9d8ec;color:#1f3a5f;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-lock svg{flex:none;margin-top:2px}.rk-lock.soft{background:#fffaf0;border-color:#f0dcb0;color:#6b4f1d}.rk-lock .btn{margin-left:4px}
+.rk-mnote{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:1px solid #f0dcb0;color:#6b4f1d;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-mnote svg{flex:none;margin-top:2px}
+.b-done{background:#e5ecf6;color:#1f3a5f}
+.pw-ck{display:flex!important;gap:8px;align-items:center;font-weight:650;margin:4px 0 0!important;color:#6b4f1d}.pw-ck input{width:18px;height:18px;margin:0}
+.rk-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:6px}
+.rk-door{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--dc);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:box-shadow .15s,transform .15s}
+.rk-door:hover,.rk-door:focus-visible{box-shadow:0 8px 22px rgba(15,23,42,.10);transform:translateY(-1px);outline:none}
+.rk-door-h{display:flex;align-items:center;gap:8px}.rk-door-h .pw-ch{margin-left:auto;color:#94a3b8}
+.rk-door-n{font-size:17px;line-height:1.25;margin-top:4px}.rk-door-m{font-size:12.5px;color:var(--mut,#64748b)}
+.rk-door-s{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px;padding-top:10px;border-top:1px solid var(--line)}
+.rk-door-s span{display:flex;flex-direction:column;font-size:11px;color:var(--mut,#64748b);line-height:1.2}.rk-door-s b{font-size:18px;color:var(--ink)}
+.rk-door-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+@media(prefers-reduced-motion:reduce){.rk-door{transition:none}.rk-door:hover{transform:none}}
 .rk-kpi{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .rk-kpi .card{padding:12px 14px}.rk-kpi b{display:block;font-size:24px;line-height:1.1}.rk-kpi span{font-size:12px;color:var(--mut)}
 .rk-fun{display:grid;gap:7px}.rk-fun .r{display:grid;grid-template-columns:120px 1fr 44px;gap:10px;align-items:center;font-size:13px}
@@ -924,9 +940,13 @@ I.print = '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10
 I.qr = '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3"/>';
 I.star = '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>';
 I.x = '<path d="M6 6l12 12M18 6L6 18"/>';
-MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
+I.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
+I.lock = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+I.back = '<path d="M15 6l-6 6 6 6"/>';
+MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'rekmaster', t: 'Pengaturan Rekrutmen', ic: 'gear', c: '#8a6d3b', staff: 1 }, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
 MENU[0].items.push({ id: 'perlu', t: 'Need Action', ic: 'bell', c: '#c0392b', staff: 1 });
-var RK = { boot: null, batch: LS.get('rk.batch') || '', list: null, slots: [], tab: '', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'batch' };
+// v1.26: the menu opens the batch doors (RK.batch = ''); a batch has its own space; Pengaturan Rekrutmen is the shared master page.
+var RK = { boot: null, bootKey: null, batch: '', list: null, slots: [], tab: '', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'posisi' };
 var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 function tglId(s, day) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return s || ''; var d = new Date(s.slice(0, 10) + 'T00:00:00'); return (day ? HARI[d.getDay()] + ', ' : '') + d.getDate() + ' ' + BULAN[d.getMonth()] + ' ' + d.getFullYear(); }
 var TL = { I: 'Wawancara L&D', II: 'Wawancara User' }, TS = { I: 'W. L&D', II: 'W. User' };
@@ -941,39 +961,115 @@ function portalBase() { var u = (RK.boot && RK.boot.pengaturan.portal) || (locat
 function lamarUrl(kode) { return portalBase() + 'lamar/?b=' + encodeURIComponent(kode); }
 function jadwalUrl(tok) { return portalBase() + 'lamar/?t=' + encodeURIComponent(tok); }
 function rkBatch() { return (RK.boot.batch || []).filter(function (b) { return b.id === RK.batch; })[0] || null; }
+function rkBatchOf(id) { return ((RK.boot && RK.boot.batch) || []).filter(function (b) { return b.id === id; })[0] || null; }
+function rkROb(id) { var b = rkBatchOf(id); return !!(b && b.status === 'Selesai'); }     // finished batch: recruitment data read-only
+function rkRO() { return rkROb(RK.batch); }
+function rkSetBoot(b, key) { RK.boot = b; RK.bootKey = key; }
 function errBox(id, e) { var el = $(id); if (el) el.innerHTML = '<div class="msg err">' + esc(e.message || e) + '</div>'; }
 
 function pRekrut() {
+  if (!RK.batch) return rkPintu();
   $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
+  var key = RK.batch;
+  if (RK.bootKey !== key) { RK.boot = null; RK.list = null; }
   var ready = function () { return RK.boot && RK.list; };
-  var redraw = function () { if (S.page === 'rekrut' && ready() && !busyUi()) rkRender(); };
+  var redraw = function () { if (S.page === 'rekrut' && RK.batch === key && ready() && !busyUi()) rkRender(); };
   var fixBatch = function (b) {
-    if (!b.batch.some(function (x) { return x.id === RK.batch; })) { RK.batch = (b.batch.filter(function (x) { return x.status === 'Dibuka'; })[0] || b.batch[0] || {}).id || ''; LS.set('rk.batch', RK.batch); }
-    if (!rkStaff() && (RK.tab === 'atur' || RK.tab === 'ringkasan' || RK.tab === 'seleksi')) RK.tab = 'pelamar';
+    if (!b.batch.some(function (x) { return x.id === RK.batch; })) { RK.batch = ''; return false; }
+    if (!rkStaff() && (RK.tab === 'ringkasan' || RK.tab === 'seleksi')) RK.tab = 'pelamar';
+    return true;
   };
   var drawn = false;
-  // settings and applicant list are requested at the same time; the last known copy is shown at once
-  var pb = swr('rekBoot', {}, function (b) { RK.boot = b; fixBatch(b); if (drawn) redraw(); });   // cached copy arrives synchronously
-  var batch0 = RK.batch;
-  var pl = batch0 ? swr('rekList', { batch: batch0 }, function (d) { if (RK.batch !== batch0) return; RK.list = d.pelamar; RK.slots = d.slot; if (drawn) redraw(); }) : null;
+  // the batch's own boot (its frozen master when the batch is finished) and its applicant list, requested together
+  var pb = swr('rekBoot', { batch: key }, function (b) { if (RK.batch !== key) return; rkSetBoot(b, key); if (!fixBatch(b)) { if (S.page === 'rekrut') rkPintu(); return; } if (drawn) redraw(); });
+  var pl = swr('rekList', { batch: key }, function (d) { if (RK.batch !== key) return; RK.list = d.pelamar; RK.slots = d.slot; if (drawn) redraw(); });
   if (ready()) { drawn = true; rkRender(); }
-  pb.then(function () { return RK.batch !== batch0 || !pl ? rkLoad() : pl; })
-    .then(function () { if (!drawn) { drawn = true; rkRender(); } })
+  Promise.all([pb, pl]).then(function () { if (!drawn && RK.batch === key && ready()) { drawn = true; rkRender(); } })
     .catch(function (e) { if (!drawn) $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; else toast(e.message); });
+}
+function rkMasuk(id) { RK.batch = id; RK.tab = ''; RK.sel = {}; RK.list = null; window.scrollTo(0, 0); pRekrut(); }
+function rkKePintu() { RK.batch = ''; RK.sel = {}; window.scrollTo(0, 0); rkPintu(); }
+/* ---------- Batch doors (v1.26): one door per batch; the master settings live in their own menu ---------- */
+function rkPintu() {
+  if (S.page !== 'rekrut') return;
+  var drawn = false, draw = function () { if (S.page === 'rekrut' && !RK.batch && RK.boot && RK.bootKey === '' && !busyUi()) { drawn = true; rkPintuDraw(); } };
+  if (RK.bootKey === '' && RK.boot) draw(); else $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
+  swr('rekBoot', {}, function (b) { if (RK.batch) return; rkSetBoot(b, ''); draw(); })
+    .then(function () { if (!drawn) draw(); }).catch(function (e) { if (!drawn) $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; else toast(e.message); });
+}
+var RK_ST = { 'Dibuka': ['b-ok', '#0f8a46'], 'Ditutup': ['b-warn', '#b45309'], 'Draf': ['b-off', '#64748b'], 'Selesai': ['b-done', '#1f3a5f'] };
+function rkPintuDraw() {
+  var staff = rkStaff(), B = RK.boot.batch || [], st = RK.boot.stat || {};
+  var aktif = B.filter(function (b) { return b.status !== 'Selesai'; }), arsip = B.filter(function (b) { return b.status === 'Selesai'; });
+  var door = function (b) {
+    var x = st[b.id] || { pelamar: 0, baru: 0, wawancara: 0, diterima: 0 }, c = RK_ST[b.status] || RK_ST.Draf;
+    return '<div class="rk-door" role="button" tabindex="0" data-door="' + esc(b.id) + '" style="--dc:' + c[1] + '"><div class="rk-door-h"><span class="badge ' + c[0] + '">' + esc(b.status) + '</span>' +
+      (b.kunci ? '<span class="rk-lk" title="Master dikunci">' + ic('lock', 13) + 'Master ' + esc(tglId(b.kunci)) + '</span>' : '') + '<span class="pw-ch">' + ic('chev', 18) + '</span></div>' +
+      '<b class="rk-door-n">' + esc(b.nama) + '</b><span class="rk-door-m">' + esc(b.id) + (b.mulai ? ' · Magang ' + esc(tglId(b.mulai)) + ' – ' + esc(tglId(b.selesai)) : '') + '</span>' +
+      (b.dibuka || b.ditutup ? '<span class="rk-door-m">Pendaftaran ' + esc(b.dibuka ? tglId(b.dibuka) : '…') + ' – ' + esc(b.ditutup ? tglId(b.ditutup) : '…') + '</span>' : '') +
+      (staff ? '<div class="rk-door-s"><span><b>' + x.pelamar + '</b>pelamar</span><span><b>' + x.baru + '</b>perlu ditinjau</span><span><b>' + x.wawancara + '</b>wawancara</span><span><b>' + x.diterima + '</b>diterima</span></div>' : '') +
+      (staff ? '<div class="rk-door-a"><button class="btn sm" data-dlink="' + esc(b.kode) + '">' + ic('copy', 14) + 'Link</button><button class="btn sm" data-dqr="' + esc(b.kode) + '">' + ic('qr', 14) + 'QR</button><button class="btn sm" data-dedit="' + esc(b.id) + '">' + ic('edit', 14) + 'Edit</button></div>' : '') + '</div>';
+  };
+  $('main').innerHTML = header('Rekrutmen Magang', staff ? 'Satu pintu untuk setiap batch. Buka batch untuk Dashboard, Proses Seleksi, Pelamar, dan Jadwal-nya.' : 'Pilih batch untuk melihat kandidat Wawancara User departemen ' + esc(RK.boot.departemen.join(', ')) + '.',
+      staff ? '<div class="rk-ph-a"><button class="btn sm" onclick="go(\'rekmaster\')">' + ic('gear', 15) + 'Pengaturan Rekrutmen</button><button class="btn pri sm" onclick="batchForm()">' + ic('plus', 15) + 'Batch baru</button></div>' : '') +
+    (B.length ? '' : '<div class="card pad empty">' + (staff ? 'Belum ada batch. Buat batch pertama dengan tombol <b>Batch baru</b>.' : 'Belum ada batch rekrutmen.') + '</div>') +
+    (aktif.length ? '<div class="rk-doors">' + aktif.map(door).join('') + '</div>' : '') +
+    (arsip.length ? '<div class="pm-sec"><h3 class="pm-h2">Batch selesai</h3><small>Data rekrutmen terkunci; memakai salinan master saat batch diselesaikan</small></div><div class="rk-doors">' + arsip.map(door).join('') + '</div>' : '') +
+    (staff ? '<p class="hint rk-scope" style="margin-top:14px">' + ic('gear', 14) + ' <b>Pengaturan Rekrutmen</b> (Posisi, Aturan tatap muka, Template WA, Profil Papikostik, Pewawancara, Kriteria wawancara, Umum) adalah master untuk semua batch. Saat batch diubah menjadi <b>Selesai</b>, master-nya dibekukan, sehingga perubahan pengaturan sesudahnya tidak mengubah histori batch tersebut.</p>' : '');
+  document.querySelectorAll('[data-door]').forEach(function (d) {
+    d.onclick = function (e) { if (e.target.closest('button')) return; rkMasuk(d.dataset.door); };
+    d.onkeydown = function (e) { if (e.key === 'Enter') rkMasuk(d.dataset.door); };
+  });
+  document.querySelectorAll('[data-dlink]').forEach(function (b) { b.onclick = function () { copyTxt(lamarUrl(b.dataset.dlink)); }; });
+  document.querySelectorAll('[data-dqr]').forEach(function (b) { b.onclick = function () { rkQR(lamarUrl(b.dataset.dqr)); }; });
+  document.querySelectorAll('[data-dedit]').forEach(function (b) { b.onclick = function () { batchForm(b.dataset.dedit); }; });
+}
+/* ---------- Pengaturan Rekrutmen (master for every batch) ---------- */
+function pRekMaster() {
+  if (!rkStaff()) return go('rekrut');
+  RK.batch = '';
+  var drawn = false, draw = function () { if (S.page === 'rekmaster' && RK.boot && RK.bootKey === '' && !busyUi()) { drawn = true; rkMasterDraw(); } };
+  if (RK.bootKey === '' && RK.boot) draw(); else $('main').innerHTML = '<div class="loading"><span class="spin"></span></div>';
+  swr('rekBoot', {}, function (b) { rkSetBoot(b, ''); if (drawn && S.page === 'rekmaster' && !busyUi() && !document.querySelector('.modal')) rkMasterDraw(); else draw(); })
+    .then(function () { if (!drawn) draw(); }).catch(function (e) { if (!drawn) $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; else toast(e.message); });
+}
+function rkMasterDraw() {
+  var beku = (RK.boot.batch || []).filter(function (b) { return b.kunci; });
+  $('main').innerHTML = header('Pengaturan Rekrutmen', 'Master untuk semua batch rekrutmen Regular Internship: posisi dan rubriknya, aturan tatap muka, template WA, profil Papikostik, pewawancara, kriteria wawancara, dan pengaturan umum.',
+      '<button class="btn sm" onclick="go(\'rekrut\')">' + ic('brief', 15) + 'Ke batch rekrutmen</button>') +
+    '<div class="rk-mnote">' + ic('lock', 16) + '<div><b>Berlaku untuk batch yang belum dikunci.</b> ' + (beku.length ? 'Batch berikut memakai salinan master-nya sendiri dan tidak ikut berubah: ' + beku.map(function (b) { return '<b>' + esc(b.nama) + '</b> (' + esc(b.status) + ', dikunci ' + esc(tglId(b.kunci)) + ')'; }).join(', ') + '.' :
+      'Saat sebuah batch diubah menjadi <b>Selesai</b>, master-nya dibekukan, sehingga perubahan di sini sesudahnya tidak mengubah histori batch tersebut.') + '</div></div><div id="rkv"></div>';
+  rkAtur();
 }
 function rkLoad() { return call('rekList', { batch: RK.batch }).then(function (d) { RK.list = d.pelamar; RK.slots = d.slot; LC.set('rekList', { batch: RK.batch }, d); }); }
 function rkReload() { return rkLoad().then(rkRender); }
 function rkRender() {
-  if (S.page !== 'rekrut' || !RK.boot || !RK.list) return;
+  if (S.page !== 'rekrut' || !RK.boot || !RK.list || !RK.batch) return;
   var b = rkBatch(), staff = rkStaff();
-  if (!RK.tab || (!staff && (RK.tab === 'atur' || RK.tab === 'ringkasan' || RK.tab === 'seleksi'))) RK.tab = staff ? 'ringkasan' : 'pelamar';
-  var tabs = (staff ? [['ringkasan', 'Dashboard'], ['seleksi', 'Proses Seleksi']] : []).concat([['pelamar', 'Pelamar'], ['jadwal', 'Jadwal']]).concat(staff ? [['atur', 'Pengaturan']] : []);
-  var bsel = RK.boot.batch.length ? '<div class="rk-bsel"><select id="rkb" onchange="RK.batch=this.value;LS.set(\'rk.batch\',this.value);RK.sel={};rkReload()">' + RK.boot.batch.map(function (x) {
-    return '<option value="' + esc(x.id) + '"' + (x.id === RK.batch ? ' selected' : '') + '>' + esc(x.nama) + ' · ' + esc(x.status) + '</option>'; }).join('') + '</select></div>' : '';
-  $('main').innerHTML = header('Rekrutmen Magang', staff ? 'Dari lamaran sampai keputusan: seleksi, penjadwalan, wawancara digital, dan dashboard per batch.' : 'Kandidat Wawancara User untuk departemen ' + esc(RK.boot.departemen.join(', ')) + '.', bsel) +
-    '<div class="rk-tabs">' + tabs.map(function (t) { return '<button class="rk-tab' + (RK.tab === t[0] ? ' on' : '') + '" onclick="RK.tab=\'' + t[0] + '\';rkRender()">' + t[1] + '</button>'; }).join('') + '</div><div id="rkv"></div>';
-  if (!RK.boot.batch.length && RK.tab !== 'atur') { $('rkv').innerHTML = '<div class="card pad empty">' + (staff ? 'Belum ada batch. Buat batch pertama di <b>Pengaturan → Batch</b>.<br><br><button class="btn pri" onclick="RK.tab=\'atur\';RK.atur=\'batch\';rkRender()">Buat batch</button>' : 'Belum ada batch rekrutmen.') + '</div>'; return; }
-  ({ ringkasan: rkRingkasan, seleksi: rkSeleksi, pelamar: rkPelamar, jadwal: rkJadwal, atur: rkAtur })[RK.tab]();
+  if (!b) return rkKePintu();
+  if (!RK.tab || (!staff && (RK.tab === 'ringkasan' || RK.tab === 'seleksi'))) RK.tab = staff ? 'ringkasan' : 'pelamar';
+  var tabs = (staff ? [['ringkasan', 'Dashboard'], ['seleksi', 'Proses Seleksi']] : []).concat([['pelamar', 'Pelamar'], ['jadwal', 'Jadwal']]);
+  var c = RK_ST[b.status] || RK_ST.Draf, ro = b.status === 'Selesai';
+  var info = '<span class="badge ' + c[0] + '">' + esc(b.status) + '</span>' + (b.mulai ? ' Magang ' + esc(tglId(b.mulai)) + ' – ' + esc(tglId(b.selesai)) : '') +
+    (b.kunci ? ' · <span class="rk-lk">' + ic('lock', 13) + 'Master dikunci ' + esc(tglId(b.kunci)) + '</span>' : staff ? ' · mengikuti Pengaturan Rekrutmen terbaru' : '');
+  var right = '<div class="rk-ph-a">' + (staff ? '<button class="btn sm" onclick="batchForm(\'' + esc(b.id) + '\')">' + ic('edit', 15) + 'Edit batch</button>' : '') + '</div>';
+  $('main').innerHTML = '<button class="rk-back" onclick="rkKePintu()">' + ic('back', 16) + 'Semua batch</button>' + header(b.nama, info, right) +
+    (ro ? '<div class="rk-lock">' + ic('lock', 18) + '<div><b>Batch ini sudah Selesai.</b> Data rekrutmen (pelamar, tahap, jadwal, nilai, kebutuhan, poster) terkunci dan hanya bisa dilihat. Status intern yang sedang magang (bergabung, mundur, lulus, pengganti) tetap bisa diperbarui di <b>Dashboard → Input data manual</b>.' +
+      ' Batch ini memakai salinan master per ' + esc(tglId(b.kunci)) + ', sehingga perubahan Pengaturan Rekrutmen sesudahnya tidak mengubah historinya.</div></div>' :
+      b.kunci && staff ? '<div class="rk-lock soft">' + ic('lock', 18) + '<div>Batch ini dibuka kembali dan tetap memakai <b>salinan master per ' + esc(tglId(b.kunci)) + '</b>. Perubahan di Pengaturan Rekrutmen tidak berlaku untuk batch ini.' +
+      (S.me.role === 'Admin' ? ' <button class="btn sm" id="rkMP">Perbarui dari master terbaru</button>' : ' Hanya Admin yang dapat memperbaruinya dari master terbaru.') + '</div></div>' : '') +
+    '<div class="rk-tabs">' + tabs.map(function (t) { return '<button class="rk-tab' + (RK.tab === t[0] ? ' on' : '') + '" onclick="RK.tab=\'' + t[0] + '\';rkRender()">' + t[1] + '</button>'; }).join('') + '</div><div id="rkv"' + (ro ? ' class="rk-ro"' : '') + '></div>';
+  if ($('rkMP')) $('rkMP').onclick = function () { rkMasterPerbarui(b); };
+  ({ ringkasan: rkRingkasan, seleksi: rkSeleksi, pelamar: rkPelamar, jadwal: rkJadwal })[RK.tab]();
+}
+function rkMasterPerbarui(b) {
+  modal('<h3>Perbarui master ' + esc(b.nama) + '?</h3><p>Salinan master per ' + esc(tglId(b.kunci)) + ' akan diganti dengan Pengaturan Rekrutmen saat ini (posisi dan rubrik, aturan tatap muka, template WA, profil Papikostik, pewawancara, kriteria wawancara, umum).</p>' +
+    '<div class="pw-warn"><b>Histori batch ini akan mengikuti master terbaru.</b><span>Rubrik yang dibaca pelamar, kriteria penilaian, dan profil Papikostik batch ini berubah sesuai pengaturan sekarang. Salinan lama tidak bisa dikembalikan.</span></div>' +
+    '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="mpOk">Ya, perbarui</button></div>');
+  $('mpOk').onclick = function () {
+    var x = this; busy(x, true);
+    call('rekMasterPerbarui', { batch: b.id }).then(function (bb) { closeModal(); rkSetBoot(bb, b.id); toast('Master ' + b.nama + ' diperbarui.'); rkReload(); }).catch(function (e) { busy(x, false); toast(e.message); });
+  };
 }
 
 /* ---------- Ringkasan (dashboard) ---------- */
@@ -1181,6 +1277,7 @@ function rkSelAll() { rkFiltered().forEach(function (c) { RK.sel[c.id] = 1; }); 
 function rkSelIds() { return Object.keys(RK.sel).filter(function (id) { return RK.list.some(function (c) { return c.id === id; }); }); }
 function rkBulkBar() {
   var ids = rkSelIds(), el = $('rbulk'); if (!el) return;
+  if (ids.length && rkRO()) { el.innerHTML = '<div class="rk-bulk"><b>' + ids.length + ' dipilih</b><span class="hint" style="margin:0">Batch Selesai: tahap & jadwal terkunci</span><button class="btn sm" onclick="rkCV(rkSelIds())">' + ic('print', 15) + 'CV</button><span style="flex:1"></span><button class="btn sm" onclick="RK.sel={};rkList()">Batal</button></div>'; return; }
   el.innerHTML = ids.length ? '<div class="rk-bulk"><b>' + ids.length + ' dipilih</b><select id="rbt"><option value="">Ubah tahap…</option>' + RK.boot.tahap.map(function (t) { return '<option>' + t + '</option>'; }).join('') + '</select>' +
     '<button class="btn sm" onclick="rkAuto(\'I\')">Jadwalkan W. L&amp;D</button><button class="btn sm" onclick="rkAuto(\'II\')">Jadwalkan W. User</button><button class="btn sm" onclick="rkWaQueue()">' + ic('wa', 15) + 'Antrian WA</button>' +
     '<button class="btn sm" onclick="rkCV(rkSelIds())">' + ic('print', 15) + 'CV</button><span style="flex:1"></span><button class="btn sm" onclick="RK.sel={};rkList()">Batal</button></div>' : '';
@@ -1261,9 +1358,9 @@ function rkPwWa(sid) {
   bk.sort(function (a, b) { return a.j.jam.localeCompare(b.j.jam); });
   var all = (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false; });
   var pws = s.pewawancaraId ? all.filter(function (p) { return p.id === s.pewawancaraId; }) : all.filter(function (p) { return s.tahap === 'I' ? p.tahap === 'I' : p.tahap === 'II' && p.departemen === s.departemen && (!p.posisi || !s.posisi || p.posisi === s.posisi); });
-  if (!pws.length) return modal('<h3>Belum ada pewawancara</h3><p>Slot ini belum punya pewawancara terdaftar. Tambahkan di <b>Pengaturan → Pewawancara</b>, lalu pilih pada slot.</p><div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>');
+  if (!pws.length) return modal('<h3>Belum ada pewawancara</h3><p>Slot ini belum punya pewawancara terdaftar. Tambahkan di <b>Pengaturan Rekrutmen → Pewawancara</b>, lalu pilih pada slot.</p><div class="mfoot"><span class="sp"></span><button class="btn pri" onclick="closeModal()">Tutup</button></div>');
   var tpls = RK.boot.template.filter(function (t) { return /_PW$/.test(t.kode) && t.kode !== 'KOORDINASI_PW'; });
-  if (!tpls.length) return toast('Template pengingat pewawancara belum ada (Pengaturan → Template WA).');
+  if (!tpls.length) return toast('Template pengingat pewawancara belum ada (Pengaturan Rekrutmen → Template WA).');
   var b0 = RK.boot.batch.filter(function (x) { return x.id === s.batch; })[0] || {};
   var online = s.mode !== 'Tatap muka', link = (bk.filter(function (x) { return /^https?:/.test(x.j.lokasi || ''); })[0] || {}).j;
   var fill = function (isi, p) {
@@ -1281,7 +1378,7 @@ function rkPwWa(sid) {
   var redo = function () {
     var p = pws[+$('pwx').value], t = $('pwt') ? rkTpl($('pwt').value) : tpls[0];
     $('pwm').value = fill(t.isi, p);
-    $('pwn2').innerHTML = p.wa ? '' : '<div class="msg err" style="margin-top:10px">Nomor WhatsApp ' + esc(p.nama) + ' belum diisi. Lengkapi di Pengaturan → Pewawancara.</div>';
+    $('pwn2').innerHTML = p.wa ? '' : '<div class="msg err" style="margin-top:10px">Nomor WhatsApp ' + esc(p.nama) + ' belum diisi. Lengkapi di Pengaturan Rekrutmen → Pewawancara.</div>';
     $('pwgo').disabled = !p.wa;
   };
   $('pwx').onchange = redo; if ($('pwt')) $('pwt').onchange = redo; redo();
@@ -1341,7 +1438,7 @@ function pSaya() {
 }
 function rkSayaHtml(d) {
   var S0 = d.sesi || [], today = hariIni();
-  if (!d.pewawancara.length) return '<div class="card pad empty">Akun Anda belum terhubung dengan data pewawancara. Minta admin menghubungkannya di <b>Rekrutmen Magang → Pengaturan → Pewawancara</b> (kolom Akun portal).</div>';
+  if (!d.pewawancara.length) return '<div class="card pad empty">Akun Anda belum terhubung dengan data pewawancara. Minta admin menghubungkannya di <b>Rekrutmen Magang → Pengaturan Rekrutmen → Pewawancara</b> (kolom Akun portal).</div>';
   if (!S0.length) return '<div class="card pad empty">Belum ada wawancara yang dijadwalkan untuk Anda.</div>';
   var nKand = 0, belum = 0;
   S0.forEach(function (s) { s.kandidat.forEach(function (c) { if (s.lewat) return; nKand++; if (!c.dinilai.some(function (n) { return n.pewawancara === d.saya; })) belum++; }); });
@@ -1367,7 +1464,7 @@ function rkSayaHtml(d) {
     (past.length ? '<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:650;color:var(--navy2)">Wawancara yang sudah lewat (' + past.length + ' sesi)</summary>' + past.map(card).join('') + '</details>' : '');
 }
 function pwKirimLink(p) {
-  var t = rkTpl('AKSES_PW'); if (!t) return toast('Template AKSES_PW belum ada (Pengaturan → Template WA).');
+  var t = rkTpl('AKSES_PW'); if (!t) return toast('Template AKSES_PW belum ada (Pengaturan Rekrutmen → Template WA).');
   if (!p.wa) return toast('Nomor WhatsApp ' + p.nama + ' belum diisi.');
   var map = { salam: rkSalam(), sapaan: rkSapaan(p), nama_pw: p.nama, link_portal: pwLinkUrl(p.token) };
   window.open('https://wa.me/' + p.wa + '?text=' + encodeURIComponent(String(t.isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; })), '_blank', 'noopener');
@@ -1411,7 +1508,7 @@ function perluHtml(d) {
         '<div class="na-pw"><small>Hubungi pewawancara:</small>' + (g.pewawancara.length ? g.pewawancara.map(function (p, pi) {
           return '<button class="btn sm" data-koor="' + gi + ':' + pi + '"' + (p.wa ? '' : ' disabled title="Nomor WA belum diisi"') + '>' + ic('wa', 14) + '<span>' + esc(rkSapaan(p) + ' ' + (p.nama.split(' ').filter(function (w) { return w.replace(/\./g, '').length > 2; })[0] || p.nama)) + (p.posisi ? ' · ' + esc(p.posisi) : '') + (p.wa ? ' (' + p.kandidat.length + ')' : ' · WA belum diisi') + '</span></button>';
         }).join('') : '') +
-        (g.tanpaPw.length ? '<div class="msg err" style="margin:6px 0 0;width:100%">Belum ada pewawancara aktif untuk: ' + g.tanpaPw.map(esc).join(', ') + '. <a href="javascript:void 0" data-addpw="' + esc(g.departemen) + '">Tambahkan di Pengaturan → Pewawancara</a>.</div>' : '') + '</div></div>';
+        (g.tanpaPw.length ? '<div class="msg err" style="margin:6px 0 0;width:100%">Belum ada pewawancara aktif untuk: ' + g.tanpaPw.map(esc).join(', ') + '. <a href="javascript:void 0" data-addpw="' + esc(g.departemen) + '">Tambahkan di Pengaturan Rekrutmen → Pewawancara</a>.</div>' : '') + '</div></div>';
     }).join(''), '#c0392b');
   if (d.n.belumNilai) h += naSec(d.n.belumNilai, 'Wawancara selesai, belum dinilai', 'Waktu wawancara sudah lewat tetapi lembar penilaian belum diisi. Ingatkan pewawancara atau isi bila Anda pewawancaranya.',
     d.belumNilai.map(function (c) { return naRow(c, '<span class="badge b-warn">' + esc(c.label) + '</span>', esc(tglId(c.tanggal, true)) + ' ' + esc(c.jam) + (c.pewawancara ? ' · ' + esc(c.pewawancara) : '')); }).join(''), '#b45309');
@@ -1431,7 +1528,7 @@ function perluHtml(d) {
 function perluBind(d) {
   document.querySelectorAll('#na [data-open]').forEach(function (b) { b.onclick = function () { RK.batch = b.dataset.batch; rkOpen(b.dataset.open); }; });
   document.querySelectorAll('#na [data-baru]').forEach(function (b) { b.onclick = function () { RK.batch = b.dataset.baru; LS.set('rk.batch', RK.batch); RK.tab = 'pelamar'; RK.f.tahap = 'Baru'; RK.list = null; go('rekrut', 1); }; });
-  document.querySelectorAll('#na [data-addpw]').forEach(function (b) { b.onclick = function () { RK.tab = 'atur'; RK.atur = 'pewawancara'; PW.f = b.dataset.addpw; go('rekrut', 1); }; });
+  document.querySelectorAll('#na [data-addpw]').forEach(function (b) { b.onclick = function () { RK.atur = 'pewawancara'; PW.f = b.dataset.addpw; go('rekmaster'); }; });
   document.querySelectorAll('#na [data-slot]').forEach(function (b) {
     b.onclick = function () {
       var g = d.w2[+b.dataset.slot]; RK.batch = g.kandidat[0].batch;
@@ -1444,7 +1541,7 @@ function perluBind(d) {
   document.querySelectorAll('#na [data-koor]').forEach(function (b) {
     b.onclick = function () {
       var ij = b.dataset.koor.split(':'), g = d.w2[+ij[0]], p = g.pewawancara[+ij[1]], t = rkTpl('KOORDINASI_PW');
-      if (!t) return toast('Template KOORDINASI_PW belum ada (Pengaturan → Template WA).');
+      if (!t) return toast('Template KOORDINASI_PW belum ada (Pengaturan Rekrutmen → Template WA).');
       var cs = g.kandidat.filter(function (c) { return p.kandidat.indexOf(c.id) >= 0; });
       var map = { salam: rkSalam(), sapaan: rkSapaan(p), nama_pw: p.nama, departemen: g.departemen, jumlah: cs.length,
         daftar_kandidat: cs.map(function (c, i) { return (i + 1) + '. ' + c.nama + ' (' + c.posisi + ')' + (c.nilaiL !== '' ? ' · L&D ' + c.nilaiL + (c.rekL ? ' ' + c.rekL : '') : '') + ' · ' + c.mode.toLowerCase(); }).join('\n') };
@@ -2115,6 +2212,13 @@ function rkProfile(c) {
   if (staff) h += sec('Catatan internal L&D', '<textarea id="pcat" placeholder="Catatan untuk tim (tidak terlihat oleh pelamar)">' + esc(c.catatan) + '</textarea><button class="btn sm" style="margin-top:8px" id="pcs">Simpan catatan</button>' +
     (S.me.role === 'Admin' ? '<p class="hint" style="margin-top:16px">Hapus permanen (atas permintaan pelamar sesuai UU PDP atau data salah): <button class="btn sm danger" id="pdel">Hapus pelamar</button></p>' : ''), 'edit');
   $('rkpb').innerHTML = h;
+  if (rkROb(c.batch)) {                     // finished batch: the profile stays readable, every recruitment action is locked
+    $('rkpb').insertAdjacentHTML('afterbegin', '<div class="rk-lock">' + ic('lock', 18) + '<div><b>' + esc((rkBatchOf(c.batch) || {}).nama || c.batch) + ' sudah Selesai.</b> Profil ini hanya bisa dilihat: tahap, jalur, jadwal, nilai, dan catatan terkunci.</div></div>');
+    $('rkpb').querySelectorAll('select, textarea, input, button[data-t], #pcs').forEach(function (e) { e.disabled = true; });
+    $('rkpb').querySelectorAll('button').forEach(function (e) { if (/rkManual|rkBuka/.test(e.getAttribute('onclick') || '')) e.remove(); });
+    if ($('pdel')) $('pdel').disabled = false;                                   // UU PDP: deletion on request stays possible
+    rkBindNilai(c); return;
+  }
   if ($('pjl')) $('pjl').onchange = function () { var j = this.value; call('rekJalur', { id: c.id, jalur: j }).then(function () { c.jalur = j; RK.dirty = true; toast('Jalur: ' + (j === 'Regular' ? 'Regular Internship' : 'MagangHub')); }).catch(function (e) { toast(e.message); }); };
   if ($('pt')) $('pt').onchange = function () { var t = this.value; call('rekTahap', { ids: [c.id], tahap: t }).then(function () { c.tahap = t; RK.dirty = true; toast('Tahap: ' + t); rkProfile(c); }).catch(function (e) { toast(e.message); }); };
   if ($('pcs')) $('pcs').onclick = function () { var b = this; busy(b, true); call('rekCatatan', { id: c.id, catatan: $('pcat').value }).then(function () { busy(b, false); toast('Catatan disimpan.'); RK.dirty = true; }).catch(function (e) { busy(b, false); toast(e.message); }); };
@@ -2306,9 +2410,9 @@ function rkJadwal() {
   var booked = {}; RK.list.forEach(function (c) { (c.jadwal || []).forEach(function (j) { if (j.status === 'Batal') return; (booked[j.slot.split('@')[0]] = booked[j.slot.split('@')[0]] || []).push({ c: c, j: j }); }); });
   var today = new Date().toISOString().slice(0, 10);
   var h = '<div class="card pad" style="margin-bottom:14px"><b>Ketersediaan pewawancara (slot)</b><p class="hint">' + (staff ? '<b>Wawancara L&amp;D</b> selalu online, bisa <b>pribadi</b> (1 kandidat) atau <b>panel</b> (beberapa kandidat dalam satu link). <b>Wawancara User</b> per departemen: tatap muka untuk domisili dekat, online untuk yang jauh.' : 'Atur slot Wawancara User departemen Anda.') + ' Kandidat dibagi ke slot lewat <b>Jadwalkan</b> di tab Pelamar.</p>' +
-    '<button class="btn pri sm" onclick="rkSlotForm()">' + ic('plus', 15) + 'Tambah slot</button>' +
-    (staff ? ' <button class="btn sm" onclick="rkMeet()">Lengkapi link Meet</button>' : '') +
-    '<p class="hint" style="margin-top:10px">' + (RK.boot.meet && RK.boot.meet.ok ? '✓ Google Meet tersambung. Setiap wawancara online mendapat link Meet; peserta panel berbagi satu link.' : '⚠ Google Meet belum tersambung. Cek di Pengaturan → Pewawancara.') + '</p></div>';
+    (rkRO() ? '<span class="badge b-done">' + ic('lock', 12) + ' Batch Selesai: slot dan jadwal terkunci</span>' : '<button class="btn pri sm" onclick="rkSlotForm()">' + ic('plus', 15) + 'Tambah slot</button>' +
+    (staff ? ' <button class="btn sm" onclick="rkMeet()">Lengkapi link Meet</button>' : '')) +
+    '<p class="hint" style="margin-top:10px">' + (RK.boot.meet && RK.boot.meet.ok ? '✓ Google Meet tersambung. Setiap wawancara online mendapat link Meet; peserta panel berbagi satu link.' : '⚠ Google Meet belum tersambung. Cek di Pengaturan Rekrutmen → Pewawancara.') + '</p></div>';
   h += slots.length ? slots.map(function (s) {
     var bk = (booked[s.id] || []).sort(function (x, y) { return x.j.jam.localeCompare(y.j.jam); }), panel = s.format === 'Panel';
     var sesi = Math.floor((hm(s.selesai) - hm(s.mulai)) / s.durasi), cap = sesi * s.kapasitas;
@@ -2377,7 +2481,7 @@ function rkSlotForm(id, preset) {
         '<label>Departemen</label><div class="pw-pick" id="sdp">' + deps.map(function (d) { return '<button data-d="' + esc(d) + '"' + (d === x.departemen ? ' class="on"' : '') + (used ? ' disabled' : '') + '>' + esc(d) + '</button>'; }).join('') + '</div>' +
         '<label>Mode</label><div class="pw-seg" id="smo">' + ['Tatap muka', 'Online'].map(function (m) { return '<button data-m="' + m + '"' + (x.mode === m ? ' class="on"' : '') + '><b>' + m + '</b><small>' + (m === 'Online' ? 'Google Meet' : 'Di hotel') + '</small></button>'; }).join('') + '</div>') +
       '<label>Pewawancara</label>' + (L.length ? '<div class="pw-opts">' + L.map(function (p) { return '<button data-p="' + esc(p.id) + '" class="pw-o' + (p.id === x.pewawancaraId ? ' on' : '') + '"><span class="pav sm">' + esc(initials(p.nama)) + '</span><span class="t"><b>' + esc(p.nama) + '</b><small>' + esc(x.tahap === 'I' ? p.email : (p.posisi || 'Semua posisi') + ' · ' + p.email) + '</small></span><span class="ck">' + ic('check', 16) + '</span></button>'; }).join('') + '</div>' :
-        '<div class="msg info" style="margin:0">' + (x.tahap === 'II' && !x.departemen ? 'Pilih departemen dulu.' : 'Belum ada pewawancara ' + (x.tahap === 'I' ? 'Wawancara L&amp;D' : esc(x.departemen)) + ' yang aktif.' + (staff ? ' <a href="javascript:void 0" id="sgo">Tambahkan di Pengaturan → Pewawancara</a>.' : ' Minta L&amp;D menambahkannya.')) + '</div>') +
+        '<div class="msg info" style="margin:0">' + (x.tahap === 'II' && !x.departemen ? 'Pilih departemen dulu.' : 'Belum ada pewawancara ' + (x.tahap === 'I' ? 'Wawancara L&amp;D' : esc(x.departemen)) + ' yang aktif.' + (staff ? ' <a href="javascript:void 0" id="sgo">Tambahkan di Pengaturan Rekrutmen → Pewawancara</a>.' : ' Minta L&amp;D menambahkannya.')) + '</div>') +
       '<label for="sd">Tanggal</label><input id="sd" type="date" min="' + hariIni() + '" value="' + esc(x.tanggal || '') + '"' + (used ? ' disabled' : '') + '>' +
       '<div class="hint" id="sdh" style="margin-top:6px">' + (x.tanggal === hariIni() ? 'Slot hari ini hanya bisa diisi lewat penjadwalan oleh admin, dan hanya jam yang belum lewat.' : '') + '</div>' +
       '<label for="sa">Jam mulai</label><input id="sa" type="time" value="' + esc(x.mulai) + '"' + (used ? ' disabled' : '') + '>' +
@@ -2412,7 +2516,7 @@ function rkSlotForm(id, preset) {
     if (panel && $('sdu')) $('sdu').onchange = function () { keep(); draw(); };
     if ($('syes')) $('syes').onclick = function () { keep(); yakin = true; draw(); };
     if ($('sno')) $('sno').onclick = function () { keep(); setKap(4); draw(); };
-    if ($('sgo')) $('sgo').onclick = function () { closeModal(); RK.tab = 'atur'; RK.atur = 'pewawancara'; PW.f = x.tahap === 'I' ? 'I' : (x.departemen || 'semua'); rkRender(); };
+    if ($('sgo')) $('sgo').onclick = function () { closeModal(); RK.atur = 'pewawancara'; PW.f = x.tahap === 'I' ? 'I' : (x.departemen || 'semua'); go('rekmaster'); };
     $('ss').onclick = function () {
       keep();
       var h = hitung();
@@ -2433,16 +2537,12 @@ function rkSlotDel(id) { if (!confirm('Hapus slot ini?')) return; call('rekSlotH
 
 /* ---------- Pengaturan ---------- */
 function rkAtur() {
-  var subs = [['batch', 'Batch'], ['posisi', 'Posisi'], ['wilayah', 'Aturan tatap muka'], ['template', 'Template WA'], ['profil', 'Profil Papikostik'], ['pewawancara', 'Pewawancara'], ['kriteria', 'Kriteria wawancara'], ['umum', 'Umum']];
+  var subs = [['posisi', 'Posisi'], ['wilayah', 'Aturan tatap muka'], ['template', 'Template WA'], ['profil', 'Profil Papikostik'], ['pewawancara', 'Pewawancara'], ['kriteria', 'Kriteria wawancara'], ['umum', 'Umum']];
+  if (!subs.some(function (x) { return x[0] === RK.atur; })) RK.atur = 'posisi';
   $('rkv').innerHTML = '<div class="rk-subnav">' + subs.map(function (s) { return '<button class="btn sm' + (RK.atur === s[0] ? ' pri' : '') + '" onclick="RK.atur=\'' + s[0] + '\';rkAtur()">' + s[1] + '</button>'; }).join('') + '</div><p class="hint rk-scope">Pengaturan ini khusus <b>rekrutmen Regular Internship</b> lewat portal (formulir pendaftaran, seleksi, wawancara). Rekrutmen MagangHub berjalan di platform pemerintah; hasilnya dicatat di <b>Dashboard → Input data manual</b> dengan jalur MagangHub.</p><div id="rka"></div>';
-  ({ batch: atBatch, posisi: atPosisi, wilayah: atWilayah, template: atTemplate, profil: atProfil, pewawancara: atPewawancara, kriteria: atKriteria, umum: atUmum })[RK.atur]();
+  ({ posisi: atPosisi, wilayah: atWilayah, template: atTemplate, profil: atProfil, pewawancara: atPewawancara, kriteria: atKriteria, umum: atUmum })[RK.atur]();
 }
 function saveBoot(p) { return p.then(function (b) { RK.boot = b; toast('Tersimpan.'); return b; }); }
-function atBatch() {
-  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><button class="btn pri sm" onclick="batchForm()">' + ic('plus', 15) + 'Batch baru</button><p class="hint">Status <b>Dibuka</b> mengaktifkan link pendaftaran. Saat batch berstatus <b>Selesai</b>, data pelamar yang tidak diterima dihapus otomatis setelah ' + esc(RK.boot.pengaturan.retensi) + ' bulan.</p></div>' +
-    RK.boot.batch.map(function (b) { return '<div class="card pad" style="margin-bottom:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1"><b>' + esc(b.nama) + '</b> <span class="badge ' + (b.status === 'Dibuka' ? 'b-ok' : 'b-off') + '">' + esc(b.status) + '</span><br><span class="hint">' + esc(b.id) + ' · ' + esc(tglId(b.mulai)) + ' – ' + esc(tglId(b.selesai)) + ' · Papikostik + Bahasa Inggris wajib' + (b.ditutup ? ' · tutup ' + esc(tglId(b.ditutup)) : '') + '</span></div>' +
-      '<button class="btn sm" onclick="copyTxt(\'' + esc(lamarUrl(b.kode)) + '\')">' + ic('copy', 14) + 'Link</button><button class="btn sm" onclick="rkQR(\'' + esc(lamarUrl(b.kode)) + '\')">' + ic('qr', 14) + 'QR</button><button class="btn sm" onclick="batchForm(\'' + esc(b.id) + '\')">Edit</button></div>'; }).join('');
-}
 function batchForm(id) {
   var b = id ? RK.boot.batch.filter(function (x) { return x.id === id; })[0] : { status: 'Draf', papi: true, durasi: [] };
   modal('<h3>' + (id ? 'Edit batch' : 'Batch baru') + '</h3><div class="mrow"><div><label>Kode</label><input id="bi" value="' + esc(b.id || '') + '"' + (id ? ' disabled' : '') + ' placeholder="B14" autocapitalize="characters"></div><div><label>Status</label>' + sel('bs', ['Draf', 'Dibuka', 'Ditutup', 'Selesai'], b.status) + '</div></div>' +
@@ -2451,12 +2551,16 @@ function batchForm(id) {
     '<label>Pilihan durasi (satu per baris)</label><textarea id="bd" placeholder="6 bulan (13/01/2027 - 12/07/2027)">' + esc(b.durasi.join('\n')) + '</textarea>' +
     '<div class="mrow"><div><label>Pendaftaran dibuka</label><input id="bo" type="date" value="' + esc(b.dibuka || '') + '"></div><div><label>Pendaftaran ditutup</label><input id="bc" type="date" value="' + esc(b.ditutup || '') + '"></div></div>' +
     '<p class="hint">Tes Papikostik dan tes Bahasa Inggris wajib untuk semua pelamar.</p>' +
-    '<label>Catatan</label><input id="bt" value="' + esc(b.catatan || '') + '"><div id="be"></div>' +
+    '<label>Catatan</label><input id="bt" value="' + esc(b.catatan || '') + '">' +
+    (b.status !== 'Selesai' ? '<div class="pw-warn" id="bsw" style="display:none;margin-top:12px"><b>Selesaikan batch ini?</b><span>Master batch (posisi dan rubrik, kriteria, template, profil Papikostik, pewawancara, umum) akan dibekukan, dan data rekrutmennya menjadi baca-saja. Status intern di Dashboard tetap bisa diperbarui.</span>' +
+      '<label class="pw-ck"><input type="checkbox" id="byk"> Ya, selesaikan dan kunci batch ini</label></div>' : '') + '<div id="be"></div>' +
     '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="bsv">Simpan</button></div>');
+  if ($('bsw')) $('bs').onchange = function () { $('bsw').style.display = this.value === 'Selesai' ? '' : 'none'; };
   $('bsv').onclick = function () {
     var x = this; busy(x, true);
-    saveBoot(call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, durasi: $('bd').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } }))
-      .then(function () { closeModal(); if (!id) RK.batch = $('bi') ? $('bi').value.toUpperCase() : RK.batch; rkReload(); }).catch(function (e) { busy(x, false); errBox('be', e); });
+    if ($('bs').value === 'Selesai' && b.status !== 'Selesai' && !($('byk') && $('byk').checked)) { busy(x, false); $('bsw').style.display = ''; $('bsw').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, durasi: $('bd').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } })
+      .then(function (bb) { closeModal(); toast(id ? 'Batch disimpan.' : 'Batch dibuat.'); RK.boot = null; RK.bootKey = null; LC.clear(); if (RK.batch && S.page === 'rekrut') pRekrut(); else rkPintu(); }).catch(function (e) { busy(x, false); errBox('be', e); });
   };
 }
 function rbMd(t) {   // same markup as the applicant page (Lamar.html md)
@@ -2751,7 +2855,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '4f722d36bf';
+window.WEB_VER = 'ef4143dde1';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
