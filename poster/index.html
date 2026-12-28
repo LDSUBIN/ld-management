@@ -67,9 +67,10 @@ h3{font-size:18.5px;font-weight:800;letter-spacing:-.015em;color:var(--navy);mar
 h3 small{font-size:12.5px;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:8px}
 .hire{flex:1;min-height:0;overflow:hidden}.hire .deps{margin-right:0}
 .flow{transform-origin:0 0}
-/* v1.27.1: two INDEPENDENT columns (balanced flow), so a short department never leaves a gap beside a tall one */
-.deps{display:flex;flex-direction:column;gap:6px}.deps.two,.deps.dense{display:block;column-count:2;column-gap:22px}
-.deps.two .dep{margin-bottom:7px}.deps .dep,.deps .dl{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+/* v1.27.2: two INDEPENDENT columns, departments assigned by balanceCols() so both columns end at (nearly) the same height —
+   a short department never leaves a gap beside a tall one, and a department is never split */
+.deps{display:flex;flex-direction:column;gap:6px}.deps.two,.deps.dense{display:grid;grid-template-columns:1fr 1fr;column-gap:22px;align-items:start}
+.deps .col{display:flex;flex-direction:column;gap:7px;min-width:0}.deps.dense .col{gap:0}
 .dep{display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px;align-items:start}.deps.two .dep{grid-template-columns:104px minmax(0,1fr)}
 .dep>b{font-size:12px;font-weight:800;color:var(--ink);line-height:1.2;padding-top:4px}.dep>span.cs{display:flex;flex-wrap:wrap;gap:4px}
 .chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:var(--mist);color:var(--navy);font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
@@ -166,12 +167,13 @@ function lines(t) { return String(t || '').split('\n').map(function (l) { return
 function deps(D) {
   if (!D.length) return '<p class="none">All positions for this batch have been filled. Thank you for your interest — see you in the next batch!</p>';
   var n = D.reduce(function (s, d) { return s + d.posisi.length; }, 0);
-  if (n > 16) return '<div class="deps dense">' + D.map(function (d) {          // many openings: compact text rows (start of a new batch)
+  if (n > 16) return '<div class="deps dense"><div class="col">' + D.map(function (d) {          // many openings: compact text rows (start of a new batch)
     return '<div class="dl"><b>' + esc(d.nama) + '</b><span class="pk">' + d.posisi.map(function (p) { return '<span class="pn">' + esc(p.label) + (p.kurang ? ' <em>' + p.kurang + '</em>' : '') + '</span>'; }).join(' ') + '</span></div>';
-  }).join('') + '</div>';
-  return '<div class="deps' + (D.length > 4 || n > 10 ? ' two' : '') + '">' + D.map(function (d) {
+  }).join('') + '</div><div class="col"></div></div>';
+  var two = D.length > 4 || n > 10;
+  return '<div class="deps' + (two ? ' two' : '') + '">' + (two ? '<div class="col">' : '') + D.map(function (d) {
     return '<div class="dep"><b>' + esc(d.nama) + '</b><span class="cs">' + d.posisi.map(function (p) { return '<span class="chip">' + esc(p.label) + (p.kurang ? '<em>' + p.kurang + '</em>' : '') + '</span>'; }).join('') + '</span></div>';
-  }).join('') + '</div>';
+  }).join('') + (two ? '</div><div class="col"></div>' : '') + '</div>';
 }
 function timeline(A) {
   A = (A || []).filter(function (a) { return !a.sembunyi && a.fase && a.fase.length; });
@@ -247,6 +249,28 @@ function fitTitle() {                             // fit the width, and keep the
 }
 /** Dense position rows: a position name never breaks across lines. Names are packed into lines first-fit-decreasing
  *  (order is free), and the separator dot sits at the end of every name except the last. */
+/** Two-column department lists: measure every department at column width, then choose the split into two columns whose
+ *  taller column is the shortest (exact search, ≤ 12 departments; greedy beyond). Order is kept inside each column. */
+function balanceCols() {
+  document.querySelectorAll('.deps.two,.deps.dense').forEach(function (box) {
+    var C = box.querySelectorAll(':scope > .col'); if (C.length !== 2) return;
+    var items = [].slice.call(box.querySelectorAll('.dep,.dl'));
+    items.forEach(function (it) { C[0].appendChild(it); });                // measure in one column (same width as each column)
+    var gap = parseFloat(getComputedStyle(C[0]).rowGap) || 0, H = items.map(function (it) { return it.offsetHeight + gap; }), n = items.length;
+    var best = null, bestM = 1e9, tot = H.reduce(function (a, b) { return a + b; }, 0);
+    if (n <= 12) {
+      for (var m = 0; m < (1 << n); m++) {
+        if (!(m & 1)) continue;                                            // first department always starts the left column
+        var l = 0; for (var i = 0; i < n; i++) if (m & (1 << i)) l += H[i];
+        var mx = Math.max(l, tot - l); if (mx < bestM - 0.5) { bestM = mx; best = m; }
+      }
+    } else {
+      var L = 0, R = 0; best = 0;
+      H.forEach(function (x, i) { if (L <= R) { L += x; best |= (1 << i); } else R += x; });
+    }
+    items.forEach(function (it, i) { C[best & (1 << i) ? 0 : 1].appendChild(it); });
+  });
+}
 function packRows() {
   document.querySelectorAll('.pk').forEach(function (box) {
     var P = [].slice.call(box.querySelectorAll('.pn'));
@@ -263,8 +287,8 @@ function packRows() {
 }
 function fitFlow(id, boxId) {                     // shrink a column until it fits its box (long position lists)
   var e = $(id), b = $(boxId); if (!e || !b) return; e.style.transform = ''; e.style.width = '';
-  var h = b.clientHeight, k = 1; packRows();
-  while (k > 0.6 && e.scrollHeight * k > h) { k -= 0.02; e.style.width = (100 / k) + '%'; packRows(); }   // re-measure: a wider column wraps less
+  var h = b.clientHeight, k = 1; packRows(); balanceCols();
+  while (k > 0.6 && e.scrollHeight * k > h) { k -= 0.02; e.style.width = (100 / k) + '%'; packRows(); balanceCols(); }   // re-measure: a wider column wraps less
   if (k < 1) e.style.transform = 'scale(' + k + ')'; else e.style.width = '';
 }
 function scale() {
