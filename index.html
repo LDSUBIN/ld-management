@@ -686,6 +686,7 @@ function pAkun() {
 .rk-lock{display:flex;gap:10px;align-items:flex-start;background:#eef3fa;border:1px solid #c9d8ec;color:#1f3a5f;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-lock svg{flex:none;margin-top:2px}.rk-lock.soft{background:#fffaf0;border-color:#f0dcb0;color:#6b4f1d}.rk-lock .btn{margin-left:4px}
 .rk-mnote{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:1px solid #f0dcb0;color:#6b4f1d;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-mnote svg{flex:none;margin-top:2px}
 .b-done{background:#e5ecf6;color:#1f3a5f}
+.pos-buka{margin:0 0 8px;font-size:12.5px;line-height:1.45;background:#eef8f1;border:1px solid #cde9d6;color:#14532d;border-radius:10px;padding:7px 10px}.pos-buka.nol{background:#fff4f2;border-color:#f6cfc8;color:#9a3412}
 .pw-ck{display:flex!important;gap:8px;align-items:center;font-weight:650;margin:4px 0 0!important;color:#6b4f1d}.pw-ck input{width:18px;height:18px;margin:0}
 .rk-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:6px}
 .rk-door{position:relative;background:#fff;border:1px solid var(--line);border-top:4px solid var(--dc);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:box-shadow .15s,transform .15s}
@@ -1096,7 +1097,9 @@ function rkSeleksi() {
   var link = b ? lamarUrl(b.kode) : '';
   $('rkv').innerHTML = (b ? '<div class="pos-card card" id="posC"><div class="pos-th" id="posT" title="Preview poster"><iframe tabindex="-1" loading="lazy" src="' + esc(posterUrl(b.kode, true)) + '"></iframe></div>' +
       '<div class="pos-in"><small class="pm-k">Internship Poster · Regular Internship</small><b>Poster rekrutmen ' + esc(b.nama) + '</b>' +
-      '<p class="hint" style="margin:4px 0 8px">Poster selalu terbaru: posisi & departemen diambil otomatis dari Dashboard (posisi yang kebutuhannya belum 100%). QR mengarah ke link pendaftaran di bawah. Bagikan link poster; pelamar bisa membukanya seperti PDF dan mengunduhnya.</p>' +
+      '<p class="hint" style="margin:4px 0 8px">Poster dan formulir pendaftaran selalu terbaru: posisi & departemen diambil otomatis dari Dashboard (posisi yang kebutuhannya belum 100%). Daftar yang sama tampil di poster dan di <b>Langkah 3 · Pilih posisi</b> formulir pelamar. QR mengarah ke link pendaftaran di bawah.</p>' +
+      (RK.boot.buka ? '<p class="pos-buka' + (RK.boot.buka.length ? '' : ' nol') + '">' + (RK.boot.buka.length ? '<b>' + RK.boot.buka.length + ' posisi dibuka</b> di poster & formulir: ' + RK.boot.buka.map(function (q) { return esc(q.posisi) + ' (' + q.kurang + ')'; }).join(', ') :
+        '<b>Belum ada posisi yang dibuka.</b> Pelamar akan melihat "semua posisi sudah terisi". Isi kebutuhan di <b>Dashboard → Atur kebutuhan</b>.') + '</p>' : '') +
       '<div class="pos-bt"><button class="btn sm pri" id="posP">' + ic('eye', 15) + 'Preview</button><button class="btn sm" id="posE">' + ic('edit', 15) + 'Atur poster</button>' +
       '<button class="btn sm" onclick="copyTxt(\'' + esc(posterUrl(b.kode)) + '\')">' + ic('copy', 15) + 'Salin link poster</button></div></div></div>' : '') +
     (b ? '<div class="rk-link"><b style="color:#6b4f1d">Link pendaftaran</b><code>' + esc(link) + '</code><button class="btn sm" onclick="copyTxt(\'' + esc(link) + '\')">' + ic('copy', 15) + 'Salin</button><button class="btn sm" onclick="rkQR(\'' + esc(link) + '\')">' + ic('qr', 15) + 'QR</button>' +
@@ -1165,7 +1168,7 @@ function posterEdit(b) {
       '<div class="pg">Why you\'ll love it (benefits)</div><p class="hint" style="margin:0 0 4px">Satu benefit per baris, singkat (2–4 kata). Tulis <b>**teks**</b> untuk huruf tebal. Ikon dipilih otomatis.</p><textarea id="pBn" rows="6">' + esc(c.benefit) + '</textarea>' +
       '<div class="pg">Who can apply (requirements)</div><textarea id="pR" rows="4">' + esc(c.persyaratan) + '</textarea>' +
       '<div class="pg">Available positions <small class="hint">(otomatis dari Dashboard)</small></div>' +
-      '<p class="hint" style="margin:0 0 6px">Tampil di poster: posisi aktif yang kebutuhannya belum 100%. Ganti nama yang tampil bila perlu, atau sembunyikan posisi tertentu.</p>' +
+      '<p class="hint" style="margin:0 0 6px">Tampil di poster <b>dan di formulir pendaftaran (Langkah 3 · Pilih posisi)</b>: posisi aktif yang kebutuhannya di Dashboard belum 100%. Ganti nama yang tampil di poster bila perlu. Posisi yang disembunyikan juga tidak bisa dipilih pelamar.</p>' +
       '<label class="chk"><input type="checkbox" id="pNum"' + (c.jumlah ? ' checked' : '') + '> Tampilkan jumlah yang dibutuhkan</label>' +
       '<div class="pos-ps">' + (deps.length ? deps.map(function (d) {
         return '<div class="pos-pd"><b>' + esc(d.nama) + '</b>' + d.posisi.map(function (q) {
@@ -2855,7 +2858,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'ef4143dde1';
+window.WEB_VER = '6a512db28d';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();

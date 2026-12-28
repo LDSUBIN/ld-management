@@ -345,8 +345,10 @@ function steps() {
 }
 function applyPage() {
   call('rekPublikInfo', { b: BK }).then(function (info) {
-    INFO = info; $('bname').textContent = info.batch.nama; load();
+    INFO = info; INFO.t = Date.now(); $('bname').textContent = info.batch.nama; load();
     if (info.batch.tutup) return fail(info.batch.tutup);
+    if (!info.posisi.length) return fail(PENUH());
+    cekPosisi();
     welcome();
   }).catch(function (e) { fail(e.message); });
 }
@@ -482,6 +484,7 @@ function serverCek(done) {
   call('rekPublikCek', { b: BK, data: D }).then(function () { back(); done(); }).catch(function (e) {
     back();
     if (/koneksi|internet|server/i.test(e.message)) return done();     // offline: final submit still checks everything
+    if (/sudah terpenuhi|tidak tersedia/.test(e.message)) return segarkanPosisi(true).then(function () { if (!fixAt(e.message)) err(e.message); });
     if (!fixAt(e.message)) err(e.message);
   });
 }
@@ -589,11 +592,30 @@ function loadWil() {
   if (WIL) return Promise.resolve(WIL);
   return fetch('wilayah.json?v=6a127a1b', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (w) { WIL = w; return w; });
 }
+/* v1.27: the position list is the batch's open needs (same list as the poster) and is refreshed in real time. */
+function PENUH() { return 'Semua posisi untuk ' + INFO.batch.nama + ' sudah terisi. Terima kasih atas minatmu. Pantau poster dan informasi batch berikutnya dari L&D.'; }
+function cekPosisi() {          // a saved choice that is no longer open is cleared, with a notice on step 3
+  if (D.posisiId && !INFO.posisi.some(function (p) { return p.id === D.posisiId; })) { D.posisiHilang = D.posisiNama || 'yang kamu pilih'; D.posisiId = ''; D.sekilasDibaca = false; save(); }
+  if (D.dept && deptList().indexOf(D.dept) < 0) D.dept = '';
+}
+function segarkanPosisi(force) {
+  if (!INFO || (!force && Date.now() - (INFO.t || 0) < 60000)) return Promise.resolve(false);
+  return call('rekPublikInfo', { b: BK }).then(function (info) {
+    var beda = JSON.stringify(info.posisi.map(function (p) { return p.id; })) !== JSON.stringify(INFO.posisi.map(function (p) { return p.id; }));
+    info.t = Date.now(); INFO = info;
+    if (info.batch.tutup) { fail(info.batch.tutup); return true; }
+    if (!info.posisi.length) { fail(PENUH()); return true; }
+    cekPosisi(); return beda;
+  }).catch(function () { return false; });
+}
 function deptList() { var o = []; INFO.posisi.forEach(function (p) { if (o.indexOf(p.departemen) < 0) o.push(p.departemen); }); return o; }
 function sPosisi() {
   var pos = INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0];
   var dep = D.dept || (pos && pos.departemen) || '';
-  var body = '<label>Departemen</label><div class="dept">' + deptList().map(function (d) {
+  if (!sPosisi.cek) { sPosisi.cek = 1; segarkanPosisi().then(function (beda) { sPosisi.cek = 0; if (beda && steps()[STEP] === 'posisi' && $('nx')) { collect(); sPosisi(); bindAuto(); } }); }
+  var body = (D.posisiHilang ? '<div class="msg info">Posisi ' + esc(D.posisiHilang) + ' sudah terpenuhi untuk batch ini. Silakan pilih posisi lain yang masih dibuka.</div>' : '') +
+    '<p class="hint" style="margin:0 0 4px">Posisi yang tampil adalah posisi yang masih dibuka untuk ' + esc(INFO.batch.nama) + ', sama seperti di poster.</p>' +
+    '<label>Departemen</label><div class="dept">' + deptList().map(function (d) {
     var n = INFO.posisi.filter(function (p) { return p.departemen === d; }).length;
     return '<button type="button" class="dbtn' + (d === dep ? ' on' : '') + '" data-d="' + esc(d) + '"><b>' + esc(d) + '</b><small>' + n + ' posisi</small></button>';
   }).join('') + '</div>';
@@ -610,7 +632,7 @@ function sPosisi() {
   }
   root(frame('Pilih posisi', 'Pilih satu posisi yang paling sesuai dengan minat dan jurusanmu.', body));
   document.querySelectorAll('.dbtn').forEach(function (b) { b.onclick = function () { collect(); D.dept = b.dataset.d; if (pos && pos.departemen !== D.dept) { D.posisiId = ''; D.sekilasDibaca = false; } save(); sPosisi(); bindAuto(); }; });
-  document.querySelectorAll('.pbtn').forEach(function (b) { b.onclick = function () { collect(); if (D.posisiId !== b.dataset.p) D.sekilasDibaca = false; D.posisiId = b.dataset.p; save(); sPosisi(); bindAuto(); setTimeout(function () { var s = $('sk'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }; });
+  document.querySelectorAll('.pbtn').forEach(function (b) { b.onclick = function () { collect(); if (D.posisiId !== b.dataset.p) D.sekilasDibaca = false; D.posisiId = b.dataset.p; D.posisiHilang = ''; D.posisiNama = (INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {}).posisi || ''; save(); sPosisi(); bindAuto(); setTimeout(function () { var s = $('sk'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }; });
   if ($('skc')) $('skc').onchange = function () { D.sekilasDibaca = this.checked; save(); };
 }
 function sPendidikan() {
@@ -830,6 +852,7 @@ function submit() {
   }).catch(function (e) {
     b.disabled = false; b.textContent = 'Kirim lamaran';
     var i = stepOf(e.message);
+    if (/sudah terpenuhi|tidak tersedia/.test(e.message)) segarkanPosisi(true);      // reload the open list before the applicant picks again
     if (i >= 0 && steps()[i] !== 'kirim') {
       $('em').innerHTML = '<div class="msg err">' + esc(e.message) + '<div style="margin-top:10px"><button type="button" class="btn pri sm" id="fixgo">Perbaiki sekarang</button></div><div class="hint" style="margin-top:6px">Kamu langsung dibawa ke bagian itu, lalu kembali ke sini. Tes yang sudah dikerjakan tidak perlu diulang.</div></div>';
       $('fixgo').onclick = function () { fixAt(e.message); };
