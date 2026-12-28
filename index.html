@@ -27,7 +27,7 @@ textarea{min-height:72px;resize:vertical}
 .btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:#eef1f7}
 .btn.danger{color:var(--bad);border-color:#f1c9c4}.btn.block{width:100%;margin-top:18px;padding:11px}
 .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}a.btn{text-decoration:none;color:inherit}
-.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:9px 12px}.msg.err{background:#fdecea;color:#8e2a1f}.msg.info{background:#eef4fb;color:#24456f}.msg.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
+.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:9px 12px}.msg.err{background:#fdecea;color:#8e2a1f}.msg.info{background:#eef4fb;color:#24456f}.lg-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-top:10px}.lg-c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:3px}.lg-i{height:96px;display:grid;place-items:center;background:#f8fafc;border-radius:10px;margin-bottom:6px;padding:10px}.lg-i img{max-width:100%;max-height:76px;object-fit:contain}.lg-no{width:56px;height:56px;border-radius:50%;background:#e2e8f0;color:#64748b;display:grid;place-items:center;font-weight:700}.lg-c b{font-size:13.5px;line-height:1.25}.lg-c small{font-size:11.5px;color:var(--mut)}.lg-a{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.ilogo{width:34px;height:34px;flex:none;border-radius:8px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:3px}.msg.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .hint{font-size:12.5px;color:var(--mut);margin-top:6px}
 /* shell */
 .top{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--ink);color:#fff}
@@ -191,6 +191,9 @@ var I = {
 ,
   eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   ext: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/>'
+,
+  image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'
 };
 function ic(n, s) { return '<svg width="' + (s || 18) + '" height="' + (s || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + I[n] + '</svg>'; }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -312,7 +315,7 @@ var MENU = [
   { g: 'Peran & Tata Kelola', items: [{ id: 'profil', t: 'Profil Jabatan', ic: 'id', c: '#6b46c1', soon: 1 }, { id: 'sop', t: 'SOP & Kebijakan', ic: 'book', c: '#2b6cb0', soon: 1 }] },
   { g: 'Project', items: [{ id: 'overhandle', t: 'Over Handle', ic: 'check', c: '#0f766e', staff: 1 }, { id: 'proyek', t: 'Proyek & Program', ic: 'proj', c: '#b7791f', soon: 1 }] },
   { g: 'Operasional', items: [{ id: 'kalender', t: 'Kalender Kegiatan', ic: 'cal', c: '#c05621', soon: 1 }, { id: 'institusi', t: 'Kerjasama Institusi', ic: 'school', c: '#1f8a5b' }] },
-  { g: 'Arsip', items: [{ id: 'dokumen', t: 'Dokumen & Tautan', ic: 'folder', c: '#4a5568', soon: 1 }] },
+  { g: 'Arsip', items: [{ id: 'logo', t: 'Arsip Logo', ic: 'image', c: '#b7791f' }, { id: 'dokumen', t: 'Dokumen & Tautan', ic: 'folder', c: '#4a5568', soon: 1 }] },
   { g: 'Sistem', items: [{ id: 'pengguna', t: 'Pengguna', ic: 'users', c: '#2c5282', admin: 1 }, { id: 'akun', t: 'Akun Saya', ic: 'user', c: '#718096' }] }
 ];
 var PLANNED = {
@@ -358,7 +361,7 @@ function go(p, keepTab) {
   S.page = p; try { history.replaceState(null, '', '#' + p); } catch (e) {}
   renderNav(); toggleNav(false); window.scrollTo(0, 0);
   if (S.me.role === 'Pewawancara' && p !== 'rekrut' && p !== 'akun' && p !== 'saya') p = S.page = 'rekrut';
-  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null, overhandle: typeof pOh === 'function' ? pOh : null };
+  var PAGES = { beranda: pBeranda, institusi: pInstitusi, pengguna: pPengguna, akun: pAkun, rekrut: typeof pRekrut === 'function' ? pRekrut : null, saya: typeof pSaya === 'function' ? pSaya : null, perlu: typeof pPerlu === 'function' ? pPerlu : null, overhandle: typeof pOh === 'function' ? pOh : null, logo: pLogo };
   PAGES[p] ? PAGES[p]() : pPlanned(p);
 }
 function refresh() {
@@ -409,7 +412,44 @@ function pPlanned(p) {
 
 /* ---------- Kerjasama Institusi ---------- */
 function canEdit() { return S.me && (S.me.role === 'Admin' || S.me.role === 'Editor'); }
+/* ---------- Arsip Logo (v1.23): Hilton brands, Great Place to Work®, partner schools/campuses ---------- */
+var LOGO = { d: null, tab: 'hilton', q: '' };
+function logoIdx() {
+  if (LOGO.d) return Promise.resolve(LOGO.d);
+  return fetch(posterBase() + 'logos/index.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error('Arsip logo belum tersedia.'); return r.json(); })
+    .then(function (d) { LOGO.d = d; return d; });
+}
+function logoUrl(f) { return posterBase() + 'logos/' + f; }
+function pLogo() {
+  $('main').innerHTML = '<div class="card pad"><span class="spin"></span></div>';
+  Promise.all([logoIdx(), S.inst ? Promise.resolve(S.inst) : call('instData', {}).then(function (d) { S.inst = d; return d; })]).then(function () { drawLogo(); })
+    .catch(function (e) { $('main').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+}
+function drawLogo() {
+  var d = LOGO.d, I = (S.inst && S.inst.institusi) || [], q = norm(LOGO.q);
+  var tabs = [['hilton', 'Brand Hilton', d.hilton.length], ['gptw', 'Great Place to Work', d.gptw.length], ['institusi', 'Sekolah & Kampus', Object.keys(d.institusi).length + '/' + I.length]];
+  var card = function (nama, sub, f, src, extra) {
+    return '<div class="lg-c"><div class="lg-i">' + (f ? '<img loading="lazy" src="' + esc(logoUrl(f)) + '" alt="' + esc(nama) + '">' : '<span class="lg-no">' + esc(initials(nama)) + '</span>') + '</div>' +
+      '<b>' + esc(nama) + '</b><small>' + esc(sub || '') + '</small><div class="lg-a">' +
+      (f ? '<a class="btn sm" href="' + esc(logoUrl(f)) + '" download>' + ic('dl', 14) + 'Unduh</a>' : '') + (src ? '<a class="btn sm ghost" href="' + esc(src) + '" target="_blank" rel="noopener">Sumber</a>' : '') + (extra || '') + '</div></div>';
+  };
+  var body;
+  if (LOGO.tab === 'institusi') {
+    var L = I.filter(function (x) { return !q || norm([x.nama, x.alias, x.kab, x.jenis].join(' ')).indexOf(q) >= 0; });
+    body = '<p class="hint">Logo resmi institusi yang bekerja sama. Hanya untuk arsip dan materi kerjasama, tidak dipakai di poster rekrutmen. Logo yang belum ditemukan ditandai inisial.</p><div class="lg-g">' +
+      L.map(function (x) { var g = d.institusi[x.id]; return card(x.nama, (x.jenis || '') + (x.kab ? ' · ' + x.kab : ''), g && g.file, g && g.sumber); }).join('') + '</div>';
+  } else {
+    var A = d[LOGO.tab].filter(function (x) { return !q || norm(x.nama + ' ' + x.tier).indexOf(q) >= 0; });
+    body = '<p class="hint">' + (LOGO.tab === 'hilton' ? 'Logo seluruh brand Hilton (urutan portofolio Hilton). Dipakai otomatis di bagian bawah Internship Poster.' : 'Logo Great Place to Work®. Dipakai di segel Internship Poster.') + ' Sumber dan tanggal pengambilan tercantum di setiap logo.</p><div class="lg-g">' +
+      A.map(function (x) { return card(x.nama, (x.tier || '') + (x.diambil ? ' · diambil ' + x.diambil : ''), x.file, x.sumber); }).join('') + '</div>';
+  }
+  $('main').innerHTML = '<div class="card toolbar"><div class="search">' + ic('search', 16) + '<input id="lq" placeholder="Cari nama logo…" value="' + esc(LOGO.q) + '"></div></div>' +
+    '<div class="rk-tabs">' + tabs.map(function (t) { return '<button class="rk-tab' + (LOGO.tab === t[0] ? ' on' : '') + '" data-lt="' + t[0] + '">' + t[1] + ' <small>' + t[2] + '</small></button>'; }).join('') + '</div>' + body;
+  document.querySelectorAll('[data-lt]').forEach(function (b) { b.onclick = function () { LOGO.tab = b.dataset.lt; drawLogo(); }; });
+  $('lq').oninput = function () { LOGO.q = this.value; var p = this.selectionStart; drawLogo(); $('lq').focus(); $('lq').setSelectionRange(p, p); };
+}
 function pInstitusi() {
+  if (!LOGO.d) logoIdx().then(function () { if (S.page === 'institusi' && S.inst && $('ib')) renderInst(); }).catch(function () {});
   $('main').innerHTML = header('Kerjasama Institusi', 'Sekolah, universitas, dan lembaga pelatihan mitra L&amp;D, dikelompokkan per <b>jenis</b>, dengan filter <b>provinsi</b> dan <b>kabupaten/kota</b>.',
     canEdit() ? '<button class="btn" onclick="instForm()">' + ic('plus', 16) + 'Institusi</button><button class="btn pri" onclick="contactForm()">' + ic('plus', 16) + 'Kontak</button>' : '') +
     '<div id="ib"><div class="loading"><span class="spin"></span></div></div>';
@@ -468,7 +508,8 @@ function setJ(j) { S.f.jenis = S.f.jenis === j ? '' : j; renderInst(); }
 function stBadge(s) { return '<span class="badge ' + (s === 'Aktif' ? 'b-ok' : s === 'Tidak aktif' ? 'b-off' : 'b-warn') + '">' + esc(s || 'Perlu verifikasi') + '</span>'; }
 function instCard(i, ks, q) {
   var e = canEdit();
-  return '<div class="ic-card"><div class="ic-head"><h5>' + hl(i.nama, q) + '</h5>' + (e ? '<button class="ibtn" title="Edit institusi" aria-label="Edit institusi" onclick="instForm(\'' + i.id + '\')">' + ic('edit', 16) + '</button>' : '') + '</div>' +
+  var lg = LOGO.d && LOGO.d.institusi[i.id];
+  return '<div class="ic-card"><div class="ic-head">' + (lg ? '<img class="ilogo" loading="lazy" src="' + esc(logoUrl(lg.file)) + '" alt="">' : '') + '<h5>' + hl(i.nama, q) + '</h5>' + (e ? '<button class="ibtn" title="Edit institusi" aria-label="Edit institusi" onclick="instForm(\'' + i.id + '\')">' + ic('edit', 16) + '</button>' : '') + '</div>' +
     '<div class="ic-meta">' + stBadge(i.status) + ((i.kab || i.provinsi) ? '<span>' + hl([i.kab, i.provinsi].filter(Boolean).join(', '), q) + '</span>' : '<span>Lokasi belum diisi</span>') + (i.mou ? '<span>· MoU ' + esc(i.mou) + '</span>' : '') + '<span>· ' + esc(i.id) + '</span></div>' +
     (i.catatan ? '<div class="note">' + hl(i.catatan, q) + '</div>' : '') +
     ks.map(function (k) { return contactRow(k, q); }).join('') +
@@ -2710,7 +2751,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '173818e577';
+window.WEB_VER = '4f722d36bf';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
