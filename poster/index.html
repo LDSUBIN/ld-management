@@ -178,9 +178,12 @@ function deps(D) {
 function timeline(A) {
   A = (A || []).filter(function (a) { return !a.sembunyi && a.fase && a.fase.length; });
   // an agenda with 3+ phases gets a wider column and shows its phases side by side, so every column stays 2 rows high
-  var cols = A.map(function (a) { return a.fase.length > 2 ? (0.6 * Math.min(a.fase.length, 3) + 0.15) + 'fr' : '1fr'; }).join(' ') || '1fr';
+  // sub-batch agendas (stack) keep their phases in one column; the internship period gets room for "20 Aug 2027 – 19 Feb 2028"
+  var many = function (a) { return a.fase.length > 2 && !a.stack; };
+  var wide = function (a) { return a.stack && a.format === 'tanggal' && a.fase.some(function (f) { return f.selesai; }) ? (a.fase.some(function (f) { return f.selesai && f.selesai.slice(0, 4) !== f.mulai.slice(0, 4); }) ? 1.55 : 1.2) : 1; };
+  var cols = A.map(function (a) { return many(a) ? (0.6 * Math.min(a.fase.length, 3) + 0.15) + 'fr' : wide(a) + 'fr'; }).join(' ') || '1fr';
   return '<div class="tl" style="grid-template-columns:' + cols + '"><div class="ln" id="ln"></div>' + A.map(function (a, i) {
-    return '<div class="st' + (a.fase.length > 2 ? ' many' : '') + '" style="--c:' + Math.min(a.fase.length, 3) + '"><div class="dot">' + (i + 1) + '</div><h5>' + esc(a.nama).replace(/-/g, '\u2011') + '</h5><div class="phs">' + a.fase.map(function (f) {
+    return '<div class="st' + (many(a) ? ' many' : '') + '" style="--c:' + Math.min(a.fase.length, 3) + '"><div class="dot">' + (i + 1) + '</div><h5>' + esc(a.nama).replace(/-/g, '\u2011') + '</h5><div class="phs">' + a.fase.map(function (f) {
       return '<div class="ph">' + (f.nama ? '<small>' + esc(f.nama) + '</small>' : '') + esc(tgl(f.mulai, f.selesai, a.format)) + '</div>';   // label on top, date below
     }).join('') + '</div></div>';
   }).join('') + '</div>';
@@ -217,9 +220,10 @@ function autoAgenda(A, G) {
   return A.map(function (a) {
     var f = null;
     if (a.id === 'join') f = { format: 'tanggal', fase: G.map(function (g) { return { nama: g.nama, mulai: g.mulai, selesai: '' }; }) };
-    if (a.id === 'periode') f = { format: 'bulan', fase: G.map(function (g) { return { nama: g.nama, mulai: g.mulai.slice(0, 7), selesai: (g.selesai[0] || '').slice(0, 7) }; }) };
+    /* v1.31.1: the internship period of each active sub-batch shows its exact start and end date (13 Jan – 12 Jul 2027) */
+    if (a.id === 'periode') f = { format: 'tanggal', fase: G.map(function (g) { return { nama: g.nama, mulai: g.mulai, selesai: g.selesai[0] || '' }; }) };
     if (a.id === 'wisuda') f = { format: 'bulan', fase: G.map(function (g) { return { nama: g.nama, mulai: (g.selesai[0] || g.mulai).slice(0, 7), selesai: '' }; }) };
-    return f ? Object.assign({}, a, f) : a;
+    return f ? Object.assign({}, a, f, { stack: true }) : a;     // one phase per sub-batch, stacked (never side by side)
   });
 }
 function render(d) {
