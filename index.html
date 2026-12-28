@@ -691,7 +691,8 @@ function pAkun() {
 .rkp th:first-child,.rkp td:first-child{text-align:left;padding-left:10px;min-width:170px}.rkp td{padding:3px 4px;border-bottom:1px solid var(--line);text-align:center}
 .rkp input{width:52px;margin:0;padding:6px 4px;text-align:center}.rkp .rkp-d td{background:#f6f8fb;font-weight:700;font-size:12px;color:var(--navy);padding:6px 10px}
 .rkp td:first-child,.rkp th:first-child{position:sticky;left:0;background:#fff;z-index:1}.rkp th:first-child{background:#f8fafc}.rkp .rkp-d td{position:static}
-.rkp .rkp-a{color:#0f766e;font-weight:700}.rkp .rkp-t,.rkp tfoot td{font-weight:750}.rkp tfoot td{background:#f8fafc;padding:8px 6px}
+.rkp .rkp-a{color:#0f766e;font-weight:700}.rkp input.bad{border-color:#c0392b;background:#fff6f5}.rkp tr.rkp-x td:first-child{color:#9a3412}.rkp .rkp-w2{display:block;font-size:11px;color:#b45309;font-weight:600}
+.rkp .rkp-s{border-left:2px solid var(--line)}.rkp-how{margin:4px 0 8px;padding-left:18px;font-size:12.5px;color:var(--ink2);line-height:1.5}.rkp tfoot td{font-weight:750}.rkp tfoot td{background:#f8fafc;padding:8px 6px}
 
 .pos-auto{margin:4px 0 6px;font-size:12px;color:#1f3a5f;background:#eef3fa;border-radius:8px;padding:6px 9px}
 .pm-nb{display:inline-block;min-width:20px;padding:0 6px;margin-left:4px;border-radius:999px;background:rgba(255,255,255,.22);font-size:12px}
@@ -1995,36 +1996,51 @@ function pmRowErr(r, today) {
   }
   return '';
 }
-/* v1.30: applicants selected OUTSIDE the portal — MagangHub (always) and Regular before the portal — as counts per position
-   and stage, so the Dashboard and the Laporan Rekrutmen show the whole recruitment. Accepted interns are entered one by one
-   in Internship Diterima (never here). Inputs are never re-rendered while typing; only the totals refresh. */
+/* v1.32 (koreksi L&D): applicants selected OUTSIDE the portal — MagangHub (always) and Regular before the portal.
+   A FUNNEL per position and route: Pelamar = everyone who applied; Lolos berkas ⊆ Pelamar; Wwc L&D ⊆ Lolos berkas; Wwc User ⊆ Wwc L&D.
+   Masih proses / Cadangan / Mundur = where some of them are NOW. Accepted interns are entered one by one in Internship Diterima
+   and are part of Pelamar. Total applicants in the report = portal applicants + Σ Pelamar. Inputs are never re-rendered while typing. */
 function pmRekap(jalur) {
-  var d = PM.d, J = jalur || PM.rj || 'MagangHub', T = d.rekapTahap || ['Baru', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User', 'Cadangan', 'Tidak Lanjut', 'Mundur'];
+  var d = PM.d, J = jalur || PM.rj || 'MagangHub', T = d.rekapTahap || ['Pelamar', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User', 'Masih Proses', 'Cadangan', 'Mundur'];
   PM.rj = J;
-  var lab = { 'Baru': 'Baru', 'Lolos Berkas': 'Lolos berkas', 'Wawancara L&D': 'Wwc L&D', 'Wawancara User': 'Wwc User', 'Cadangan': 'Cadangan', 'Tidak Lanjut': 'Tidak lanjut', 'Mundur': 'Mundur' };
+  var lab = { 'Pelamar': 'Pelamar', 'Lolos Berkas': 'Lolos berkas', 'Wawancara L&D': 'Wwc L&D', 'Wawancara User': 'Wwc User', 'Masih Proses': 'Masih proses', 'Cadangan': 'Cadangan', 'Mundur': 'Mundur' };
+  var tip = { 'Pelamar': 'Semua yang melamar posisi ini (termasuk yang akhirnya diterima)', 'Lolos Berkas': 'Dari pelamar, berapa yang lolos seleksi berkas', 'Wawancara L&D': 'Dari yang lolos berkas, berapa yang sampai wawancara L&D', 'Wawancara User': 'Dari wawancara L&D, berapa yang sampai wawancara user', 'Masih Proses': 'Saat ini masih dalam seleksi (belum ada keputusan)', 'Cadangan': 'Saat ini cadangan', 'Mundur': 'Mundur selama seleksi (sebelum diterima)' };
+  var FUN = ['Pelamar', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User'];
   var cur = {}; (d.rekap || []).forEach(function (x) { if (x.jalur === J) cur[x.posisiId] = x.tahap; });
-  var acc = {}; (d.diterimaList || []).forEach(function (x) { if (x.jalur === J && !x.dup && x.status !== 'Mundur' && x.sumber === 'Manual') acc[x.posisiId] = (acc[x.posisiId] || 0) + 1; });
-  var rows = d.rows.filter(function (x) { return x.aktif || cur[x.id]; }), dep = '';
+  var acc = {}; (d.diterimaList || []).forEach(function (x) { if (x.jalur === J && !x.dup && x.sumber === 'Manual') acc[x.posisiId] = (acc[x.posisiId] || 0) + 1; });
+  var rows = d.rows.filter(function (x) { return x.aktif || cur[x.id] || acc[x.id]; }), dep = '';
   modal('<div class="pw-sh pm-m"><h3>Pelamar di luar portal · ' + esc(d.batch.nama) + '</h3>' +
-    '<p class="hint">Isi <b>jumlah pelamar</b> yang diseleksi di luar portal ini per posisi dan tahap terakhirnya, misalnya lewat portal MagangHub, atau Regular sebelum portal digunakan (sejak Agustus). Angka ini dijumlahkan dengan pelamar portal di Dashboard dan <b>Laporan Rekrutmen</b> (Total pelamar, Dalam proses, Status pelamar, kolom Proses). <b>Yang diterima jangan dihitung di sini</b>: input per orang di <b>Internship Diterima</b>.</p>' +
+    '<p class="hint">Untuk pelamar yang diseleksi <b>di luar portal ini</b> (portal MagangHub, atau Regular sebelum portal digunakan). Isi per posisi:</p>' +
+    '<ul class="rkp-how"><li><b>Pelamar</b>: jumlah semua yang melamar, termasuk yang akhirnya diterima. Angka inilah yang dihitung sebagai jumlah pelamar di Dashboard dan Laporan Rekrutmen.</li>' +
+    '<li><b>Lolos berkas → Wwc L&amp;D → Wwc User</b>: berapa orang yang <b>sampai</b> ke tahap itu (bertingkat; tidak boleh lebih besar dari kolom sebelumnya).</li>' +
+    '<li><b>Masih proses · Cadangan · Mundur</b>: posisi mereka <b>saat ini</b>. Sisanya otomatis dihitung "tidak lanjut".</li>' +
+    '<li><b>Diterima</b> diambil dari Internship Diterima (input per orang), tidak diketik di sini.</li></ul>' +
     '<div class="pw-seg" id="rkj">' + ['MagangHub', 'Regular'].map(function (j) { return '<button data-j="' + j + '"' + (j === J ? ' class="on"' : '') + '><b>' + (j === 'Regular' ? 'Regular Internship' : 'MagangHub') + '</b><small>' + (j === 'Regular' ? 'Di luar portal (mis. sebelum portal)' : 'Diseleksi di portal MagangHub') + '</small></button>'; }).join('') + '</div>' +
-    '<div class="rkp-w"><table class="rkp"><thead><tr><th>Posisi</th>' + T.map(function (t) { return '<th title="' + esc(t) + '">' + esc(lab[t] || t) + '</th>'; }).join('') + '<th title="Dari Internship Diterima (input manual)">Diterima</th><th>Total</th></tr></thead><tbody>' +
+    '<div class="rkp-w"><table class="rkp"><thead><tr><th>Posisi</th>' + T.map(function (t, k) { return '<th title="' + esc(tip[t] || t) + '"' + (k === 4 ? ' class="rkp-s"' : '') + '>' + esc(lab[t] || t) + '</th>'; }).join('') + '<th title="Dari Internship Diterima (input per orang)">Diterima</th></tr></thead><tbody>' +
       rows.map(function (x) {
-        var h = x.departemen !== dep ? '<tr class="rkp-d"><td colspan="' + (T.length + 3) + '">' + esc(x.departemen) + '</td></tr>' : ''; dep = x.departemen;
-        return h + '<tr data-rp="' + esc(x.id) + '"><td>' + esc(x.posisi) + '</td>' + T.map(function (t) { var v = (cur[x.id] || {})[t] || ''; return '<td><input inputmode="numeric" maxlength="4" data-rt="' + esc(t) + '" value="' + (v || '') + '" aria-label="' + esc(x.posisi + ' · ' + t) + '"></td>'; }).join('') +
-          '<td class="rkp-a">' + (acc[x.id] || 0) + '</td><td class="rkp-t">0</td></tr>';
-      }).join('') + '</tbody><tfoot><tr><td>Total</td>' + T.map(function (t) { return '<td data-ft="' + esc(t) + '">0</td>'; }).join('') + '<td data-fa>0</td><td data-ftt>0</td></tr></tfoot></table></div>' +
-    '<p class="hint" style="margin-top:6px"><b>Dalam proses</b> = Lolos berkas + Wawancara L&amp;D + Wawancara User. Kosongkan semua angka satu posisi untuk menghapusnya.</p><div id="rke"></div>' +
+        var h = x.departemen !== dep ? '<tr class="rkp-d"><td colspan="' + (T.length + 2) + '">' + esc(x.departemen) + '</td></tr>' : ''; dep = x.departemen;
+        return h + '<tr data-rp="' + esc(x.id) + '"><td>' + esc(x.posisi) + '<small class="rkp-w2"></small></td>' + T.map(function (t, k) { var v = (cur[x.id] || {})[t] || ''; return '<td' + (k === 4 ? ' class="rkp-s"' : '') + '><input inputmode="numeric" maxlength="4" data-rt="' + esc(t) + '" value="' + (v || '') + '" aria-label="' + esc(x.posisi + ' · ' + (lab[t] || t)) + '"></td>'; }).join('') +
+          '<td class="rkp-a">' + (acc[x.id] || 0) + '</td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td>Total</td>' + T.map(function (t, k) { return '<td data-ft="' + esc(t) + '"' + (k === 4 ? ' class="rkp-s"' : '') + '>0</td>'; }).join('') + '<td data-fa>0</td></tr></tfoot></table></div>' +
+    '<div id="rkw"></div><div id="rke"></div>' +
     '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="rks">Simpan ' + J + '</button></div></div>');
   document.querySelector('#modalRoot .modal').classList.add('pm-wide');
   var calc = function () {
-    var ft = {}, fa = 0, all = 0;
+    var ft = {}, fa = 0, err = 0, warn = [];
     document.querySelectorAll('.rkp tbody tr[data-rp]').forEach(function (tr) {
-      var s = 0; tr.querySelectorAll('[data-rt]').forEach(function (i) { if (/\D/.test(i.value)) i.value = i.value.replace(/\D/g, ''); var v = +i.value || 0; s += v; ft[i.dataset.rt] = (ft[i.dataset.rt] || 0) + v; });
-      var a = +tr.querySelector('.rkp-a').textContent || 0; fa += a; tr.querySelector('.rkp-t').textContent = s + a; all += s + a;
+      var v = {}; tr.querySelectorAll('[data-rt]').forEach(function (i) { if (/\D/.test(i.value)) i.value = i.value.replace(/\D/g, ''); v[i.dataset.rt] = +i.value || 0; ft[i.dataset.rt] = (ft[i.dataset.rt] || 0) + v[i.dataset.rt]; i.classList.remove('bad'); });
+      var a = +tr.querySelector('.rkp-a').textContent || 0, msg = '', nm = tr.firstChild.firstChild.textContent; fa += a;
+      for (var k = 1; k < FUN.length; k++) if (v[FUN[k]] > v[FUN[k - 1]]) { msg = lab[FUN[k]] + ' melebihi ' + lab[FUN[k - 1]]; tr.querySelector('[data-rt="' + FUN[k] + '"]').classList.add('bad'); err++; break; }
+      if (!msg && v['Masih Proses'] + v['Cadangan'] + v['Mundur'] > v['Pelamar']) { msg = 'Masih proses + cadangan + mundur melebihi pelamar'; err++; }
+      if (!msg && a && !v['Pelamar']) { msg = a + ' diterima tetapi pelamar belum diisi'; warn.push(nm); }
+      else if (!msg && a > v['Wawancara User'] && v['Pelamar']) { msg = a + ' diterima, tetapi Wwc User hanya ' + v['Wawancara User']; warn.push(nm); }
+      tr.querySelector('.rkp-w2').textContent = msg; tr.classList.toggle('rkp-x', !!msg);
     });
     T.forEach(function (t) { document.querySelector('[data-ft="' + t + '"]').textContent = ft[t] || 0; });
-    document.querySelector('[data-fa]').textContent = fa; document.querySelector('[data-ftt]').textContent = all;
+    document.querySelector('[data-fa]').textContent = fa;
+    $('rkw').innerHTML = err ? '<div class="msg err" style="margin-top:8px">' + err + ' baris belum benar (garis merah). Perbaiki sebelum menyimpan.</div>' :
+      warn.length ? '<div class="msg warn" style="margin-top:8px">Periksa ' + warn.length + ' baris bertanda oranye: ' + esc(warn.join(', ')) + '. Data tetap bisa disimpan.</div>' : '';
+    $('rks').disabled = !!err;
   };
   document.querySelectorAll('.rkp [data-rt]').forEach(function (i) { i.oninput = calc; }); calc();
   document.querySelectorAll('#rkj button').forEach(function (b) { b.onclick = function () { if (b.dataset.j !== J) pmRekap(b.dataset.j); }; });
@@ -3068,7 +3084,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '2a3ed90445';
+window.WEB_VER = '6857d53c5d';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();

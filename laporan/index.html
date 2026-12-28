@@ -69,7 +69,7 @@ html,body{margin:0;background:#dfe4ec;font-family:'PSans',system-ui,-apple-syste
 .fr{display:grid;grid-template-columns:112px 1fr 54px;gap:8px;align-items:center;font-size:11px}
 .fr span{color:var(--ink2)}.fr em{font-style:normal;text-align:right;font-weight:700}.fr em i{font-style:normal;color:var(--mut);font-weight:500;font-size:9.5px;margin-left:3px}
 .depg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
-.dr{display:grid;grid-template-columns:118px 1fr 96px;gap:8px;align-items:center;font-size:11px;padding:3px 0}
+.dr{display:grid;grid-template-columns:112px 1fr 128px;gap:8px;align-items:center;font-size:11px;padding:3px 0}.dr em{white-space:nowrap}
 .dr b{font-weight:650}.dr em{font-style:normal;text-align:right;color:var(--ink2);font-size:10.5px}.dr em b{color:var(--ink)}
 table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
 .pt th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--navy)}
@@ -96,6 +96,8 @@ table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
 .per{width:100%;border-collapse:collapse;font-size:10.5px}.per th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);text-align:left;padding:4px 6px;border-bottom:1.5px solid var(--navy)}
 .per td{padding:5px 6px;border-bottom:1px solid var(--line)}.per td,.per th{white-space:nowrap}.per td.n{text-align:right;font-weight:700}
 .leg{display:flex;gap:12px;font-size:9.5px;color:var(--mut);flex-wrap:wrap}.leg span{display:flex;gap:4px;align-items:center}.leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.pt sup,.jr sup{font-size:8px;color:#b7791f;font-weight:800;margin-left:1px}.note{font-size:9.5px;color:var(--ink2);margin-top:5px;line-height:1.45}
+.now{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}.now span{font-size:9.5px;color:var(--mut);line-height:1.2}.now b{display:block;font-size:14px;color:var(--ink)}
 .pt tr.tt td{font-weight:750;color:var(--ink);background:#eef2f8;border-top:1.5px solid var(--navy);text-align:right}.pt tr.tt td:first-child{text-align:left}
 .pjt td small{color:var(--mut)}.pjt tr.lw td{color:#7a8299}.pjt tr.tt td{font-weight:750;background:#eef2f8;border-top:1.5px solid var(--navy)}
 .it td:nth-child(3),.it td:nth-child(4){white-space:normal;text-align:left;color:var(--ink2)}.it th:nth-child(3),.it th:nth-child(4){text-align:left}.it td:nth-child(1){color:var(--mut);font-weight:500}
@@ -130,11 +132,16 @@ var TX = {
     back: '‹ Portal', dl: 'Unduh PDF', loading: 'Menyiapkan laporan…', login: 'Sesi portal tidak ditemukan. Masuk ke portal L&D Management terlebih dahulu, lalu buka laporan dari Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Buka portal',
     sum: 'Ringkasan', kFill: 'Pemenuhan', kFillS: function (a, b) { return a + ' dari ' + b + ' kebutuhan terisi'; }, kNoT: 'Kebutuhan belum diisi', kApp: 'Total pelamar', kAppS: function (n) { return n + ' diterima'; },
     kProc: 'Dalam proses seleksi', kProcS: 'lolos berkas & wawancara, termasuk di luar portal', kPos: 'Posisi terpenuhi', kPosS: function (n) { return n + ' posisi masih kurang'; },
-    route: 'Jalur rekrutmen', routeS: 'diterima / kebutuhan', total: 'Total', funnel: 'Status pelamar saat ini', funnelS: 'jumlah & persentase dari total pelamar',
+    route: 'Jalur rekrutmen', routeS: 'terisi / kebutuhan', total: 'Total', funnel: 'Tahapan pelamar', funnelS: 'jumlah yang mencapai tiap tahap & persentase dari pelamar',
     depts: 'Pemenuhan per departemen', deptsS: 'terisi / kebutuhan', filled: 'terisi', short: 'kurang', full: 'terpenuhi', noTarget: 'tanpa kebutuhan',
-    pos: 'Rincian per posisi', posS: 'MH/Reg = kebutuhan MagangHub/Regular · Terisi = diterima (maks. kebutuhan) · % = diterima ÷ kebutuhan', colWd: 'Mundur',
+    pos: 'Rincian per posisi', posS: 'MH/Reg = kebutuhan MagangHub/Regular · Terisi = diterima yang mengisi kebutuhan · % = terisi ÷ kebutuhan', colWd: 'Mundur',
     sOut: function (n) { return ' Angka ini termasuk <b>' + n + ' pelamar yang diseleksi di luar portal</b> (MagangHub dan data sebelum portal).'; },
-    srcNote: function (a, b, c) { return 'Portal ' + a + ' · di luar portal ' + b + ' · intern input manual ' + c; },
+    sOver: function (a, o) { return ' Total intern yang diterima ' + a + ' orang, ' + o + ' di antaranya melebihi kebutuhan posisinya.'; },
+    srcNote: function (a, b) { return 'Pelamar: portal ' + a + ' · di luar portal ' + b; },
+    fun: { pelamar: 'Melamar', berkas: 'Lolos berkas', wwcLd: 'Wawancara L&D', wwcUser: 'Wawancara user', diterima: 'Diterima' },
+    now: { proses: 'masih proses', cadangan: 'cadangan', mundur: 'mundur', tidak: 'tidak lanjut' },
+    overNote: function (a, f, l) { return '<sup>+n</sup> = intern diterima di atas kebutuhan, tidak dihitung dalam Terisi dan %. Diterima ' + a + ' orang = ' + f + ' mengisi kebutuhan + ' + (a - f) + ' di atas kebutuhan (' + l + ').'; },
+    planOver: function (f, o) { return 'termasuk ' + o + ' di atas kebutuhan'; },
     plan: 'Rencana bergabung per batch', planS: 'intern diterima (portal + input manual, tanpa yang mundur)', colType: 'Jenis batch', mhEnd: 'Belum diisi', mhNoEnd: function (n) { return n + ' belum diisi'; },
     planPos: 'Rencana bergabung per posisi', planPosS: 'jumlah intern diterima per jalur dan batch', colPlan: 'Total rencana',
     colInst: 'Sekolah/kampus', colJenis: 'Jenis', colCity: 'Kota/kabupaten', instN: 'institusi', noAcc: 'Belum ada intern yang diterima.',
@@ -175,11 +182,16 @@ var TX = {
     back: '‹ Portal', dl: 'Download PDF', loading: 'Preparing the report…', login: 'No portal session found. Sign in to L&D Management first, then open the report from Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Open portal',
     sum: 'Executive summary', kFill: 'Fulfilment', kFillS: function (a, b) { return a + ' of ' + b + ' openings filled'; }, kNoT: 'Needs not set', kApp: 'Total applicants', kAppS: function (n) { return n + ' accepted'; },
     kProc: 'In selection', kProcS: 'shortlisted & interviews, incl. outside the portal', kPos: 'Positions filled', kPosS: function (n) { return n + ' positions still open'; },
-    route: 'Recruitment route', routeS: 'accepted / needed', total: 'Total', funnel: 'Current applicant status', funnelS: 'count & share of all applicants',
+    route: 'Recruitment route', routeS: 'filled / needed', total: 'Total', funnel: 'Applicant pipeline', funnelS: 'number who reached each stage & share of applicants',
     depts: 'Fulfilment by department', deptsS: 'filled / needed', filled: 'filled', short: 'short', full: 'filled', noTarget: 'no target',
-    pos: 'Position detail', posS: 'MH/Reg = MagangHub/Regular openings · Filled = accepted (up to the need) · % = accepted ÷ needed', colWd: 'Withdrew',
+    pos: 'Position detail', posS: 'MH/Reg = MagangHub/Regular openings · Filled = accepted interns filling the need · % = filled ÷ needed', colWd: 'Withdrew',
     sOut: function (n) { return ' These figures include <b>' + n + ' applicants selected outside the portal</b> (MagangHub and records from before the portal).'; },
-    srcNote: function (a, b, c) { return 'Portal ' + a + ' · outside the portal ' + b + ' · interns entered manually ' + c; },
+    sOver: function (a, o) { return ' In total ' + a + ' interns were accepted; ' + o + ' of them are above their position’s need.'; },
+    srcNote: function (a, b) { return 'Applicants: portal ' + a + ' · outside the portal ' + b; },
+    fun: { pelamar: 'Applied', berkas: 'Passed screening', wwcLd: 'L&D interview', wwcUser: 'User interview', diterima: 'Accepted' },
+    now: { proses: 'in selection', cadangan: 'reserve', mundur: 'withdrew', tidak: 'not continued' },
+    overNote: function (a, f, l) { return '<sup>+n</sup> = interns accepted above the need, not counted in Filled and %. Accepted ' + a + ' = ' + f + ' filling the needs + ' + (a - f) + ' above the need (' + l + ').'; },
+    planOver: function (f, o) { return 'incl. ' + o + ' above the need'; },
     plan: 'Planned joining per batch', planS: 'accepted interns (portal + manual entries, excluding withdrawals)', colType: 'Batch type', mhEnd: 'Not filled in yet', mhNoEnd: function (n) { return n + ' not filled in'; },
     planPos: 'Planned joining per position', planPosS: 'accepted interns per route and batch', colPlan: 'Total planned',
     colInst: 'School/university', colJenis: 'Type', colCity: 'City/regency', instN: 'institutions', noAcc: 'No interns accepted yet.',
@@ -260,29 +272,27 @@ function blocks() {
   var d = DATA, pm = d.pm, T = pm.total, P = d.pelamar, BG = d.bergabung, today = d.dibuat.iso.slice(0, 10), out = [];
   var rows = pm.rows.filter(function (x) { return x.target.total || x.diterima.total || x.proses || x.mundur; });
   var noCand = rows.filter(function (x) { return x.target.total && x.terisi < x.target.total && !x.proses; });
-  var diterima = P.tahap['Diterima'] || 0;
   // 1 summary (BLUF)
-  var sx = L.s1(T) + L.s2(T.proses, P.total) + (P.sumber.rekap + P.sumber.manual ? L.sOut(P.sumber.rekap + P.sumber.manual) : ''), dc = hari(today, d.batch.ditutup);
+  var sx = L.s1(T) + (d.lebih.length ? L.sOver(T.diterima, d.lebih.reduce(function (a, x) { return a + x.n; }, 0)) : '') + L.s2(T.proses, P.total) + (P.sumber.luar ? L.sOut(P.sumber.luar) : ''), dc = hari(today, d.batch.ditutup);
   if (dc !== null) sx += dc > 0 ? L.s3open(tgl(d.batch.ditutup), dc) : dc === 0 ? L.s3today(tgl(d.batch.ditutup)) : L.s3closed(tgl(d.batch.ditutup));
   if (noCand.length) sx += L.s4(noCand.length);
   out.push({ h: '<div class="sec"><h2 class="h2">' + L.sum + '</h2><div class="sum">' + sx + '</div></div>' });
   // 2 KPIs
   out.push({ h: '<div class="kpis"><div class="kpi ring">' + ring(T.persen, 78) + '<div><small>' + L.kFill + '</small><b>' + (T.target ? T.terisi + '<i>/' + T.target + '</i>' : '–') + '</b><span>' + (T.target ? L.kFillS(T.terisi, T.target) : L.kNoT) + '</span></div></div>' +
-    '<div class="kpi"><small>' + L.kApp + '</small><b>' + P.total + '</b><span>' + L.kAppS(diterima) + '</span></div>' +
+    '<div class="kpi"><small>' + L.kApp + '</small><b>' + P.total + '</b><span>' + L.kAppS(P.funnel.diterima) + '</span></div>' +
     '<div class="kpi"><small>' + L.kProc + '</small><b>' + T.proses + '</b><span>' + L.kProcS + '</span></div>' +
     '<div class="kpi"><small>' + L.kPos + '</small><b>' + T.posisiPenuh + '<i>/' + T.posisiTarget + '</i></b><span>' + L.kPosS(T.posisiTarget - T.posisiPenuh) + '</span></div></div>' });
   // 3 route + applicant status
-  var J = pm.jalur, jr = function (lab, x, c) { var t = x.target, n = x.diterima; return '<div class="jr"><b>' + lab + '</b>' + bar(t ? n / t * 100 : 0, c) + '<em>' + n + '<i>/' + (t || 0) + '</i></em></div>'; };
-  var tot = { target: (J.MagangHub.target || 0) + (J.Regular.target || 0), diterima: (J.MagangHub.diterima || 0) + (J.Regular.diterima || 0) };
-  var ST = ['Baru', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User', 'Diterima', 'Cadangan', 'Tidak Lanjut', 'Mundur'];
-  var SC = { 'Baru': '#94a3b8', 'Lolos Berkas': '#6b8fc7', 'Wawancara L&D': '#2c5282', 'Wawancara User': '#1f3a5f', 'Diterima': '#1f8a5b', 'Cadangan': '#b08d57', 'Tidak Lanjut': '#cbd5e1', 'Mundur': '#e2a39a' };
-  var mx = Math.max.apply(null, ST.map(function (s) { return P.tahap[s] || 0; }).concat([1]));
+  var J = pm.jalur, jr = function (lab, x, c) { var t = x.target, n = x.terisi, o = x.diterima - x.terisi; return '<div class="jr"><b>' + lab + '</b>' + bar(t ? n / t * 100 : 0, c) + '<em>' + n + '<i>/' + (t || 0) + '</i>' + (o > 0 ? '<sup>+' + o + '</sup>' : '') + '</em></div>'; };
+  var tot = { target: (J.MagangHub.target || 0) + (J.Regular.target || 0), terisi: (J.MagangHub.terisi || 0) + (J.Regular.terisi || 0), diterima: (J.MagangHub.diterima || 0) + (J.Regular.diterima || 0) };
+  var F = P.funnel, N = P.sekarang, FS = [['pelamar', '#94a3b8'], ['berkas', '#6b8fc7'], ['wwcLd', '#2c5282'], ['wwcUser', '#1f3a5f'], ['diterima', '#1f8a5b']];
   out.push({ h: '<div class="two"><div class="card sec"><h2 class="h2">' + L.route + ' <small>' + L.routeS + '</small></h2><div class="jl">' +
       jr('MagangHub', J.MagangHub, 'var(--mh)') + jr('Regular', J.Regular, 'var(--rg)') + jr(L.total, tot, 'var(--gold)') + '</div>' +
       '<div class="leg" style="margin-top:4px"><span><i style="background:var(--mh)"></i>MagangHub</span><span><i style="background:var(--rg)"></i>Regular Internship</span></div></div>' +
-    '<div class="card sec"><h2 class="h2">' + L.funnel + ' <small>' + L.funnelS + '</small></h2><div class="fn">' + ST.map(function (s) {
-      var n = P.tahap[s] || 0; return '<div class="fr"><span>' + esc(L.tahap[s]) + '</span>' + bar(n / mx * 100, SC[s]) + '<em>' + n + '<i>' + (P.total ? Math.round(n / P.total * 100) + '%' : '') + '</i></em></div>';
-    }).join('') + '</div><div class="leg">' + L.srcNote(P.sumber.portal, P.sumber.rekap, P.sumber.manual) + '</div></div></div>' });
+    '<div class="card sec"><h2 class="h2">' + L.funnel + ' <small>' + L.funnelS + '</small></h2><div class="fn">' + FS.map(function (f) {
+      var n = F[f[0]] || 0; return '<div class="fr"><span>' + esc(L.fun[f[0]]) + '</span>' + bar(F.pelamar ? n / F.pelamar * 100 : 0, f[1]) + '<em>' + n + '<i>' + (F.pelamar ? Math.round(n / F.pelamar * 100) + '%' : '') + '</i></em></div>';
+    }).join('') + '</div><div class="now">' + [['proses', N.proses + N.baru], ['cadangan', N.cadangan], ['mundur', N.mundur], ['tidak', N.tidak]].map(function (k) { return '<span><b>' + k[1] + '</b>' + esc(L.now[k[0]]) + '</span>'; }).join('') + '</div>' +
+      '<div class="leg">' + L.srcNote(P.sumber.portal, P.sumber.luar) + '</div></div></div>' });
   // 4 departments
   var deps = pm.departemen.filter(function (x) { return x.target.total || x.terisi; });
   out.push({ h: '<div class="sec"><h2 class="h2">' + L.depts + ' <small>' + L.deptsS + '</small></h2><div class="card"><div class="depg">' + deps.map(function (x) {
@@ -296,22 +306,22 @@ function blocks() {
       '<div><small>' + L.costNow(jalan) + '</small><b>' + L.rp(B.aktual.total) + '</b><span>Regular ' + L.rp(B.aktual.Regular) + ' · MagangHub ' + L.rp(B.aktual.MagangHub) + '</span></div></div></div>' });
   }
   // 6 position detail: Department | Position | MH | Reg | Needed | Filled | Withdraw | Short | In Process | %   (% = accepted ÷ needed)
-  var tr = [], lastDep = '', S = { mh: 0, rg: 0, t: 0, f: 0, w: 0, k: 0, p: 0, a: 0 };
+  var tr = [], lastDep = '', S = { mh: 0, rg: 0, t: 0, f: 0, w: 0, k: 0, p: 0, a: 0, o: 0 };
   rows.forEach(function (x) {
-    var t = x.target.total, k = Math.max(0, t - x.terisi), a = x.diterima.total, pc = t ? Math.round(a / t * 100) : null;
-    S.mh += x.target.MagangHub || 0; S.rg += x.target.Regular || 0; S.t += t; S.f += x.terisi; S.w += x.mundur || 0; S.k += k; S.p += x.proses || 0; S.a += a;
-    tr.push('<tr' + (x.departemen !== lastDep ? ' class="dg"' : '') + '><td>' + (x.departemen !== lastDep ? esc(x.departemen) : '') + '</td><td>' + esc(x.posisi) + '</td><td>' + (x.target.MagangHub || 0) + '</td><td>' + (x.target.Regular || 0) + '</td><td class="t">' + t + '</td><td class="t">' + x.terisi + '</td><td>' + (x.mundur || '–') + '</td><td>' + (k || '–') + '</td><td>' + (x.proses || '–') + '</td><td>' + pct(pc) + '</td></tr>');
+    var t = x.target.total, k = Math.max(0, t - x.terisi), a = x.diterima.total, pc = t ? Math.round(x.terisi / t * 100) : null;
+    S.mh += x.target.MagangHub || 0; S.rg += x.target.Regular || 0; S.t += t; S.f += x.terisi; S.w += x.mundur || 0; S.k += k; S.p += x.proses || 0; S.a += a; S.o += x.lebih || 0;
+    tr.push('<tr' + (x.departemen !== lastDep ? ' class="dg"' : '') + '><td>' + (x.departemen !== lastDep ? esc(x.departemen) : '') + '</td><td>' + esc(x.posisi) + '</td><td>' + (x.target.MagangHub || 0) + '</td><td>' + (x.target.Regular || 0) + '</td><td class="t">' + t + '</td><td class="t">' + x.terisi + (x.lebih ? '<sup>+' + x.lebih + '</sup>' : '') + '</td><td>' + (x.mundur || '–') + '</td><td>' + (k || '–') + '</td><td>' + (x.proses || '–') + '</td><td>' + pct(pc) + '</td></tr>');
     lastDep = x.departemen;
   });
-  tr.push('<tr class="tt"><td colspan="2">' + L.total + '</td><td>' + S.mh + '</td><td>' + S.rg + '</td><td>' + S.t + '</td><td>' + S.f + '</td><td>' + S.w + '</td><td>' + S.k + '</td><td>' + S.p + '</td><td>' + pct(S.t ? Math.round(S.a / S.t * 100) : null) + '</td></tr>');
-  out.push({ table: true, newPage: true, head: '<div class="sec"><h2 class="h2">' + L.pos + ' <small>' + L.posS + '</small></h2><table class="pt"><thead><tr><th>' + L.colDept + '</th><th>' + L.colPos + '</th><th>MH</th><th>Reg</th><th>' + L.colNeed + '</th><th>' + L.colFill + '</th><th>' + L.colWd + '</th><th>' + L.colShort + '</th><th>' + L.colProc + '</th><th>%</th></tr></thead><tbody>', rows: tr, tail: '</tbody></table></div>' });
+  tr.push('<tr class="tt"><td colspan="2">' + L.total + '</td><td>' + S.mh + '</td><td>' + S.rg + '</td><td>' + S.t + '</td><td>' + S.f + (S.o ? '<sup>+' + S.o + '</sup>' : '') + '</td><td>' + S.w + '</td><td>' + S.k + '</td><td>' + S.p + '</td><td>' + pct(S.t ? Math.round(S.f / S.t * 100) : null) + '</td></tr>');
+  out.push({ table: true, newPage: true, head: '<div class="sec"><h2 class="h2">' + L.pos + ' <small>' + L.posS + '</small></h2><table class="pt"><thead><tr><th>' + L.colDept + '</th><th>' + L.colPos + '</th><th>MH</th><th>Reg</th><th>' + L.colNeed + '</th><th>' + L.colFill + '</th><th>' + L.colWd + '</th><th>' + L.colShort + '</th><th>' + L.colProc + '</th><th>%</th></tr></thead><tbody>', rows: tr, tail: '</tbody></table>' + (d.lebih.length ? '<div class="note">' + L.overNote(S.a, S.f, d.lebih.map(function (x) { return esc(x.posisi) + ' +' + x.n; }).join(', ')) + '</div>' : '') + '</div>' });
   // 7 planned joining per batch: summary (MagangHub first, then Batch 13A, 13B…) + per position
   var per = d.batch.periode || { mulai: [], durasi: [] }, G = BG.gelombang, M = BG.magangHub, accT = M.diterima + BG.tanpa;
   var sumRows = '<tr><td><b>MagangHub</b></td><td>' + (M.mulai ? tglS(M.mulai) + (M.akhir && M.akhir !== M.mulai ? ' – ' + tglS(M.akhir) : '') : '–') + '</td><td>' + (M.selesaiAwal ? tglS(M.selesaiAwal) + (M.selesaiAkhir !== M.selesaiAwal ? ' – ' + tglS(M.selesaiAkhir) : '') + (M.tanpaSelesai ? ' <small>(' + L.mhNoEnd(M.tanpaSelesai) + ')</small>' : '') : L.mhEnd) + '</td><td class="n">' + M.diterima + '</td></tr>' +
     G.map(function (g) { accT += g.diterima; return '<tr' + (g.lewat ? ' class="lw"' : '') + '><td><b>' + esc(g.nama) + '</b>' + (g.lewat ? ' <small>' + L.started + '</small>' : '') + '</td><td>' + tglS(g.mulai) + '</td><td>' + g.selesai.map(function (x) { return tglS(x.selesai) + (g.selesai.length > 1 ? ' <small>(' + L.mo(x.durasi) + ')</small>' : ''); }).join('<br>') + '</td><td class="n">' + g.diterima + '</td></tr>'; }).join('') +
     (BG.tanpa ? '<tr><td><i>' + L.noJoin + '</i></td><td>–</td><td>–</td><td class="n">' + BG.tanpa + '</td></tr>' : '') +
     '<tr class="tt"><td colspan="3">' + L.total + '</td><td class="n">' + accT + '</td></tr>';
-  out.push({ h: '<div class="sec"><h2 class="h2">' + L.plan + ' <small>' + L.planS + '</small></h2><table class="per pjt"><thead><tr><th>' + L.colType + '</th><th>' + L.colStart + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th></tr></thead><tbody>' + sumRows + '</tbody></table></div>' });
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.plan + ' <small>' + L.planS + (d.lebih.length ? ' · ' + L.planOver(S.f, S.o) : '') + '</small></h2><table class="per pjt"><thead><tr><th>' + L.colType + '</th><th>' + L.colStart + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th></tr></thead><tbody>' + sumRows + '</tbody></table></div>' });
   var cols = G.map(function (g) { return { k: g.mulai, n: g.nama }; }); if (BG.tanpa) cols.push({ k: '-', n: L.noJoin });
   var pr = [], pd = '', CT = { mh: 0, t: 0 }; cols.forEach(function (c) { CT[c.k] = 0; });
   rows.forEach(function (x) {
