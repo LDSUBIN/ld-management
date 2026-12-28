@@ -1295,7 +1295,7 @@ function pmRender() {
   $('pmv').innerHTML = '<div class="card pm-hero"><div class="pm-hl">' + ohRing(T.persen === null ? 0 : T.persen, 96, pmCol(T.persen), T.persen === null ? '–' : '') +
     '<div style="flex:1;min-width:0"><small class="pm-k">Pemenuhan magang · ' + esc(d.batch.nama) + '</small><b class="pm-big">' + (T.persen === null ? 'Kebutuhan belum diisi' : T.terisi + ' dari ' + T.target + ' kebutuhan terisi') + '</b>' +
     '<p class="hint" style="margin:4px 0 0">' + (T.persen === null ? 'Isi jumlah kebutuhan intern per posisi agar persentase dapat dihitung.' : T.posisiPenuh + ' dari ' + T.posisiTarget + ' posisi sudah terpenuhi.') + '</p></div></div>' +
-    '<div class="pm-jbs">' + jb('Regular', 'Regular Internship') + jb('MagangHub', 'MagangHub') + '</div>' +
+    '<div class="pm-jbs">' + jb('MagangHub', 'MagangHub') + jb('Regular', 'Regular Internship') + '</div>' +
     bc + '<div class="pm-kpi"><span><b>' + T.diterima + '</b>diterima</span><span><i class="dot p"></i><b>' + T.portal + '</b>via portal</span><span><i class="dot m"></i><b>' + T.manual + '</b>data manual</span><span><b>' + T.proses + '</b>dalam proses</span></div>' +
     '<div class="pm-btn"><button class="btn sm" id="pmT">' + ic('edit', 15) + 'Atur kebutuhan</button><button class="btn pri sm" id="pmM">' + ic('plus', 15) + 'Input data manual</button></div>' +
     (T.tanpaTarget ? '<button class="pm-warn" id="pmW">' + T.tanpaTarget + ' posisi aktif belum punya angka kebutuhan untuk batch ini. Ketuk untuk mengisi.</button>' : '') + '</div>' +
@@ -1408,17 +1408,17 @@ function pmTarget() {
   var v = function (x, j) { return x.sumberTarget === 'batch' && x.target[j] ? x.target[j] : ''; };
   var JL = { Regular: 'Regular Internship', MagangHub: 'MagangHub' };
   var need = deps.map(function (dp) {
-    return '<div class="pm-dh" data-dep="' + esc(dp) + '"><b>' + esc(dp) + '</b><span data-dr></span><span data-dm></span><span data-dt></span><small data-db></small></div>' +
+    return '<div class="pm-dh" data-dep="' + esc(dp) + '"><b>' + esc(dp) + '</b><span data-dm></span><span data-dr></span><span data-dt></span><small data-db></small></div>' +
       d.rows.filter(function (x) { return x.departemen === dp; }).map(function (x) {
         return '<div class="pm-ti" data-row="' + esc(x.id) + '" data-dp="' + esc(dp) + '"><span>' + esc(x.posisi) + '<small>' + (x.diterima.total ? x.diterima.total + ' sudah diterima' : '') + (x.sumberTarget === 'kuota' ? (x.diterima.total ? ' · ' : '') + 'kuota umum ' + x.target.Regular : '') + '</small></span>' +
-          '<input type="number" inputmode="numeric" min="0" max="500" aria-label="Regular ' + esc(x.posisi) + '" data-tr="' + esc(x.id) + '" value="' + v(x, 'Regular') + '" placeholder="' + (x.sumberTarget === 'kuota' ? x.target.Regular : '–') + '">' +
           '<input type="number" inputmode="numeric" min="0" max="500" aria-label="MagangHub ' + esc(x.posisi) + '" data-tm="' + esc(x.id) + '" value="' + v(x, 'MagangHub') + '" placeholder="–">' +
+          '<input type="number" inputmode="numeric" min="0" max="500" aria-label="Regular ' + esc(x.posisi) + '" data-tr="' + esc(x.id) + '" value="' + v(x, 'Regular') + '" placeholder="' + (x.sumberTarget === 'kuota' ? x.target.Regular : '–') + '">' +
           '<b class="pm-tt" data-pt="' + esc(x.id) + '">0</b></div>';
       }).join('');
   }).join('');
-  modal('<div class="pw-sh pm-m pm-tg"><h3>Kebutuhan intern · ' + esc(d.batch.nama) + '</h3><p class="hint">Isi jumlah intern per posisi untuk tiap jalur. <b>Total</b> (Regular + MagangHub) per posisi, per departemen, dan seluruh hotel dihitung otomatis dan menjadi patokan persentase rekrutmen. Bila intern MagangHub mundur, penggantinya lewat Regular tetap mengisi kebutuhan yang sama.</p>' +
-    '<div class="pm-need"><div class="pm-th"><span>Posisi</span><b>Regular</b><b>MagangHub</b><b>Total</b></div>' + need +
-    '<div class="pm-ht"><span>Total seluruh hotel</span><b data-hr>0</b><b data-hm>0</b><b data-ht>0</b></div></div>' +
+  modal('<div class="pw-sh pm-m pm-tg"><h3>Kebutuhan intern · ' + esc(d.batch.nama) + '</h3><p class="hint">Isi jumlah intern per posisi untuk tiap jalur. <b>Total</b> (MagangHub + Regular) per posisi, per departemen, dan seluruh hotel dihitung otomatis dan menjadi patokan persentase rekrutmen. Bila intern MagangHub mundur, penggantinya lewat Regular tetap mengisi kebutuhan yang sama.</p>' +
+    '<div class="pm-need"><div class="pm-th"><span>Posisi</span><b>MagangHub</b><b>Regular</b><b>Total</b></div>' + need +
+    '<div class="pm-ht"><span>Total seluruh hotel</span><b data-hm>0</b><b data-hr>0</b><b data-ht>0</b></div></div>' +
     '<div class="pg" style="margin-top:18px">Perkiraan biaya per bulan</div><p class="hint" style="margin-top:0">Ubah nilai sesuai kebijakan terbaru. Komponen yang belum diisi dihitung Rp 0 dan ditandai. Pengaturan ini dipakai juga untuk batch berikutnya.</p>' +
     '<div id="pmB"></div>' +
     '<div id="pme"></div><div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="pmS">Simpan</button></div></div>');
@@ -2552,7 +2552,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'a8aace4ac3';
+window.WEB_VER = '73819699e5';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
