@@ -209,7 +209,21 @@ function fitBrands() {
   var set = function () { I.forEach(function (im) { var r = +im.dataset.r, h = Math.min(Math.sqrt(A / r), 30), wd = Math.min(h * r, 118); im.style.width = wd + 'px'; im.style.height = (wd / r) + 'px'; }); };
   set(); while (A > 500 && w.scrollHeight > box.clientHeight) { A -= 50; set(); }
 }
+/* v1.29: Join Date, Internship Period and Graduation come from the batch's upcoming sub-batches (Dashboard → Atur kebutuhan):
+   one phase per sub-batch (Batch 13B, 13C…); a sub-batch whose join date has passed is not shown. The period and the
+   graduation use the shortest duration offered. Agendas without these ids stay as typed in the poster editor. */
+function autoAgenda(A, G) {
+  if (!G || !G.length) return A;
+  return A.map(function (a) {
+    var f = null;
+    if (a.id === 'join') f = { format: 'tanggal', fase: G.map(function (g) { return { nama: g.nama, mulai: g.mulai, selesai: '' }; }) };
+    if (a.id === 'periode') f = { format: 'bulan', fase: G.map(function (g) { return { nama: g.nama, mulai: g.mulai.slice(0, 7), selesai: (g.selesai[0] || '').slice(0, 7) }; }) };
+    if (a.id === 'wisuda') f = { format: 'bulan', fase: G.map(function (g) { return { nama: g.nama, mulai: (g.selesai[0] || g.mulai).slice(0, 7), selesai: '' }; }) };
+    return f ? Object.assign({}, a, f) : a;
+  });
+}
 function render(d) {
+  d.cfg.agenda = autoAgenda(d.cfg.agenda || [], d.batch.gelombang);
   var c = d.cfg, A = c.agenda || [], per = A.filter(function (a) { return a.id === 'periode' && !a.sembunyi && a.fase.length; })[0];
   var badge = c.badge || (d.batch.tutup ? d.batch.nama : d.batch.nama.replace(/^Internship\s+/i, '') + ' is open');
   $('fit').innerHTML = '<div class="sheet" id="sh">' +

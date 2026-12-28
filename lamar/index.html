@@ -168,8 +168,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy2);box-shadow:0 0
 textarea{min-height:88px;resize:vertical}
 .hint{font-size:13px;color:var(--mut);margin-top:5px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;flex:1 1 120px}.seg.col{flex-direction:column;flex-wrap:nowrap}.seg.col label{flex:0 0 auto}
-.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg label{margin:0;flex:1 1 120px;position:relative}.seg.col{flex-direction:column;flex-wrap:nowrap}.seg.col label{flex:0 0 auto}
+.seg input{position:absolute;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px;margin:0}
 .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;border:1.5px solid #d5dae5;border-radius:12px;padding:8px 10px;font-weight:600;color:var(--ink2);cursor:pointer;background:#fff;font-size:15px}
 .seg input:checked+span{border-color:var(--navy);background:#eef3fb;color:var(--navy)}
 .seg input:focus-visible+span{box-shadow:0 0 0 3px rgba(44,82,130,.25)}
@@ -241,6 +241,7 @@ textarea{min-height:88px;resize:vertical}
 .per-out{margin-top:12px;border:1px dashed #cbd5e1;border-radius:14px;padding:12px 14px;color:#64748b;font-size:13.5px;background:#f8fafc}
 .per-out.on{border:1px solid #c9d8ec;border-style:solid;background:#eef3fa;color:#1f3a5f}.per-out small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
 .per-out b{display:block;font-size:15.5px;margin:2px 0}.per-out b i{font-style:normal;white-space:nowrap}.per-out span{display:block;font-size:12.5px}
+.seg .gl{display:inline-block;font-size:11.5px;font-weight:750;color:#1f3a5f;background:#e8eef8;border-radius:6px;padding:1px 7px;margin-right:6px}
 </style>
 </head>
 <body>
@@ -351,6 +352,7 @@ function applyPage() {
     INFO = info; INFO.t = Date.now(); $('bname').textContent = info.batch.nama; load();
     if (info.batch.tutup) return fail(info.batch.tutup);
     if (!info.posisi.length) return fail(PENUH());
+    if (info.batch.periode && info.batch.periode.habis) return fail('Semua jadwal bergabung untuk ' + info.batch.nama + ' sudah lewat. Terima kasih atas minatmu. Pantau poster dan informasi batch berikutnya dari L&D.');
     cekPosisi();
     welcome();
   }).catch(function (e) { fail(e.message); });
@@ -560,11 +562,12 @@ function perSelesai(ymd, n) {
   return t.toISOString().slice(0, 10);
 }
 function tglPanjang(ymd, hari) { var p = ymd.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return (hari ? HARI_ID[d.getUTCDay()] + ', ' : '') + p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
-function perLabel(m, n) { return n + ' bulan (' + tglPanjang(m) + ' – ' + tglPanjang(perSelesai(m, n)) + ')'; }
+function perLabel(m, n) { return (gelNama(m) ? gelNama(m) + ' · ' : '') + n + ' bulan (' + tglPanjang(m) + ' – ' + tglPanjang(perSelesai(m, n)) + ')'; }
+function gelNama(m) { var g = ((INFO.batch.periode || {}).gel || []).filter(function (x) { return x.mulai === m; })[0]; return g ? g.nama : ''; }
 function perOut() {
   var m = r('mulaiMagang'), n = +r('durasiBulan'), o = $('perOut'); if (!o) return;
   o.className = 'per-out' + (m && n ? ' on' : '');
-  o.innerHTML = m && n ? '<small>Periode magangmu</small><b><i>' + esc(tglPanjang(m, 1)) + '</i> – <i>' + esc(tglPanjang(perSelesai(m, n), 1)) + '</i></b><span>' + n + ' bulan · tanggal selesai dihitung otomatis</span>' :
+  o.innerHTML = m && n ? '<small>Periode magangmu' + (gelNama(m) ? ' · ' + esc(gelNama(m)) : '') + '</small><b><i>' + esc(tglPanjang(m, 1)) + '</i> – <i>' + esc(tglPanjang(perSelesai(m, n), 1)) + '</i></b><span>' + n + ' bulan · tanggal selesai dihitung otomatis</span>' :
     '<span>Pilih tanggal mulai dan durasi. Tanggal selesai akan muncul otomatis.</span>';
 }
 function sKelayakan() {
@@ -572,7 +575,7 @@ function sKelayakan() {
   root(frame('Kelayakan', P ? 'Beberapa pertanyaan singkat sebelum mulai.' : 'Tiga pertanyaan singkat sebelum mulai.',
     '<label>Apakah saat ini kamu sudah atau pernah menikah?</label>' + seg('menikah', ['Belum', 'Sudah'], D.menikah) +
     '<label>Apakah kamu pelajar/mahasiswa aktif hingga periode magang berakhir?</label>' + seg('aktif', ['Ya', 'Tidak'], D.aktif) +
-    (P ? '<label>Kapan kamu bisa mulai magang?</label><div class="seg col">' + P.mulai.map(function (m) { return '<label><input type="radio" name="mulaiMagang" value="' + esc(m) + '"' + (D.mulaiMagang === m ? ' checked' : '') + '><span>' + esc(tglPanjang(m, 1)) + '</span></label>'; }).join('') + '</div>' +
+    (P ? '<label>Kapan kamu bisa mulai magang?</label><div class="seg col">' + P.mulai.map(function (m) { return '<label><input type="radio" name="mulaiMagang" value="' + esc(m) + '"' + (D.mulaiMagang === m ? ' checked' : '') + '><span>' + (gelNama(m) ? '<b class="gl">' + esc(gelNama(m)) + '</b> ' : '') + esc(tglPanjang(m, 1)) + '</span></label>'; }).join('') + '</div>' +
       '<label>Berapa lama durasi magangmu?</label><div class="seg">' + P.durasi.map(function (n) { return '<label><input type="radio" name="durasiBulan" value="' + n + '"' + (String(D.durasiBulan) === String(n) ? ' checked' : '') + '><span>' + n + ' bulan</span></label>'; }).join('') + '</div>' +
       '<div id="perOut" class="per-out" aria-live="polite"></div>' :
     INFO.batch.durasi.length ? '<label>Durasi dan periode magang yang akan kamu jalani</label><div class="seg col">' + INFO.batch.durasi.map(function (x) { return '<label><input type="radio" name="durasi" value="' + esc(x) + '"' + (D.durasi === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : '')));

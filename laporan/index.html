@@ -132,7 +132,7 @@ var TX = {
     stFull: 'Terpenuhi', stGo: 'Ada kandidat', stNo: 'Perlu kandidat', stNa: 'Tanpa kebutuhan',
     week: 'Lamaran masuk per minggu', weekS: 'minggu dimulai hari Senin', noApp: 'Belum ada lamaran.',
     inst: 'Institusi pelamar teratas', instS: '5 teratas', city: 'Asal kota/kabupaten', cityS: '5 teratas', edu: 'Jenjang pendidikan',
-    start: 'Rencana mulai magang', startS: 'pelamar aktif per pilihan periode', colStart: 'Mulai', colDur: 'Durasi', colEnd: 'Selesai', colAcc: 'Diterima', colInP: 'Proses',
+    start: 'Rencana bergabung per batch', startS: 'diterima & dalam proses per join date', colBatch: 'Batch', started: '(sudah berjalan)', noJoin: 'Belum ada join date', endNote: function (d) { return 'Selesai untuk durasi ' + d; }, colStart: 'Mulai', colDur: 'Durasi', colEnd: 'Selesai', colAcc: 'Diterima', colInP: 'Proses',
     noPer: 'Periode magang belum diatur untuk batch ini.',
     cost: 'Perkiraan biaya magang per bulan', costPlan: function (n) { return 'Rencana (' + n + ' intern)'; }, costNow: function (n) { return 'Saat ini (' + n + ' intern berjalan)'; }, costMiss: 'Belum ada nilai: ',
     att: 'Perlu perhatian & langkah berikutnya', attNone: 'Tidak ada hal mendesak. Rekrutmen berjalan sesuai kebutuhan.',
@@ -171,7 +171,7 @@ var TX = {
     stFull: 'Filled', stGo: 'In process', stNo: 'Needs candidates', stNa: 'No target',
     week: 'Applications per week', weekS: 'weeks start on Monday', noApp: 'No applications yet.',
     inst: 'Top applicant institutions', instS: 'top 5', city: 'Applicant city/regency', cityS: 'top 5', edu: 'Education level',
-    start: 'Planned internship start', startS: 'active applicants per period option', colStart: 'Start', colDur: 'Duration', colEnd: 'End', colAcc: 'Accepted', colInP: 'In process',
+    start: 'Planned joining per batch', startS: 'accepted & in process per join date', colBatch: 'Batch', started: '(started)', noJoin: 'No join date yet', endNote: function (d) { return 'End date for ' + d; }, colStart: 'Start', colDur: 'Duration', colEnd: 'End', colAcc: 'Accepted', colInP: 'In process',
     noPer: 'The internship period has not been set for this batch.',
     cost: 'Estimated monthly internship cost', costPlan: function (n) { return 'Plan (' + n + ' interns)'; }, costNow: function (n) { return 'Current (' + n + ' active interns)'; }, costMiss: 'No value yet: ',
     att: 'Attention points & next steps', attNone: 'Nothing urgent. Recruitment is on track.',
@@ -310,10 +310,11 @@ function blocks() {
       return '<rect x="' + x + '" y="' + (ch - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + (i === W.length - 1 ? '#b08d57' : '#1f3a5f') + '"/><text x="' + (x + bw / 2) + '" y="' + (ch - h - 4) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#14213d">' + w.n + '</text>' +
         (W.length <= 12 || i % 2 === 0 ? '<text x="' + (x + bw / 2) + '" y="' + (ch + 14) + '" text-anchor="middle" font-size="8" fill="#7a8299">' + tglS(w.minggu).replace(/ \d{4}$/, '') + '</text>' : ''); }).join('') +
     '<line x1="0" x2="' + cw + '" y1="' + ch + '" y2="' + ch + '" stroke="#cbd5e1"/></svg>' : '<div class="emp">' + L.noApp + '</div>';
-  var perT = per.mulai.length ? '<table class="per"><thead><tr><th>' + L.colStart + '</th><th>' + L.colDur + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th><th style="text-align:right">' + L.colInP + '</th></tr></thead><tbody>' +
-    (function () { var R = []; per.mulai.forEach(function (m) { per.durasi.forEach(function (n) {
-      var k = P.mulai.filter(function (x) { return x.mulai === m && parseInt(x.durasi, 10) === n; })[0] || { diterima: 0, proses: 0 };
-      R.push('<tr><td><b>' + tglS(m) + '</b></td><td>' + L.mo(n) + '</td><td>' + tglS(selesai(m, n)) + '</td><td class="n">' + k.diterima + '</td><td class="n">' + k.proses + '</td></tr>'); }); }); return R.join(''); })() + '</tbody></table>' : '<div class="emp">' + L.noPer + '</div>';
+  var GL = P.gelombang || [], TG = P.tanpaGelombang || { diterima: 0, proses: 0 };
+  var perT = GL.length ? '<table class="per"><thead><tr><th>' + L.colBatch + '</th><th>' + L.colStart + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th><th style="text-align:right">' + L.colInP + '</th></tr></thead><tbody>' +
+    GL.map(function (g) { return '<tr' + (g.lewat ? ' style="color:#7a8299"' : '') + '><td><b>' + esc(g.nama) + '</b>' + (g.lewat ? ' <small>' + L.started + '</small>' : '') + '</td><td>' + tglS(g.mulai) + '</td><td>' + per.durasi.map(function (n) { return tglS(selesai(g.mulai, n)); }).join(' / ') + '</td><td class="n">' + g.diterima + '</td><td class="n">' + g.proses + '</td></tr>'; }).join('') +
+    (TG.diterima || TG.proses ? '<tr><td colspan="3"><i>' + L.noJoin + '</i></td><td class="n">' + TG.diterima + '</td><td class="n">' + TG.proses + '</td></tr>' : '') +
+    '</tbody></table><div class="leg" style="margin-top:4px"><span>' + L.endNote(per.durasi.map(function (n) { return L.mo(n); }).join(' / ')) + '</span></div>' : '<div class="emp">' + L.noPer + '</div>';
   out.push({ h: '<div class="two"><div class="card sec"><h2 class="h2">' + L.week + ' <small>' + L.weekS + '</small></h2>' + chart + '</div><div class="card sec"><h2 class="h2">' + L.start + ' <small>' + L.startS + '</small></h2>' + perT + '</div></div>' });
   // 8 institutions / city / education
   var li = function (arr, c, key) { var m = Math.max.apply(null, arr.map(function (x) { return x.n; }).concat([1])); return arr.length ? '<div class="lst">' + arr.map(function (x) { return '<div class="li"><span title="' + esc(x.nama) + '">' + esc(x.nama) + '</span><em>' + x.n + '</em>' + bar(x.n / m * 100, c) + '</div>'; }).join('') + '</div>' : '<div class="emp">' + L.noApp + '</div>'; };
