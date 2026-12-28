@@ -70,6 +70,8 @@ html,body{margin:0;background:#dfe4ec;font-family:'PSans',system-ui,-apple-syste
 .fr span{color:var(--ink2)}.fr em{font-style:normal;text-align:right;font-weight:700}.fr em i{font-style:normal;color:var(--mut);font-weight:500;font-size:9.5px;margin-left:3px}
 .depg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
 .dr{display:grid;grid-template-columns:112px 1fr 128px;gap:8px;align-items:center;font-size:11px;padding:3px 0}.dr em{white-space:nowrap}
+.dr .dc{grid-column:2/4;margin-top:-2px;font-size:9.5px;color:var(--mut);white-space:nowrap}.dr .dc b{color:var(--ink2);font-weight:700}
+.card .cost{margin-bottom:10px}.card .cost+.depg{border-top:1px solid var(--line);padding-top:8px}
 .dr b{font-weight:650}.dr em{font-style:normal;text-align:right;color:var(--ink2);font-size:10.5px}.dr em b{color:var(--ink)}
 table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
 .pt th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--navy)}
@@ -133,7 +135,7 @@ var TX = {
     sum: 'Ringkasan', kFill: 'Pemenuhan', kFillS: function (a, b) { return a + ' dari ' + b + ' kebutuhan terisi'; }, kNoT: 'Kebutuhan belum diisi', kApp: 'Total pelamar', kAppS: function (n) { return n + ' diterima'; },
     kProc: 'Dalam proses seleksi', kProcS: 'lolos berkas & wawancara, termasuk di luar portal', kPos: 'Posisi terpenuhi', kPosS: function (n) { return n + ' posisi masih kurang'; },
     route: 'Jalur rekrutmen', routeS: 'terisi / kebutuhan', total: 'Total', funnel: 'Tahapan pelamar', funnelS: 'jumlah yang mencapai tiap tahap & persentase dari pelamar',
-    depts: 'Pemenuhan per departemen', deptsS: 'terisi / kebutuhan', filled: 'terisi', short: 'kurang', full: 'terpenuhi', noTarget: 'tanpa kebutuhan',
+    depts: 'Pemenuhan & perkiraan biaya magang per departemen', deptsS: 'terisi / kebutuhan · biaya per bulan dari intern yang sudah diterima', depCost: function (rp, n) { return 'Biaya saat ini <b>' + rp + '</b>/bulan · ' + n + ' intern'; }, filled: 'terisi', short: 'kurang', full: 'terpenuhi', noTarget: 'tanpa kebutuhan',
     pos: 'Rincian per posisi', posS: 'MH/Reg = kebutuhan MagangHub/Regular · Terisi = diterima yang mengisi kebutuhan · % = terisi ÷ kebutuhan', colWd: 'Mundur',
     sOut: function (n) { return ' Angka ini termasuk <b>' + n + ' pelamar yang diseleksi di luar portal</b> (MagangHub dan data sebelum portal).'; },
     sOver: function (a, o) { return ' Total intern yang diterima ' + a + ' orang, ' + o + ' di antaranya melebihi kebutuhan posisinya.'; },
@@ -183,7 +185,7 @@ var TX = {
     sum: 'Executive summary', kFill: 'Fulfilment', kFillS: function (a, b) { return a + ' of ' + b + ' openings filled'; }, kNoT: 'Needs not set', kApp: 'Total applicants', kAppS: function (n) { return n + ' accepted'; },
     kProc: 'In selection', kProcS: 'shortlisted & interviews, incl. outside the portal', kPos: 'Positions filled', kPosS: function (n) { return n + ' positions still open'; },
     route: 'Recruitment route', routeS: 'filled / needed', total: 'Total', funnel: 'Applicant pipeline', funnelS: 'number who reached each stage & share of applicants',
-    depts: 'Fulfilment by department', deptsS: 'filled / needed', filled: 'filled', short: 'short', full: 'filled', noTarget: 'no target',
+    depts: 'Fulfilment & estimated monthly internship cost by department', deptsS: 'filled / needed · monthly cost of accepted interns', depCost: function (rp, n) { return 'Current cost <b>' + rp + '</b>/month · ' + n + (n === 1 ? ' intern' : ' interns'); }, filled: 'filled', short: 'short', full: 'filled', noTarget: 'no target',
     pos: 'Position detail', posS: 'MH/Reg = MagangHub/Regular openings · Filled = accepted interns filling the need · % = filled ÷ needed', colWd: 'Withdrew',
     sOut: function (n) { return ' These figures include <b>' + n + ' applicants selected outside the portal</b> (MagangHub and records from before the portal).'; },
     sOver: function (a, o) { return ' In total ' + a + ' interns were accepted; ' + o + ' of them are above their position’s need.'; },
@@ -293,18 +295,15 @@ function blocks() {
       var n = F[f[0]] || 0; return '<div class="fr"><span>' + esc(L.fun[f[0]]) + '</span>' + bar(F.pelamar ? n / F.pelamar * 100 : 0, f[1]) + '<em>' + n + '<i>' + (F.pelamar ? Math.round(n / F.pelamar * 100) + '%' : '') + '</i></em></div>';
     }).join('') + '</div><div class="now">' + [['proses', N.proses + N.baru], ['cadangan', N.cadangan], ['mundur', N.mundur], ['tidak', N.tidak]].map(function (k) { return '<span><b>' + k[1] + '</b>' + esc(L.now[k[0]]) + '</span>'; }).join('') + '</div>' +
       '<div class="leg">' + L.srcNote(P.sumber.portal, P.sumber.luar) + '</div></div></div>' });
-  // 4 departments
-  var deps = pm.departemen.filter(function (x) { return x.target.total || x.terisi; });
-  out.push({ h: '<div class="sec"><h2 class="h2">' + L.depts + ' <small>' + L.deptsS + '</small></h2><div class="card"><div class="depg">' + deps.map(function (x) {
+  // 4+5 (v1.32.3) fulfilment & monthly internship cost by department: Plan / Current first, then each department with its current cost
+  var deps = pm.departemen.filter(function (x) { return x.target.total || x.terisi; }), B = pm.biaya, jalan = (J.Regular.jalan || 0) + (J.MagangHub.jalan || 0);
+  var costTop = B ? '<div class="cost"><div><small>' + L.costPlan(T.target) + '</small><b>' + L.rp(B.rencana.total) + '</b><span>Regular ' + L.rp(B.rencana.Regular) + ' · MagangHub ' + L.rp(B.rencana.MagangHub) + '</span></div>' +
+    '<div><small>' + L.costNow(jalan) + '</small><b>' + L.rp(B.aktual.total) + '</b><span>Regular ' + L.rp(B.aktual.Regular) + ' · MagangHub ' + L.rp(B.aktual.MagangHub) + '</span></div></div>' : '';
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.depts + ' <small>' + L.deptsS + '</small></h2><div class="card">' + costTop + '<div class="depg">' + deps.map(function (x) {
     var t = x.target.total, k = Math.max(0, t - x.terisi);
-    return '<div class="dr"><b>' + esc(x.nama) + '</b>' + bar(t ? x.terisi / t * 100 : 0, col(x.persen)) + '<em><b>' + (t ? x.persen + '%' : '–') + '</b> · ' + x.terisi + '/' + t + (t ? (k ? ' · ' + L.short + ' ' + k : ' · ' + L.full) : '') + '</em></div>';
+    return '<div class="dr"><b>' + esc(x.nama) + '</b>' + bar(t ? x.terisi / t * 100 : 0, col(x.persen)) + '<em><b>' + (t ? x.persen + '%' : '–') + '</b> · ' + x.terisi + '/' + t + (t ? (k ? ' · ' + L.short + ' ' + k : ' · ' + L.full) : '') + '</em>' +
+      (B ? '<span class="dc">' + L.depCost(L.rp(x.biaya || 0), x.jalan || 0) + '</span>' : '') + '</div>';
   }).join('') + '</div></div></div>' });
-  // 5 cost
-  if (pm.biaya) {
-    var B = pm.biaya, jalan = (J.Regular.jalan || 0) + (J.MagangHub.jalan || 0);
-    out.push({ h: '<div class="sec"><h2 class="h2">' + L.cost + '</h2><div class="card cost"><div><small>' + L.costPlan(T.target) + '</small><b>' + L.rp(B.rencana.total) + '</b><span>Regular ' + L.rp(B.rencana.Regular) + ' · MagangHub ' + L.rp(B.rencana.MagangHub) + '</span></div>' +
-      '<div><small>' + L.costNow(jalan) + '</small><b>' + L.rp(B.aktual.total) + '</b><span>Regular ' + L.rp(B.aktual.Regular) + ' · MagangHub ' + L.rp(B.aktual.MagangHub) + '</span></div></div></div>' });
-  }
   // 6 position detail: Department | Position | MH | Reg | Needed | Filled | Withdraw | Short | In Process | %   (% = accepted ÷ needed)
   var tr = [], lastDep = '', S = { mh: 0, rg: 0, t: 0, f: 0, w: 0, k: 0, p: 0, a: 0, o: 0 };
   rows.forEach(function (x) {
@@ -367,7 +366,7 @@ function newPage(first) {
   p.innerHTML = (first ? header() : '') + '<div class="pb"></div><div class="ft"><span><b>' + esc(DATA.hotel) + '</b> · ' + L.conf + ' · ' + L.agg + '</span><span>' + L.updated + ' ' + stamp() + ' · <b class="pn"></b></span></div>';
   $('pages').appendChild(p); return p.querySelector('.pb');
 }
-function fits(box) { return box.scrollHeight <= box.clientHeight + 1; }
+function fits(box) { return box.scrollHeight <= box.clientHeight; }   // strict: a row may not stick out (print would clip it)
 function render() {
   document.documentElement.lang = LANG;
   document.title = L.file + ' - ' + DATA.batch.nama + ' - ' + DATA.dibuat.iso.slice(0, 10);
