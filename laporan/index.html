@@ -29,20 +29,20 @@ html,body{margin:0;background:#dfe4ec;font-family:'PSans',system-ui,-apple-syste
 .pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 0 40px}
 .page{position:relative;width:794px;height:1123px;background:#fff;box-shadow:0 6px 24px rgba(20,33,61,.16);overflow:hidden;flex:none}
 .pb{position:absolute;left:44px;right:44px;top:44px;bottom:64px;display:flex;flex-direction:column;gap:14px}.pb>*{flex:none}
-.p1 .pb{top:206px}
+.p1 .pb{top:166px}   /* v1.32.4: lower header → more room on page 1 */
 .ft{position:absolute;left:44px;right:44px;bottom:22px;display:flex;justify-content:space-between;gap:12px;font-size:9.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
 .ft b{color:var(--ink2);font-weight:650}.ft span:last-child{white-space:nowrap}
 /* header (page 1) */
-.hd{position:absolute;left:0;right:0;top:0;height:182px;background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:26px 44px 0;display:flex;gap:26px;align-items:flex-start}
+.hd{position:absolute;left:0;right:0;top:0;height:146px;background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:22px 44px 0;display:flex;gap:26px;align-items:flex-start}
 .hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
 .hd .rip{position:absolute;inset:0;background:repeating-radial-gradient(circle at 105% -20%,rgba(255,255,255,.06) 0 1px,transparent 1px 26px);pointer-events:none}
-.hd img{height:96px;width:auto;flex:none;position:relative}
+.hd img{height:84px;width:auto;flex:none;position:relative}
 .hd .tx{position:relative;flex:1;min-width:0;padding-top:4px}
 .hd .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
-.hd h1{margin:6px 0 4px;font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
+.hd h1{margin:4px 0 3px;font-size:26px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
 .hd .sub{font-size:12.5px;color:#d7e0ee;line-height:1.45}
-.hd .st{position:absolute;right:44px;top:26px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
-.meta{position:absolute;left:44px;right:44px;top:194px;display:none}
+.hd .st{position:absolute;right:44px;top:22px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.meta{position:absolute;left:44px;right:44px;top:156px;display:none}
 .upd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;background:#f7f3ec;border:1px solid #eadfcb;border-radius:12px;padding:9px 14px;font-size:11px;color:#6b5434}
 .upd b{color:#4a3a22;font-weight:700}.upd span{display:block}
 /* blocks */
@@ -293,8 +293,7 @@ function blocks() {
       '<div class="leg" style="margin-top:4px"><span><i style="background:var(--mh)"></i>MagangHub</span><span><i style="background:var(--rg)"></i>Regular Internship</span></div></div>' +
     '<div class="card sec"><h2 class="h2">' + L.funnel + ' <small>' + L.funnelS + '</small></h2><div class="fn">' + FS.map(function (f) {
       var n = F[f[0]] || 0; return '<div class="fr"><span>' + esc(L.fun[f[0]]) + '</span>' + bar(F.pelamar ? n / F.pelamar * 100 : 0, f[1]) + '<em>' + n + '<i>' + (F.pelamar ? Math.round(n / F.pelamar * 100) + '%' : '') + '</i></em></div>';
-    }).join('') + '</div><div class="now">' + [['proses', N.proses + N.baru], ['cadangan', N.cadangan], ['mundur', N.mundur], ['tidak', N.tidak]].map(function (k) { return '<span><b>' + k[1] + '</b>' + esc(L.now[k[0]]) + '</span>'; }).join('') + '</div>' +
-      '<div class="leg">' + L.srcNote(P.sumber.portal, P.sumber.luar) + '</div></div></div>' });
+    }).join('') + '</div><div class="now">' + [['proses', N.proses + N.baru], ['cadangan', N.cadangan], ['mundur', N.mundur], ['tidak', N.tidak]].map(function (k) { return '<span><b>' + k[1] + '</b>' + esc(L.now[k[0]]) + '</span>'; }).join('') + '</div></div></div>' });
   // 4+5 (v1.32.3) fulfilment & monthly internship cost by department: Plan / Current first, then each department with its current cost
   var deps = pm.departemen.filter(function (x) { return x.target.total || x.terisi; }), B = pm.biaya, jalan = (J.Regular.jalan || 0) + (J.MagangHub.jalan || 0);
   var costTop = B ? '<div class="cost"><div><small>' + L.costPlan(T.target) + '</small><b>' + L.rp(B.rencana.total) + '</b><span>Regular ' + L.rp(B.rencana.Regular) + ' · MagangHub ' + L.rp(B.rencana.MagangHub) + '</span></div>' +
