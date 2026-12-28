@@ -1172,7 +1172,8 @@ function posterPreview(b) {
 var POSTER_SLOGAN = [          // Hilton employer-brand lines (jobs.hilton.com) + DoubleTree culture; see docs/rekrutmen/SPEC-INTERNSHIP-POSTER.md
   'Find your thing.', 'Every job makes the stay.', 'Come for the job, stay for the career.', 'More than just an internship.',
   'Unlock your full potential.', 'The little things mean everything.', 'Start your story here.', 'Your career starts with CARE.'];
-var POS_AUTO = { join: 1, periode: 1, wisuda: 1 };   // v1.29: filled from the sub-batches (Poster.html autoAgenda)
+var POS_AUTO = { join: 1, periode: 1, wisuda: 1 };
+function posKind(a) { var n = String(a.nama || '').toLowerCase(); return /period|periode|masa magang/.test(n) ? 'periode' : /graduat|wisuda|kelulusan|lulus/.test(n) ? 'wisuda' : /join|bergabung|mulai magang/.test(n) ? 'join' : a.id; }   // same rule as agKind (Poster.html)   // v1.29: filled from the sub-batches (Poster.html autoAgenda)
 function posterEdit(b) {
   var P = { d: null }, c;
   modal('<div class="pw-sh pm-m pos-ed"><h3>Atur Internship Poster · ' + esc(b.nama) + '</h3><div id="posB"><div class="card pad"><span class="spin"></span></div></div></div>');
@@ -1189,7 +1190,7 @@ function posterEdit(b) {
         '<select data-af aria-label="Format tanggal"><option value="bulan"' + (a.format === 'bulan' ? ' selected' : '') + '>Bulan</option><option value="tanggal"' + (a.format === 'tanggal' ? ' selected' : '') + '>Tanggal</option></select>' +
         '<label class="pos-sw" title="Tampilkan di poster"><input type="checkbox" data-ah' + (a.sembunyi ? '' : ' checked') + '> Tampil</label>' +
         '<button class="pm-x" data-ad title="Hapus agenda" aria-label="Hapus agenda ' + esc(a.nama) + '">✕</button></div>' +
-        (POS_AUTO[a.id] && P.d.batch.gelombang && P.d.batch.gelombang.length ? '<p class="pos-auto">' + ic('lock', 12) + ' Otomatis dari <b>Dashboard → Atur kebutuhan → Periode magang</b>: ' + P.d.batch.gelombang.map(function (g) { return esc(g.nama); }).join(', ') + '. Fase di bawah hanya dipakai bila periode magang kosong.</p>' : '') +
+        (POS_AUTO[posKind(a)] && P.d.batch.gelombang && P.d.batch.gelombang.length ? '<p class="pos-auto">' + ic('lock', 12) + ' Otomatis dari <b>Dashboard → Atur kebutuhan → Periode magang</b>: ' + P.d.batch.gelombang.map(function (g) { return esc(g.nama); }).join(', ') + '. Fase di bawah hanya dipakai bila periode magang kosong.</p>' : '') +
         '<div class="pos-fs">' + a.fase.map(function (f, fi) {
           return '<div class="pos-fz" data-fi="' + fi + '"><input data-fn value="' + esc(f.nama) + '" placeholder="Label (opsional), mis. Batch A" aria-label="Label fase">' +
             inp(a.format, f.mulai, 'fm') + '<span class="pos-sd">s.d.</span>' + inp(a.format, f.selesai, 'fs') +
@@ -3067,7 +3068,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'c9f32e9856';
+window.WEB_VER = '2a3ed90445';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
