@@ -56,7 +56,7 @@ body.embed{background:#fff}body.embed .bar{display:none}body.embed .stage{paddin
 .seal .disc{position:absolute;inset:30px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--gold);display:grid;place-items:center;text-align:center}
 .seal .gl{width:70px;height:70px;background:url(assets/gptw.svg) center/contain no-repeat;border-radius:4px}
 .seal .gl.txt{display:grid;place-items:center;width:70px;height:70px;background:#d6232a;color:#fff;font-weight:800;font-size:12px;line-height:1.05;border-radius:6px}
-.seal text{font:800 10.4px 'PSans',sans-serif;fill:var(--navy)}.seal .bg{fill:#fff;filter:drop-shadow(0 8px 18px rgba(9,33,72,.3))}
+.seal text{font:800 14px 'PSans',sans-serif;fill:var(--navy)}.seal .bg{fill:#fff;filter:drop-shadow(0 8px 18px rgba(9,33,72,.3))}
 
 /* ---- body ---- */
 .body{position:absolute;left:32px;right:32px;top:398px;bottom:232px;display:flex;flex-direction:column;gap:12px}
@@ -166,7 +166,7 @@ function timeline(A) {
   }).join('') + '</div>';
 }
 function seal() {
-  var t = 'Best Hospitality Company to Work for in the World', g = window.GPTW ? '<div class="gl"></div>' : '<div class="gl txt">Great<br>Place<br>To<br>Work®</div>';
+  var t = 'No. 1 World\u2019s Best Workplace 2026', g = window.GPTW ? '<div class="gl"></div>' : '<div class="gl txt">Great<br>Place<br>To<br>Work®</div>';
   return '<div class="seal"><svg viewBox="0 0 176 176"><defs><path id="ring" d="M88,88 m-70,0 a70,70 0 1,1 140,0 a70,70 0 1,1 -140,0"/></defs>' +
     '<circle class="bg" cx="88" cy="88" r="87"/><text><textPath href="#ring" textLength="432" lengthAdjust="spacing">' + esc(t) + ' ★</textPath></text></svg><div class="disc">' + g + '</div></div>';
 }
