@@ -1341,7 +1341,7 @@ function pmAsal() {
   var CJ = { 'SMK / Sekolah Menengah': '#2563eb', 'Universitas': '#7c3aed', 'Politeknik': '#0891b2', 'Akademi / Sekolah Tinggi': '#16a34a', 'Hotel School / LPK / LKP': '#d97706', 'Belum dikategorikan': '#94a3b8', 'Belum terdaftar': '#cbd5e1', 'Tidak diisi': '#e2e8f0' };
   var jk = Object.keys(J).sort(function (a, b) { return J[b] - J[a]; });
   var acc = 0, cone = jk.map(function (k) { var s = acc; acc += J[k] / (tot || 1) * 360; return (CJ[k] || '#64748b') + ' ' + s + 'deg ' + acc + 'deg'; }).join(',');
-  var F = st.jenis ? L.filter(function (g) { return g.jenis === st.jenis; }) : L, top = st.semua ? F : F.slice(0, 10), mx = Math.max.apply(null, F.map(function (g) { return g.n; }).concat([1]));
+  var F = st.jenis ? L.filter(function (g) { return g.jenis === st.jenis; }) : L, top = st.semua ? F : F.slice(0, 5), mx = Math.max.apply(null, F.map(function (g) { return g.n; }).concat([1]));
   var short = function (k) { return { 'SMK / Sekolah Menengah': 'SMK/SMA', 'Akademi / Sekolah Tinggi': 'Akademi/ST', 'Hotel School / LPK / LKP': 'Hotel School/LPK' }[k] || k; };
   $('pmAsal').innerHTML = '<div class="pm-sec"><h3 class="pm-h2">Asal intern</h3><div class="pm-seg">' +
     '<button data-am="diterima"' + (st.mode === 'diterima' ? ' class="on"' : '') + '>Diterima <b>' + A.diterima.reduce(function (s, g) { return s + g.n; }, 0) + '</b></button>' +
@@ -1350,13 +1350,13 @@ function pmAsal() {
     '<div class="pm-ag"><div class="card pad pm-aj"><b>Jenis institusi</b><div class="pm-dn2"><div class="pm-donut" style="background:conic-gradient(' + cone + ')"><span><b>' + L.length + '</b><small>institusi</small></span></div>' +
       '<div class="pm-lg">' + jk.map(function (k) { return '<button data-aj="' + esc(k) + '" class="' + (st.jenis === k ? 'on' : st.jenis ? 'dim' : '') + '"><i style="background:' + (CJ[k] || '#64748b') + '"></i><span>' + esc(short(k)) + '</span><b>' + J[k] + '</b><small>' + Math.round(J[k] / tot * 100) + '%</small></button>'; }).join('') + '</div></div>' +
       (st.jenis ? '<button class="btn sm ghost" data-aj="">Tampilkan semua jenis</button>' : '<p class="hint" style="margin:6px 0 0">Ketuk jenis untuk menyaring daftar sekolah/kampus.</p>') + '</div>' +
-    '<div class="card pad pm-at"><b>' + (st.semua ? 'Semua sekolah/kampus' : 'Sekolah/kampus teratas') + (st.jenis ? ' · ' + esc(short(st.jenis)) : '') + '</b>' +
+    '<div class="card pad pm-at"><b>' + (st.semua ? 'Semua sekolah/kampus (' + F.length + ')' : '5 sekolah/kampus teratas') + (st.jenis ? ' · ' + esc(short(st.jenis)) : '') + '</b>' +
       '<div class="pm-al">' + top.map(function (g, n) {
         return '<button data-ai="' + L.indexOf(g) + '"><span class="pm-an">' + (n + 1) + '</span><span class="pm-am"><b>' + esc(g.nama) + '</b><small><i style="background:' + (CJ[g.jenis] || '#64748b') + '"></i>' + esc(short(g.jenis)) + (g.kab ? ' · ' + esc(g.kab) : '') +
           (st.mode === 'pelamar' && (g.diterima || g.proses) ? ' · ' + [g.diterima ? g.diterima + ' diterima' : '', g.proses ? g.proses + ' proses' : ''].filter(String).join(', ') : '') + '</small>' +
           '<span class="pm-ab"><u style="width:' + Math.max(4, g.n / mx * 100) + '%;background:' + (CJ[g.jenis] || '#64748b') + '"></u></span></span><span class="pm-av">' + g.n + '</span></button>';
       }).join('') + '</div>' +
-      (F.length > 10 ? '<button class="btn sm ghost" data-as style="margin-top:8px">' + (st.semua ? 'Tampilkan 10 teratas' : 'Lihat semua (' + F.length + ')') + '</button>' : '') + '</div></div>');
+      (F.length > 5 ? '<button class="btn sm ghost" data-as style="margin-top:8px">' + (st.semua ? 'Tampilkan 5 teratas' : 'Lihat semua (' + F.length + ')') + '</button>' : '') + '</div></div>');
   document.querySelectorAll('#pmAsal [data-am]').forEach(function (b) { b.onclick = function () { st.mode = b.dataset.am; st.pilih = true; st.jenis = ''; st.semua = false; pmAsal(); }; });
   document.querySelectorAll('#pmAsal [data-aj]').forEach(function (b) { b.onclick = function () { st.jenis = st.jenis === b.dataset.aj ? '' : b.dataset.aj; st.semua = false; pmAsal(); }; });
   if (document.querySelector('#pmAsal [data-as]')) document.querySelector('#pmAsal [data-as]').onclick = function () { st.semua = !st.semua; pmAsal(); };
@@ -2552,7 +2552,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '2ee23c3101';
+window.WEB_VER = 'a8aace4ac3';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
