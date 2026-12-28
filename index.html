@@ -697,7 +697,7 @@ function pAkun() {
 @media(prefers-reduced-motion:reduce){.pm-key.need{animation:none}.pm-key:hover{transform:none}}
 .pp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.pp{grid-template-columns:1fr}}
 .pp-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.pp-c>b{font-size:13px;color:var(--ink2)}
-.pp-r{display:flex;gap:6px;align-items:center}.pp-r input{flex:1;margin:0}
+.pp-r{display:flex;gap:6px;align-items:center}.pp-r input{flex:1;margin:0}.pp-r input.bad{border-color:#c0392b;background:#fff6f5}
 .pp-d{display:flex;flex-wrap:wrap;gap:6px}.pp-p{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;color:var(--ink2);cursor:pointer}
 .pp-p.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .pp-t{margin-top:10px;overflow-x:auto}.pp-t table{width:100%;border-collapse:collapse;font-size:13px}.pp-t th,.pp-t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
@@ -1587,6 +1587,8 @@ function pmLoad() {
     .catch(function (e) { if ($('pmv') && !PM.d) $('pmv').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function pmSet(d) { PM.d = d; LC.set('rekPemenuhan', { batch: d.batch.id }, d); if ($('pmv')) pmRender(); }
+/** A typed date is complete and plausible (4-digit year 2020–2099). Partial years while typing (0002, 0020, 0202) are not. */
+function dateOk(v) { return /^20[2-9]\d-\d{2}-\d{2}$/.test(String(v || '')); }
 function pmPerOk(x) { var p = x && (x.periode || (x.batch && x.batch.periode)); return !!(p && p.mulai && p.mulai.length && p.durasi && p.durasi.length); }
 /** End date (inclusive) = start + n months − 1 day; the same rule as rekTglSelesai_ on the server (Laporan.gs). */
 function pmSelesai(ymd, n) {
@@ -1833,21 +1835,31 @@ function pmTarget() {
   drawB();
   var per = JSON.parse(JSON.stringify(d.batch.periode || { mulai: [], durasi: [] })), per0 = JSON.parse(JSON.stringify(per));
   var readP = function () { per.mulai = [].map.call(document.querySelectorAll('[data-pmi]'), function (i) { return i.value; }); };
+  /* v1.28.1: typing a date must never re-render its own input. Chrome fires "change" after every year digit
+     (0002 → 0020 → 0202 → 2026); re-drawing the input then lost the half-typed year (16/12/0020). The inputs are drawn only
+     when the list itself changes (add/remove); typing only refreshes the end-date table below. */
+  var drawPT = function () {
+    var ok = per.mulai.filter(dateOk);
+    $('pmPt').innerHTML = ok.length && per.durasi.length ? '<div class="pp-t"><table><thead><tr><th>Mulai</th>' + per.durasi.map(function (n) { return '<th>' + n + ' bulan</th>'; }).join('') + '</tr></thead><tbody>' +
+        ok.slice().sort().filter(function (m, k, a) { return a.indexOf(m) === k; }).map(function (m) { return '<tr><td><b>' + esc(tglId(m)) + '</b></td>' + per.durasi.map(function (n) { return '<td>' + ic('lock', 12) + ' ' + esc(tglId(pmSelesai(m, n))) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table><small>Tanggal selesai (otomatis, tidak bisa diedit)</small></div>' :
+      '<p class="msg warn" style="margin:8px 0 0">' + (!ok.length && !per.durasi.length ? 'Belum ada periode magang. Pelamar belum bisa memilih tanggal mulai dan durasi.' : !ok.length ? 'Tambahkan minimal satu tanggal mulai.' : 'Pilih minimal satu durasi.') + '</p>';
+    document.querySelectorAll('[data-pmi]').forEach(function (i) { i.classList.toggle('bad', !!i.value && !dateOk(i.value)); });
+  };
   var drawP = function () {
     var opts = [3, 4, 5, 6, 9, 12].concat(per.durasi).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
-    var ok = per.mulai.filter(Boolean);
     $('pmP').innerHTML = '<div class="pp"><div class="pp-c"><b>Pilihan tanggal mulai</b>' + per.mulai.map(function (m, i) {
-        return '<div class="pp-r"><input type="date" data-pmi="' + i + '" value="' + esc(m) + '" aria-label="Tanggal mulai ' + (i + 1) + '"><button class="pm-x" data-pmx="' + i + '" aria-label="Hapus tanggal">✕</button></div>';
+        return '<div class="pp-r"><input type="date" min="2020-01-01" max="2099-12-31" data-pmi="' + i + '" value="' + esc(m) + '" aria-label="Tanggal mulai ' + (i + 1) + '"><button class="pm-x" data-pmx="' + i + '" aria-label="Hapus tanggal">✕</button></div>';
       }).join('') + '<button class="pm-add" id="pmPa">' + ic('plus', 16) + 'Tambah tanggal mulai</button></div>' +
-      '<div class="pp-c"><b>Pilihan durasi</b><div class="pp-d">' + opts.map(function (n) { return '<button class="pp-p' + (per.durasi.indexOf(n) >= 0 ? ' on' : '') + '" data-pmd="' + n + '" aria-pressed="' + (per.durasi.indexOf(n) >= 0) + '">' + n + ' bulan</button>'; }).join('') + '</div></div></div>' +
-      (ok.length && per.durasi.length ? '<div class="pp-t"><table><thead><tr><th>Mulai</th>' + per.durasi.map(function (n) { return '<th>' + n + ' bulan</th>'; }).join('') + '</tr></thead><tbody>' +
-        ok.slice().sort().map(function (m) { return '<tr><td><b>' + esc(tglId(m)) + '</b></td>' + per.durasi.map(function (n) { return '<td>' + ic('lock', 12) + ' ' + esc(tglId(pmSelesai(m, n))) + '</td>'; }).join('') + '</tr>'; }).join('') +
-        '</tbody></table><small>Tanggal selesai (otomatis, tidak bisa diedit)</small></div>' :
-        '<p class="msg warn" style="margin:8px 0 0">' + (!ok.length && !per.durasi.length ? 'Belum ada periode magang. Pelamar belum bisa memilih tanggal mulai dan durasi.' : !ok.length ? 'Tambahkan minimal satu tanggal mulai.' : 'Pilih minimal satu durasi.') + '</p>');
-    document.querySelectorAll('[data-pmi]').forEach(function (i) { i.onchange = function () { readP(); drawP(); }; });
+      '<div class="pp-c"><b>Pilihan durasi</b><div class="pp-d">' + opts.map(function (n) { return '<button class="pp-p' + (per.durasi.indexOf(n) >= 0 ? ' on' : '') + '" data-pmd="' + n + '" aria-pressed="' + (per.durasi.indexOf(n) >= 0) + '">' + n + ' bulan</button>'; }).join('') + '</div></div></div><div id="pmPt"></div>';
+    document.querySelectorAll('[data-pmi]').forEach(function (i) { i.oninput = i.onchange = function () { readP(); drawPT(); }; });
     document.querySelectorAll('[data-pmx]').forEach(function (b) { b.onclick = function () { readP(); per.mulai.splice(+b.dataset.pmx, 1); drawP(); }; });
-    document.querySelectorAll('[data-pmd]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.pmd, k = per.durasi.indexOf(n); if (k >= 0) per.durasi.splice(k, 1); else per.durasi.push(n); per.durasi.sort(function (a, c) { return a - c; }); readP(); drawP(); }; });
+    document.querySelectorAll('[data-pmd]').forEach(function (b) { b.onclick = function () {
+      var n = +b.dataset.pmd, k = per.durasi.indexOf(n); if (k >= 0) per.durasi.splice(k, 1); else per.durasi.push(n); per.durasi.sort(function (a, c) { return a - c; });
+      b.classList.toggle('on', k < 0); b.setAttribute('aria-pressed', String(k < 0)); readP(); drawPT();          // the date inputs are left untouched
+    }; });
     $('pmPa').onclick = function () { readP(); per.mulai.push(''); drawP(); var x = document.querySelectorAll('[data-pmi]'); if (x.length) x[x.length - 1].focus(); };
+    drawPT();
   };
   drawP();
   document.querySelectorAll('[data-tr],[data-tm]').forEach(function (i) { i.oninput = calc; }); calc();
@@ -1856,6 +1868,8 @@ function pmTarget() {
     if (kosong !== undefined) { var n = document.querySelector('[data-kn="' + kosong + '"]'); n.focus(); $('pme').innerHTML = '<div class="msg err">Tulis nama komponen biaya (mis. Transport) atau hapus barisnya.</div>'; return; }
     if (!(hari >= 1 && hari <= 31)) { $('pmH').focus(); $('pme').innerHTML = '<div class="msg err">Asumsi hari magang per bulan harus 1–31.</div>'; return; }
     readP(); var pm = per.mulai.filter(Boolean);
+    var salah = pm.filter(function (m) { return !dateOk(m); });
+    if (salah.length) { $('pmP').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('pme').innerHTML = '<div class="msg err">Tahun tanggal mulai tidak wajar (' + esc(salah.join(', ')) + '). Periksa kembali: tahun harus 4 angka, misalnya 16/12/2026.</div>'; return; }
     if (pm.length !== per.mulai.length || (!!pm.length !== !!per.durasi.length)) { $('pmP').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('pme').innerHTML = '<div class="msg err">' + (pm.length !== per.mulai.length ? 'Isi atau hapus tanggal mulai yang masih kosong.' : pm.length ? 'Pilih minimal satu durasi magang.' : 'Tambahkan minimal satu tanggal mulai magang.') + '</div>'; return; }
     d.rows.forEach(function (x) { t[x.id] = { Regular: document.querySelector('[data-tr="' + x.id + '"]').value, MagangHub: document.querySelector('[data-tm="' + x.id + '"]').value }; });
     busy(b, true); call('rekTargetSimpan', { batch: d.batch.id, target: t, biaya: cfg, periode: { mulai: pm, durasi: per.durasi } }).then(function (dd) { closeModal(); pmSet(dd); toast('Kebutuhan, periode magang, dan biaya disimpan.'); if (JSON.stringify(per0) !== JSON.stringify(dd.batch.periode)) { RK.boot = null; RK.bootKey = null; LC.clear(); pRekrut(); } })
@@ -2024,7 +2038,7 @@ function pmManual(posId, tab) {
     if (q('pd').value !== r.tanggal) { r.tanggal = q('pd').value; r.tglSalah = false; }
     if (q('pb').value !== r.bergabung) { r.bergabung = q('pb').value; r.gbSalah = false; } }); };
   document.querySelectorAll('[data-px]').forEach(function (b) { b.onclick = function () { readP(); PM.paste.splice(+b.dataset.px, 1); if (!PM.paste.length) PM.paste = null; pmManual(posId, 'tempel'); }; });
-  document.querySelectorAll('[data-pp],[data-pd],[data-pb],[data-pi],[data-ps]').forEach(function (s) { s.onchange = function () { var y = document.querySelector('.pm-pv') ? document.querySelector('.pm-pv').scrollTop : 0; readP(); pmManual(posId, 'tempel'); var v = document.querySelector('.pm-pv'); if (v) v.scrollTop = y; }; });
+  document.querySelectorAll('[data-pp],[data-pd],[data-pb],[data-pi],[data-ps]').forEach(function (s) { s.onchange = function () { if (s.type === 'date' && s.value && !/^(199\d|20\d\d)-/.test(s.value)) return;   /* v1.28.1: wait until the 4-digit year is typed */ var y = document.querySelector('.pm-pv') ? document.querySelector('.pm-pv').scrollTop : 0; readP(); pmManual(posId, 'tempel'); var v = document.querySelector('.pm-pv'); if (v) v.scrollTop = y; }; });
   document.querySelectorAll('[data-pa]').forEach(function (b) { b.onclick = function () {
     readP(); var r = PM.paste[+b.dataset.pa], key = pmInorm(r.instTeks);
     pmAddInst(r.instTeks, function (nid) { if (nid) PM.paste.forEach(function (x) { if (!x.institusiId && pmInorm(x.instTeks) === key) x.institusiId = nid; }); pmManual(posId, 'tempel'); });
@@ -2920,7 +2934,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'dcdd04c0d2';
+window.WEB_VER = '7ac18c2673';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
