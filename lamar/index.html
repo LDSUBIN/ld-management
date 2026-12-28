@@ -352,7 +352,7 @@ function applyPage() {
     INFO = info; INFO.t = Date.now(); $('bname').textContent = info.batch.nama; load();
     if (info.batch.tutup) return fail(info.batch.tutup);
     if (!info.posisi.length) return fail(PENUH());
-    if (info.batch.periode && info.batch.periode.habis) return fail('Semua jadwal bergabung untuk ' + info.batch.nama + ' sudah lewat. Terima kasih atas minatmu. Pantau poster dan informasi batch berikutnya dari L&D.');
+    if (info.batch.periode && info.batch.periode.habis) return fail('Pendaftaran untuk semua jadwal bergabung ' + info.batch.nama + ' sudah ditutup. Terima kasih atas minatmu. Pantau poster dan informasi batch berikutnya dari L&D.');
     cekPosisi();
     welcome();
   }).catch(function (e) { fail(e.message); });
