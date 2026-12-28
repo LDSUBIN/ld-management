@@ -582,7 +582,7 @@ function sDiri() {
 }
 function loadWil() {
   if (WIL) return Promise.resolve(WIL);
-  return fetch('wilayah.json', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (w) { WIL = w; return w; });
+  return fetch('wilayah.json?v=6a127a1b', { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error(); return r.json(); }).then(function (w) { WIL = w; return w; });
 }
 function deptList() { var o = []; INFO.posisi.forEach(function (p) { if (o.indexOf(p.departemen) < 0) o.push(p.departemen); }); return o; }
 function sPosisi() {

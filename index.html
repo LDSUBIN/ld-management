@@ -27,7 +27,7 @@ textarea{min-height:72px;resize:vertical}
 .btn.ghost{border-color:transparent;background:transparent}.btn.ghost:hover{background:#eef1f7}
 .btn.danger{color:var(--bad);border-color:#f1c9c4}.btn.block{width:100%;margin-top:18px;padding:11px}
 .btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}a.btn{text-decoration:none;color:inherit}
-.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:9px 12px}.msg.err{background:#fdecea;color:#8e2a1f}.msg.info{background:#eef4fb;color:#24456f}
+.msg{margin-top:12px;font-size:13px;border-radius:10px;padding:9px 12px}.msg.err{background:#fdecea;color:#8e2a1f}.msg.info{background:#eef4fb;color:#24456f}.msg.warn{background:#fffbeb;color:#92400e;border:1px solid #fcd34d}
 .hint{font-size:12.5px;color:var(--mut);margin-top:6px}
 /* shell */
 .top{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--ink);color:#fff}
@@ -497,20 +497,37 @@ function closeModal() { $('modalRoot').innerHTML = ''; document.documentElement.
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('modalRoot').innerHTML) modalOutside(); });
 function sel(id, arr, v) { return '<select id="' + id + '">' + arr.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; }
 function busy(b, on) { b.disabled = on; b.dataset.t = b.dataset.t || b.textContent; b.innerHTML = on ? '<span class="spin" style="width:16px;height:16px;border-width:2px"></span>' : esc(b.dataset.t); }
+/** Regency/city dropdown for one province (official Kepmendagri list from the server). A stored value that is not in the
+ *  province's list stays visible but is flagged, so old data is never silently changed. */
+function kabSel(prov, cur) {
+  var W = S.inst && S.inst.wilayah;
+  if (!W) return '<input id="fk" value="' + esc(cur || '') + '" placeholder="mis. Kota Surabaya">';              // older server: free text
+  var key = function (n) { return n.replace(/^(Kabupaten Administrasi|Kota Administrasi|Kabupaten|Kota) /, ''); };
+  var list = (W[prov] || []).slice().sort(function (a, b) { return key(a).localeCompare(key(b), 'id') || a.localeCompare(b); });
+  var odd = cur && list.indexOf(cur) < 0;
+  return '<select id="fk"' + (prov ? '' : ' disabled') + '><option value="">' + (prov ? 'Pilih kabupaten/kota (' + list.length + ')' : 'Pilih provinsi dulu') + '</option>' +
+    (odd ? '<option value="' + esc(cur) + '" selected>' + esc(cur) + ' (perlu dicek)</option>' : '') +
+    list.map(function (n) { return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select>';
+}
 function instForm(id, opt) {   // opt (from other menus): { nama, onDone(result), onCancel() } — returns there instead of the Institusi page
   opt = opt || {};
   var L = S.inst.lists, i = id ? S.inst.institusi.filter(function (x) { return x.id === id; })[0] : { nama: opt.nama || '', jenis: (S.f && S.f.jenis) || (/univ|politek|sekolah tinggi|institut|akademi/i.test(opt.nama || '') ? L['Jenis Institusi'].filter(function (j) { return /kampus|perguruan|universitas/i.test(j); })[0] : '') || L['Jenis Institusi'][0], provinsi: (S.f && S.f.prov) || 'Jawa Timur', kab: (S.f && S.f.kab) || '', status: opt.nama ? 'Perlu verifikasi' : 'Aktif' };
-  var kabList = S.inst.institusi.map(function (x) { return x.kab; }).filter(function (x, n, a) { return x && a.indexOf(x) === n; }).sort();
   modal('<h3>' + (id ? 'Edit institusi' : 'Tambah institusi') + '</h3>' + (id ? '<p class="hint">' + esc(id) + '</p>' : '') +
     '<label>Nama institusi</label><input id="fn" value="' + esc(i.nama) + '" placeholder="mis. SMKN 2 Surabaya">' +
     '<label>Singkatan / nama lain <span class="hint">(opsional, untuk pencarian)</span></label><input id="fa" value="' + esc(i.alias) + '" placeholder="mis. UNESA, PNB">' +
     '<div class="mrow"><div><label>Jenis</label>' + sel('fj', L['Jenis Institusi'], i.jenis) + '</div><div><label>Status kerjasama</label>' + sel('fs', L['Status Kerjasama'], i.status) + '</div></div>' +
-    '<div class="mrow"><div><label>Provinsi</label>' + sel('fp', [''].concat(L['Provinsi']), i.provinsi) + '</div><div><label>Kabupaten/Kota</label><input id="fk" list="kabdl" value="' + esc(i.kab) + '" placeholder="mis. Kota Surabaya"><datalist id="kabdl">' + kabList.map(function (k) { return '<option value="' + esc(k) + '">'; }).join('') + '</datalist></div></div>' +
+    '<div class="mrow"><div><label>Provinsi</label>' + sel('fp', [''].concat(L['Provinsi']), i.provinsi) + '</div><div><label>Kabupaten/Kota</label><span id="fkw">' + kabSel(i.provinsi, i.kab) + '</span></div></div><div id="fkm"></div>' +
     '<label>Tanggal MoU / PKS</label><input id="fm" type="date" value="' + esc(i.mou) + '">' +
     '<label>Catatan</label><textarea id="fc" placeholder="mis. kuota magang, jurusan, masa berlaku MoU">' + esc(i.catatan) + '</textarea><div id="fe"></div>' +
     (opt.onDone ? '<p class="hint">Institusi ini juga akan muncul di menu <b>Kerjasama Institusi</b>. Lengkapi kontak dan MoU di sana bila sudah ada.</p>' : '') +
     '<div class="mfoot">' + (id && S.me.role === 'Admin' ? '<button class="btn danger" id="fdel">Hapus</button>' : '') + '<span class="sp"></span><button class="btn" id="fcancel">' + (opt.onCancel ? 'Kembali' : 'Batal') + '</button><button class="btn pri" id="fsave">Simpan</button></div>');
   $('fcancel').onclick = function () { if (opt.onCancel) opt.onCancel(); else closeModal(); };
+  var kabMsg = function () {
+    var v = $('fk').value, list = (S.inst.wilayah || {})[$('fp').value] || [];
+    $('fkm').innerHTML = v && S.inst.wilayah && list.indexOf(v) < 0 ? '<p class="msg warn" style="margin:6px 0 0">"' + esc(v) + '" tidak terdaftar di Provinsi ' + esc($('fp').value || '–') + '. Pilih ulang dari daftar.</p>' : '';
+  };
+  $('fp').onchange = function () { var v = $('fk').value, list = (S.inst.wilayah || {})[this.value] || []; $('fkw').innerHTML = kabSel(this.value, list.indexOf(v) >= 0 ? v : ''); $('fk').onchange = kabMsg; kabMsg(); };
+  $('fk').onchange = kabMsg; kabMsg();
   $('fn').focus();
   $('fsave').onclick = function () {
     var b = this; busy(b, true);
@@ -2302,7 +2319,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '8a0c9dcc16';
+window.WEB_VER = 'cbd3b4c685';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
