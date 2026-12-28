@@ -707,12 +707,14 @@ function pAkun() {
 .pm-tt{text-align:center;font-size:15px;color:var(--navy)}.pm-dh{margin-top:14px;padding:8px 10px;background:#f1f5f9;border-radius:10px;font-size:13.5px}.pm-dh span{text-align:center;font-weight:700;color:var(--ink2)}.pm-dh span[data-dt]{color:var(--navy)}.pm-dh small{grid-column:1/-1;color:var(--mut);font-size:12px}.pm-dh small:empty{display:none}
 .pm-ht{margin-top:12px;padding:12px 10px;background:var(--navy);color:#fff;border-radius:12px;font-weight:600}.pm-ht b{text-align:center;font-size:16px}
 .pm-bc{border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:10px 12px;margin-top:10px}.pm-bc.rg{--c:#1f3a5f}.pm-bc.mh{--c:#7c3aed}.pm-bh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.pm-bh b{color:var(--c)}.pm-bh span{font-size:12.5px;color:var(--ink2)}
-.pm-bk{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:6px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:center}
-.pm-bk>input{grid-column:1/3;grid-row:1;font-weight:600}.pm-bk>button{grid-column:3;grid-row:1}.pm-bk>.pm-bv{grid-column:1;grid-row:2}.pm-bk>select{grid-column:2/4;grid-row:2;font-size:13px}
-.pm-bk>b{grid-column:1/4;grid-row:3;text-align:right;font-size:13.5px;color:var(--ink2)}
-@media(min-width:700px){.pm-bk{grid-template-columns:minmax(0,1.4fr) 150px 190px 110px auto}.pm-bk>input,.pm-bk>button,.pm-bk>.pm-bv,.pm-bk>select,.pm-bk>b{grid-row:1}.pm-bk>input{grid-column:1}.pm-bk>.pm-bv{grid-column:2}.pm-bk>select{grid-column:3}.pm-bk>b{grid-column:4}.pm-bk>button{grid-column:5}}
+.pm-bk{padding:10px 0;border-bottom:1px dashed var(--line);display:flex;flex-direction:column;gap:8px}
+.pm-bkh{display:flex;gap:6px;align-items:flex-end}.pm-bkh .pm-bl{flex:1}.pm-bkh input{font-weight:600}
+.pm-bkr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.pm-bl{display:flex;flex-direction:column;gap:3px;margin:0;font-size:11.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.pm-bl input,.pm-bl select,.pm-bl .pm-bv span{text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);font-weight:500}.pm-bl select{font-size:13px;font-weight:400}.pm-bl .pm-bv span{color:var(--mut);font-size:13px}
+.pm-bkx{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2)}.pm-bkx b{color:var(--ink)}
+.pm-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;padding:10px;border:1.5px dashed var(--c);border-radius:10px;background:#fff;color:var(--c);font:600 14px inherit;cursor:pointer}.pm-add:hover{background:color-mix(in srgb,var(--c) 6%,#fff)}
 .pm-bv{display:flex;align-items:center;gap:4px}.pm-bv span{font-size:13px;color:var(--mut)}.pm-bv input{text-align:right}
-.pm-bf{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}.pm-bf label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:500}.pm-bf input{width:64px}
+.pm-bf{display:flex;justify-content:flex-start;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}.pm-bf label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:500}.pm-bf input{width:64px}
 .pm-bt{display:flex;justify-content:space-between;margin-top:8px;font-size:14px}.pm-bt b{color:var(--c)}
 .pm-bs{margin-top:12px;border-radius:12px;background:#f8fafc;border:1px solid var(--line);padding:10px 12px}.pm-bs>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:14px}.pm-bs .tot{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-size:15px}.pm-bs .tot b{color:var(--navy);font-size:17px}
 .pm-cost{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.pm-cost>div{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column}.pm-cost small{font-size:12px;color:var(--mut)}.pm-cost b{font-size:17px;color:var(--navy)}.pm-cost span{font-size:12px;color:var(--ink2)}.pm-cost p{grid-column:1/-1;margin:0;font-size:12.5px;color:#92400e}
@@ -1319,18 +1321,21 @@ function pmTarget() {
       return '<div class="pm-bc ' + (j === 'MagangHub' ? 'mh' : 'rg') + '"><div class="pm-bh"><b>' + JL[j] + '</b><span data-bn="' + j + '"></span></div>' +
         cfg.komponen.map(function (k, i) {
           if (k.jalur !== j) return '';
-          return '<div class="pm-bk"><input data-kn="' + i + '" value="' + esc(k.nama) + '" aria-label="Nama komponen">' +
-            '<div class="pm-bv"><span>Rp</span><input data-kv="' + i + '" inputmode="numeric" value="' + pmNumTxt(k.nilai) + '" placeholder="belum ada" aria-label="Nilai ' + esc(k.nama) + '"></div>' +
-            '<select data-ks="' + i + '" aria-label="Satuan"><option value="bulan"' + (k.satuan === 'bulan' ? ' selected' : '') + '>per orang/bulan</option><option value="hari"' + (k.satuan === 'hari' ? ' selected' : '') + '>per orang/hari magang</option></select>' +
-            '<b data-kx="' + i + '"></b><button class="btn sm ghost" data-kd="' + i + '" title="Hapus komponen">✕</button></div>';
+          return '<div class="pm-bk"><div class="pm-bkh"><label class="pm-bl">Komponen biaya<input data-kn="' + i + '" value="' + esc(k.nama) + '" placeholder="mis. Transport"></label>' +
+            '<button class="btn sm ghost" data-kd="' + i + '" title="Hapus ' + esc(k.nama) + '" aria-label="Hapus ' + esc(k.nama) + '">✕</button></div>' +
+            '<div class="pm-bkr"><label class="pm-bl">Nilai<span class="pm-bv"><span>Rp</span><input data-kv="' + i + '" inputmode="numeric" value="' + pmNumTxt(k.nilai) + '" placeholder="belum ada"></span></label>' +
+            '<label class="pm-bl">Satuan<select data-ks="' + i + '"><option value="bulan"' + (k.satuan === 'bulan' ? ' selected' : '') + '>per orang/bulan</option><option value="hari"' + (k.satuan === 'hari' ? ' selected' : '') + '>per orang/hari magang</option></select></label></div>' +
+            '<div class="pm-bkx"><span>Biaya per bulan</span><b data-kx="' + i + '"></b></div></div>';
         }).join('') +
-        '<div class="pm-bf"><label>Hari magang per bulan <input type="number" min="1" max="31" data-hj="' + j + '" value="' + esc(cfg.hari[j]) + '"></label><button class="btn sm" data-ka="' + j + '">' + ic('plus', 14) + 'Komponen</button></div>' +
+        '<button class="pm-add" data-ka="' + j + '">' + ic('plus', 16) + 'Tambah komponen biaya ' + (j === 'Regular' ? 'Regular' : 'MagangHub') + '</button>' +
+        '<div class="pm-bf"><label>Hari magang per bulan <input type="number" min="1" max="31" data-hj="' + j + '" value="' + esc(cfg.hari[j]) + '"></label></div>' +
         '<div class="pm-bt">Subtotal ' + JL[j] + ' <b data-bj="' + j + '"></b></div></div>';
     }).join('');
     document.querySelectorAll('[data-kn],[data-kv],[data-ks],[data-hj]').forEach(function (i) { i.oninput = i.onchange = calc; });
     document.querySelectorAll('[data-kv]').forEach(function (i) { i.onblur = function () { i.value = pmNumTxt(i.value); }; });
     document.querySelectorAll('[data-kd]').forEach(function (b) { b.onclick = function () { readCfg(); cfg.komponen.splice(+b.dataset.kd, 1); drawB(); calc(); }; });
-    document.querySelectorAll('[data-ka]').forEach(function (b) { b.onclick = function () { readCfg(); cfg.komponen.push({ id: '', nama: 'Komponen baru', jalur: b.dataset.ka, nilai: '', satuan: 'bulan' }); drawB(); calc(); var n = document.querySelectorAll('[data-kn]'); n[n.length - 1] && n[n.length - 1].select(); }; });
+    document.querySelectorAll('[data-ka]').forEach(function (b) { b.onclick = function () { readCfg(); var j = b.dataset.ka, at = 0; cfg.komponen.forEach(function (k, i) { if (k.jalur === j) at = i + 1; });
+      cfg.komponen.splice(at, 0, { id: '', nama: '', jalur: j, nilai: '', satuan: 'bulan' }); drawB(); calc(); var n = document.querySelector('[data-kn="' + at + '"]'); if (n) { n.scrollIntoView({ block: 'center' }); n.focus(); } }; });
   };
   var calc = function () {
     readCfg();
@@ -1360,7 +1365,8 @@ function pmTarget() {
   drawB();
   document.querySelectorAll('[data-tr],[data-tm]').forEach(function (i) { i.oninput = calc; }); calc();
   $('pmS').onclick = function () {
-    readCfg(); var b = this, t = {};
+    readCfg(); var b = this, t = {}, kosong = cfg.komponen.map(function (k, i) { return k.nama.trim().length < 2 ? i : -1; }).filter(function (i) { return i >= 0; })[0];
+    if (kosong !== undefined) { var n = document.querySelector('[data-kn="' + kosong + '"]'); n.focus(); $('pme').innerHTML = '<div class="msg err">Tulis nama komponen biaya (mis. Transport) atau hapus barisnya.</div>'; return; }
     d.rows.forEach(function (x) { t[x.id] = { Regular: document.querySelector('[data-tr="' + x.id + '"]').value, MagangHub: document.querySelector('[data-tm="' + x.id + '"]').value }; });
     busy(b, true); call('rekTargetSimpan', { batch: d.batch.id, target: t, biaya: cfg }).then(function (dd) { closeModal(); pmSet(dd); toast('Kebutuhan dan biaya disimpan.'); })
       .catch(function (e) { busy(b, false); $('pme').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; $('pme').scrollIntoView({ block: 'nearest' }); });
@@ -2417,7 +2423,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '13a27379b9';
+window.WEB_VER = '9d92f78c78';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
