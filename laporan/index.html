@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbyWah8taeA0Gq319AT5ZqkT75uZbceAn6ZOTb3krGZxFQFqX37iDOrAzRkAhcJwlUKh/exec";</script>
+<meta name="robots" content="noindex">
+<title>Laporan Rekrutmen</title>
+<!--
+  Laporan Rekrutmen Magang (v1.28) — static page /laporan/?b=<batch ID>&lang=id|en
+  - Reads the portal session (localStorage 'ohld.token', same origin) and calls route rekLaporan (staff L&D only).
+  - Aggregated data only: no applicant names or contacts (UU PDP).
+  - A4 pages are laid out on screen as the PDF preview; "Unduh PDF" prints them (Save as PDF). Every text is in ONE language.
+  - Layout: blocks are placed page by page; a block that does not fit moves to the next page; the position table is split by rows.
+  Docs: docs/rekrutmen/SPEC-LAPORAN-REKRUTMEN.md
+-->
+<style>
+@font-face{font-family:'PSans';src:url(../poster/assets/jakarta.woff2) format('woff2');font-weight:200 800;font-display:block}
+:root{--ink:#14213d;--ink2:#46506a;--mut:#7a8299;--line:#e4e7ef;--bg:#f4f6fa;--navy:#1f3a5f;--navy2:#2c5282;--gold:#b08d57;--gold2:#d9c29b;--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b;--mh:#7c3aed;--rg:#1f3a5f}
+*{box-sizing:border-box}
+html,body{margin:0;background:#dfe4ec;font-family:'PSans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#14213d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.bar b{font-size:14px;margin-right:auto}.bar a,.bar button{font:600 13px 'PSans',system-ui,sans-serif;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none}
+.bar .on{background:#fff;color:#14213d;border-color:#fff}.bar .pri{background:var(--gold);border-color:var(--gold);color:#fff}
+.bar .lg{display:flex;border:1px solid rgba(255,255,255,.28);border-radius:10px;overflow:hidden}.bar .lg button{border:0;border-radius:0}
+.msg{max-width:560px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center;color:var(--ink2);line-height:1.5}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 0 40px}
+.page{position:relative;width:794px;height:1123px;background:#fff;box-shadow:0 6px 24px rgba(20,33,61,.16);overflow:hidden;flex:none}
+.pb{position:absolute;left:44px;right:44px;top:44px;bottom:64px;display:flex;flex-direction:column;gap:14px}.pb>*{flex:none}
+.p1 .pb{top:206px}
+.ft{position:absolute;left:44px;right:44px;bottom:22px;display:flex;justify-content:space-between;gap:12px;font-size:9.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+.ft b{color:var(--ink2);font-weight:650}.ft span:last-child{white-space:nowrap}
+/* header (page 1) */
+.hd{position:absolute;left:0;right:0;top:0;height:182px;background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:26px 44px 0;display:flex;gap:26px;align-items:flex-start}
+.hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
+.hd .rip{position:absolute;inset:0;background:repeating-radial-gradient(circle at 105% -20%,rgba(255,255,255,.06) 0 1px,transparent 1px 26px);pointer-events:none}
+.hd img{height:96px;width:auto;flex:none;position:relative}
+.hd .tx{position:relative;flex:1;min-width:0;padding-top:4px}
+.hd .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.hd h1{margin:6px 0 4px;font-size:28px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
+.hd .sub{font-size:12.5px;color:#d7e0ee;line-height:1.45}
+.hd .st{position:absolute;right:44px;top:26px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.meta{position:absolute;left:44px;right:44px;top:194px;display:none}
+.upd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;background:#f7f3ec;border:1px solid #eadfcb;border-radius:12px;padding:9px 14px;font-size:11px;color:#6b5434}
+.upd b{color:#4a3a22;font-weight:700}.upd span{display:block}
+/* blocks */
+.sec{display:flex;flex-direction:column;gap:8px}
+.h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0;font-size:14.5px;font-weight:750;color:var(--navy)}.card .h2 small{flex-basis:100%;padding-left:12px}
+.h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--gold);align-self:center;flex:none}
+.h2 small{font-size:10.5px;font-weight:500;color:var(--mut)}
+.sum{background:linear-gradient(180deg,#f4f7fb,#fff);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;padding:12px 16px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.sum b{color:var(--ink)}
+.kpis{display:grid;grid-template-columns:1.25fr 1fr 1fr 1fr;gap:10px}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;background:#fff}
+.kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:650}
+.kpi b{font-size:26px;line-height:1.1;font-weight:750;color:var(--ink)}.kpi b i{font-style:normal;font-size:14px;color:var(--mut);font-weight:600}
+.kpi span{font-size:10.5px;color:var(--ink2)}
+.kpi.ring{flex-direction:row;align-items:center;gap:12px;background:#14213d;border-color:#14213d;color:#fff}.kpi.ring>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi.ring small{color:var(--gold2)}.kpi.ring b{color:#fff}.kpi.ring span{color:#cfd8e6}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.jl{display:flex;flex-direction:column;gap:9px}
+.jr{display:grid;grid-template-columns:86px 1fr 62px;gap:8px;align-items:center;font-size:11.5px}
+.jr b{font-weight:700;color:var(--ink)}.jr em{font-style:normal;text-align:right;font-weight:700;color:var(--ink)}.jr em i{font-style:normal;color:var(--mut);font-weight:500}
+.bar2{height:12px;border-radius:6px;background:#eef1f6;overflow:hidden;position:relative}.bar2 u{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.fn{display:flex;flex-direction:column;gap:5px}
+.fr{display:grid;grid-template-columns:112px 1fr 54px;gap:8px;align-items:center;font-size:11px}
+.fr span{color:var(--ink2)}.fr em{font-style:normal;text-align:right;font-weight:700}.fr em i{font-style:normal;color:var(--mut);font-weight:500;font-size:9.5px;margin-left:3px}
+.depg{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.dr{display:grid;grid-template-columns:118px 1fr 96px;gap:8px;align-items:center;font-size:11px;padding:3px 0}
+.dr b{font-weight:650}.dr em{font-style:normal;text-align:right;color:var(--ink2);font-size:10.5px}.dr em b{color:var(--ink)}
+table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px}
+.pt th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;text-align:right;padding:6px 6px;border-bottom:1.5px solid var(--navy)}
+.pt th:first-child,.pt th:nth-child(2){text-align:left}
+.pt td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;color:var(--ink2);white-space:nowrap}
+.pt td:first-child{text-align:left;color:var(--ink);font-weight:650}.pt td:nth-child(2){text-align:left;color:var(--ink);white-space:normal}
+.pt td.t{font-weight:750;color:var(--ink)}
+.pt tr.dg td{background:#f6f8fb}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#e6f4ec;color:#17603f}.pill.go{background:#e8eef8;color:#1f3a5f}.pill.no{background:#fdecea;color:#9b2c1f}.pill.na{background:#f1f3f7;color:#64748b}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.lst{display:flex;flex-direction:column;gap:6px}
+.li{display:grid;grid-template-columns:1fr 30px;gap:2px 8px;font-size:10.5px;align-items:center}
+.li span{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li em{font-style:normal;text-align:right;font-weight:700}
+.li .bar2{grid-column:1/3;height:6px}
+.emp{font-size:11px;color:var(--mut);padding:6px 0}
+.cost{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cost div{border-radius:12px;padding:10px 12px;background:#f6f8fb}.cost small{display:block;font-size:9.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:650}
+.cost b{display:block;font-size:17px;margin:2px 0}.cost span{font-size:10px;color:var(--ink2)}
+.att{display:flex;flex-direction:column;gap:6px}
+.at{display:flex;gap:9px;align-items:flex-start;font-size:11.5px;line-height:1.45;color:var(--ink2)}
+.at i{flex:none;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#fff;margin-top:1px}
+.at i.r{background:var(--bad)}.at i.a{background:var(--warn)}.at i.g{background:var(--ok)}.at i.b{background:var(--navy)}
+.per{width:100%;border-collapse:collapse;font-size:10.5px}.per th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);text-align:left;padding:4px 6px;border-bottom:1.5px solid var(--navy)}
+.per td{padding:5px 6px;border-bottom:1px solid var(--line)}.per td,.per th{white-space:nowrap}.per td.n{text-align:right;font-weight:700}
+.leg{display:flex;gap:12px;font-size:9.5px;color:var(--mut);flex-wrap:wrap}.leg span{display:flex;gap:4px;align-items:center}.leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+svg text{font-family:'PSans',system-ui,sans-serif}
+@media(max-width:820px){.pages{zoom:calc(100vw / 820px)}}
+@supports not (zoom:1){@media(max-width:820px){.pages{transform-origin:top center}}}
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}.bar{display:none!important}.pages{padding:0;gap:0;zoom:1!important;display:block}
+  .page{box-shadow:none;width:210mm;height:297mm;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><b id="bt">Laporan Rekrutmen</b></div>
+<div id="out"><div class="msg">Menyiapkan laporan…</div></div>
+<script>
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+var Q = new URLSearchParams(location.search), BID = Q.get('b') || '', LANG = Q.get('lang') === 'en' ? 'en' : 'id';
+var TOKEN = ''; try { TOKEN = localStorage.getItem('ohld.token') || ''; } catch (e) {}
+var DATA = null;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+/* ---------- one language at a time ---------- */
+var TX = {
+  id: {
+    doc: 'Laporan Rekrutmen', kicker: 'Laporan Rekrutmen Magang', reg: 'Regular Internship & MagangHub', period: 'Periode magang', apply: 'Pendaftaran',
+    updated: 'Diperbarui', by: 'Disusun oleh', conf: 'Rahasia · Untuk internal', agg: 'Data agregat, tanpa data pribadi pelamar', page: 'Halaman',
+    back: '‹ Portal', dl: 'Unduh PDF', loading: 'Menyiapkan laporan…', login: 'Sesi portal tidak ditemukan. Masuk ke portal L&D Management terlebih dahulu, lalu buka laporan dari Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Buka portal',
+    sum: 'Ringkasan', kFill: 'Pemenuhan', kFillS: function (a, b) { return a + ' dari ' + b + ' kebutuhan terisi'; }, kNoT: 'Kebutuhan belum diisi', kApp: 'Total pelamar', kAppS: function (n) { return n + ' diterima'; },
+    kProc: 'Dalam proses seleksi', kProcS: 'lolos berkas & wawancara', kPos: 'Posisi terpenuhi', kPosS: function (n) { return n + ' posisi masih kurang'; },
+    route: 'Jalur rekrutmen', routeS: 'diterima / kebutuhan', total: 'Total', funnel: 'Status pelamar saat ini', funnelS: 'jumlah & persentase dari total pelamar',
+    depts: 'Pemenuhan per departemen', deptsS: 'terisi / kebutuhan', filled: 'terisi', short: 'kurang', full: 'terpenuhi', noTarget: 'tanpa kebutuhan',
+    pos: 'Rincian per posisi', posS: 'MH = MagangHub, Reg = Regular Internship', colDept: 'Departemen', colPos: 'Posisi', colNeed: 'Kebutuhan', colFill: 'Terisi', colShort: 'Kurang', colProc: 'Proses', colSt: 'Status',
+    stFull: 'Terpenuhi', stGo: 'Ada kandidat', stNo: 'Perlu kandidat', stNa: 'Tanpa kebutuhan',
+    week: 'Lamaran masuk per minggu', weekS: 'minggu dimulai hari Senin', noApp: 'Belum ada lamaran.',
+    inst: 'Institusi pelamar teratas', instS: '5 teratas', city: 'Asal kota/kabupaten', cityS: '5 teratas', edu: 'Jenjang pendidikan',
+    start: 'Rencana mulai magang', startS: 'pelamar aktif per pilihan periode', colStart: 'Mulai', colDur: 'Durasi', colEnd: 'Selesai', colAcc: 'Diterima', colInP: 'Proses',
+    noPer: 'Periode magang belum diatur untuk batch ini.',
+    cost: 'Perkiraan biaya magang per bulan', costPlan: function (n) { return 'Rencana (' + n + ' intern)'; }, costNow: function (n) { return 'Saat ini (' + n + ' intern berjalan)'; }, costMiss: 'Belum ada nilai: ',
+    att: 'Perlu perhatian & langkah berikutnya', attNone: 'Tidak ada hal mendesak. Rekrutmen berjalan sesuai kebutuhan.',
+    months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+    mon3: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+    days: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'],
+    status: { Draf: 'Draf', Dibuka: 'Dibuka', Ditutup: 'Ditutup', Selesai: 'Selesai' },
+    tahap: { 'Baru': 'Baru masuk', 'Lolos Berkas': 'Lolos berkas', 'Wawancara L&D': 'Wawancara L&D', 'Wawancara User': 'Wawancara user', 'Diterima': 'Diterima', 'Cadangan': 'Cadangan', 'Tidak Lanjut': 'Tidak lanjut', 'Mundur': 'Mundur' },
+    dur: function (s) { return s; }, mo: function (n) { return n + ' bulan'; },
+    rp: function (n) { return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID'); },
+    time: function (h, m) { return h + '.' + m + ' WIB'; },
+    s1: function (t) { return t.target ? '<b>' + t.terisi + ' dari ' + t.target + ' kebutuhan intern telah terisi (' + t.persen + '%)</b>; ' + t.posisiPenuh + ' dari ' + t.posisiTarget + ' posisi sudah terpenuhi.' : '<b>Kebutuhan intern untuk batch ini belum diisi</b>, sehingga persentase pemenuhan belum dapat dihitung.'; },
+    s2: function (p, n) { return ' Saat ini <b>' + p + ' kandidat</b> sedang dalam proses seleksi dari total ' + n + ' pelamar.'; },
+    s3open: function (d, n) { return ' Pendaftaran ditutup pada ' + d + ' (' + n + ' hari lagi).'; }, s3today: function (d) { return ' Pendaftaran ditutup hari ini, ' + d + '.'; }, s3closed: function (d) { return ' Pendaftaran telah ditutup pada ' + d + '.'; },
+    s4: function (k) { return ' <b>' + k + ' posisi</b> masih kurang dan belum memiliki kandidat dalam proses.'; },
+    aNo: function (list) { return '<b>Belum ada kandidat</b> untuk: ' + list + '. Perlu tambahan sumber pelamar (sekolah mitra, poster, MagangHub).'; },
+    aShort: function (list) { return '<b>Kandidat dalam proses belum mencukupi</b> untuk: ' + list + '.'; },
+    aClose: function (d, n) { return '<b>Pendaftaran ditutup ' + d + '</b> (' + n + ' hari lagi). Pastikan wawancara dan keputusan selesai sebelum magang dimulai.'; },
+    aStart: function (d, n) { return '<b>Magang pertama dimulai ' + d + '</b> (' + n + ' hari lagi).'; },
+    aNoT: function (n) { return '<b>' + n + ' posisi aktif belum punya angka kebutuhan</b> dan tidak tampil di poster maupun formulir pelamar.'; },
+    aNoPer: '<b>Periode magang belum diatur.</b> Pelamar belum bisa memilih tanggal mulai dan durasi.',
+    aCost: function (l) { return 'Komponen biaya belum bernilai: ' + l + ' (dihitung Rp 0).'; },
+    aDone: function (n) { return '<b>' + n + ' posisi sudah terpenuhi</b> dan otomatis tidak lagi tampil di poster dan formulir pelamar.'; },
+    more: function (n) { return ' dan ' + n + ' lainnya'; },
+    file: 'Laporan Rekrutmen'
+  },
+  en: {
+    doc: 'Recruitment Report', kicker: 'Internship Recruitment Report', reg: 'Regular Internship & MagangHub', period: 'Internship period', apply: 'Applications',
+    updated: 'Updated', by: 'Prepared by', conf: 'Confidential · Internal use', agg: 'Aggregated data, no applicant personal data', page: 'Page',
+    back: '‹ Portal', dl: 'Download PDF', loading: 'Preparing the report…', login: 'No portal session found. Sign in to L&D Management first, then open the report from Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Open portal',
+    sum: 'Executive summary', kFill: 'Fulfilment', kFillS: function (a, b) { return a + ' of ' + b + ' openings filled'; }, kNoT: 'Needs not set', kApp: 'Total applicants', kAppS: function (n) { return n + ' accepted'; },
+    kProc: 'In selection', kProcS: 'shortlisted & interviews', kPos: 'Positions filled', kPosS: function (n) { return n + ' positions still open'; },
+    route: 'Recruitment route', routeS: 'accepted / needed', total: 'Total', funnel: 'Current applicant status', funnelS: 'count & share of all applicants',
+    depts: 'Fulfilment by department', deptsS: 'filled / needed', filled: 'filled', short: 'short', full: 'filled', noTarget: 'no target',
+    pos: 'Position detail', posS: 'MH = MagangHub, Reg = Regular Internship', colDept: 'Department', colPos: 'Position', colNeed: 'Needed', colFill: 'Filled', colShort: 'Short', colProc: 'In process', colSt: 'Status',
+    stFull: 'Filled', stGo: 'In process', stNo: 'Needs candidates', stNa: 'No target',
+    week: 'Applications per week', weekS: 'weeks start on Monday', noApp: 'No applications yet.',
+    inst: 'Top applicant institutions', instS: 'top 5', city: 'Applicant city/regency', cityS: 'top 5', edu: 'Education level',
+    start: 'Planned internship start', startS: 'active applicants per period option', colStart: 'Start', colDur: 'Duration', colEnd: 'End', colAcc: 'Accepted', colInP: 'In process',
+    noPer: 'The internship period has not been set for this batch.',
+    cost: 'Estimated monthly internship cost', costPlan: function (n) { return 'Plan (' + n + ' interns)'; }, costNow: function (n) { return 'Current (' + n + ' active interns)'; }, costMiss: 'No value yet: ',
+    att: 'Attention points & next steps', attNone: 'Nothing urgent. Recruitment is on track.',
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    mon3: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    status: { Draf: 'Draft', Dibuka: 'Open', Ditutup: 'Closed', Selesai: 'Completed' },
+    tahap: { 'Baru': 'New', 'Lolos Berkas': 'Shortlisted', 'Wawancara L&D': 'L&D interview', 'Wawancara User': 'User interview', 'Diterima': 'Accepted', 'Cadangan': 'Reserve', 'Tidak Lanjut': 'Not continued', 'Mundur': 'Withdrew' },
+    dur: function (s) { return String(s).replace(/(\d+)\s*bulan/i, function (m, n) { return n + (n === '1' ? ' month' : ' months'); }); }, mo: function (n) { return n + (n === 1 ? ' month' : ' months'); },
+    rp: function (n) { return 'IDR ' + Math.round(n || 0).toLocaleString('en-US'); },
+    time: function (h, m) { var H = +h, ap = H >= 12 ? 'PM' : 'AM'; H = H % 12 || 12; return H + ':' + m + ' ' + ap + ' WIB (UTC+7)'; },
+    s1: function (t) { return t.target ? '<b>' + t.terisi + ' of ' + t.target + ' intern openings are filled (' + t.persen + '%)</b>; ' + t.posisiPenuh + ' of ' + t.posisiTarget + ' positions are fully staffed.' : '<b>Intern needs for this batch have not been set</b>, so fulfilment cannot be calculated yet.'; },
+    s2: function (p, n) { return ' <b>' + p + ' candidates</b> are currently in the selection process, out of ' + n + ' applicants.'; },
+    s3open: function (d, n) { return ' Applications close on ' + d + ' (' + n + ' days left).'; }, s3today: function (d) { return ' Applications close today, ' + d + '.'; }, s3closed: function (d) { return ' Applications closed on ' + d + '.'; },
+    s4: function (k) { return ' <b>' + k + ' positions</b> are still short with no candidate in the pipeline.'; },
+    aNo: function (list) { return '<b>No candidates yet</b> for: ' + list + '. Additional sourcing is needed (partner schools, poster, MagangHub).'; },
+    aShort: function (list) { return '<b>Not enough candidates in process</b> for: ' + list + '.'; },
+    aClose: function (d, n) { return '<b>Applications close on ' + d + '</b> (' + n + ' days left). Complete interviews and decisions before the internship starts.'; },
+    aStart: function (d, n) { return '<b>The first internship starts on ' + d + '</b> (' + n + ' days left).'; },
+    aNoT: function (n) { return '<b>' + n + ' active positions have no target yet</b> and are not shown on the poster or the application form.'; },
+    aNoPer: '<b>The internship period has not been set.</b> Applicants cannot choose a start date and duration yet.',
+    aCost: function (l) { return 'Cost items without a value: ' + l + ' (counted as IDR 0).'; },
+    aDone: function (n) { return '<b>' + n + ' positions are fully staffed</b> and are automatically hidden from the poster and the application form.'; },
+    more: function (n) { return ' and ' + n + ' more'; },
+    file: 'Recruitment Report'
+  }
+};
+var L = TX[LANG];
+var COST_EN = { 'Pocket Money': 'Pocket Money', 'BPJS Ketenagakerjaan': 'BPJS Ketenagakerjaan', 'Meals': 'Meals', 'Laundry': 'Laundry' };
+function ymdParts(s) { var p = String(s || '').slice(0, 10).split('-').map(Number); return p.length === 3 && p[0] ? p : null; }
+function tgl(s, day) { var p = ymdParts(s); if (!p) return '–'; var d = new Date(Date.UTC(p[0], p[1] - 1, p[2])), w = day ? L.days[d.getUTCDay()] + ', ' : '';
+  return LANG === 'en' ? w + p[2] + ' ' + L.months[p[1] - 1] + ' ' + p[0] : w + p[2] + ' ' + L.months[p[1] - 1] + ' ' + p[0]; }
+function tglS(s) { var p = ymdParts(s); return p ? p[2] + ' ' + L.mon3[p[1] - 1] + (LANG === 'en' ? ' ' : ' ') + p[0] : '–'; }
+function hari(a, b) { var A = ymdParts(a), B = ymdParts(b); if (!A || !B) return null; return Math.round((Date.UTC(B[0], B[1] - 1, B[2]) - Date.UTC(A[0], A[1] - 1, A[2])) / 864e5); }
+function col(p) { return p === null || p === undefined ? '#94a3b8' : p >= 100 ? '#1f8a5b' : p >= 60 ? '#0f766e' : p >= 30 ? '#d97706' : '#c0392b'; }
+function list(arr, n) { n = n || 4; return arr.length <= n ? arr.map(esc).join(', ') : arr.slice(0, n).map(esc).join(', ') + L.more(arr.length - n); }
+
+/* ---------- toolbar ---------- */
+function toolbar() {
+  $('bar').innerHTML = '<a href="../#rekrut">' + L.back + '</a><b>' + esc(L.doc) + (DATA ? ' · ' + esc(DATA.batch.nama) : '') + '</b>' +
+    '<span class="lg"><button data-l="id" class="' + (LANG === 'id' ? 'on' : '') + '">Bahasa Indonesia</button><button data-l="en" class="' + (LANG === 'en' ? 'on' : '') + '">English</button></span>' +
+    (DATA ? '<button class="pri" id="dl">' + L.dl + '</button>' : '');
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () {
+    LANG = b.dataset.l; L = TX[LANG]; Q.set('lang', LANG); try { history.replaceState(null, '', '?' + Q.toString()); localStorage.setItem('rk.lapLang', LANG); } catch (e) {}
+    toolbar(); if (DATA) render();
+  }; });
+  if ($('dl')) $('dl').onclick = function () { window.print(); };
+}
+
+/* ---------- data ---------- */
+function load() {
+  toolbar();
+  if (!TOKEN || !BID) { $('out').innerHTML = '<div class="msg">' + esc(L.login) + '<br><br><a href="../">' + esc(L.openPortal) + '</a></div>'; return; }
+  var body = JSON.stringify({ action: 'rekLaporan', token: TOKEN, payload: { batch: BID, _fresh: true } });
+  var req = window.API_URL ? fetch(window.API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function (r) { return r.text(); })
+    : Promise.reject(new Error('API'));
+  req.then(function (t) { var r = JSON.parse(t); if (!r.ok) throw new Error(r.error); DATA = r.data; toolbar(); render(); })
+    .catch(function (e) { $('out').innerHTML = '<div class="msg">' + esc(/sesi|login|masuk/i.test(e.message) ? L.login : e.message) + '<br><br><a href="../">' + esc(L.openPortal) + '</a></div>'; });
+}
+
+/* ---------- blocks ---------- */
+function ring(p, size) {
+  var r = size / 2 - 7, c = 2 * Math.PI * r, v = p === null ? 0 : Math.min(100, p);
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="flex:none"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#d9c29b" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * v / 100) + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '<text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="' + (size / 4.2) + '" font-weight="750">' + (p === null ? '–' : p + '%') + '</text></svg>';
+}
+function bar(w, c) { return '<span class="bar2"><u style="width:' + Math.max(0, Math.min(100, w)) + '%;background:' + c + '"></u></span>'; }
+function blocks() {
+  var d = DATA, pm = d.pm, T = pm.total, P = d.pelamar, today = d.dibuat.iso.slice(0, 10), out = [];
+  var rows = pm.rows.filter(function (x) { return x.target.total || x.terisi || x.proses; });
+  var kurangRows = rows.filter(function (x) { return x.target.total && x.terisi < x.target.total; });
+  var noCand = kurangRows.filter(function (x) { return !x.proses; });
+  var thin = kurangRows.filter(function (x) { return x.proses && x.proses < x.target.total - x.terisi; });
+  // 1 summary (BLUF)
+  var sx = L.s1(T) + L.s2(T.proses, P.total), dc = hari(today, d.batch.ditutup);
+  if (dc !== null) sx += dc > 0 ? L.s3open(tgl(d.batch.ditutup), dc) : dc === 0 ? L.s3today(tgl(d.batch.ditutup)) : L.s3closed(tgl(d.batch.ditutup));
+  if (noCand.length) sx += L.s4(noCand.length);
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.sum + '</h2><div class="sum">' + sx + '</div></div>' });
+  // 2 KPIs
+  var posShort = T.posisiTarget - T.posisiPenuh;
+  out.push({ h: '<div class="kpis"><div class="kpi ring">' + ring(T.persen, 78) + '<div><small>' + L.kFill + '</small><b>' + (T.target ? T.terisi + '<i>/' + T.target + '</i>' : '–') + '</b><span>' + (T.target ? L.kFillS(T.terisi, T.target) : L.kNoT) + '</span></div></div>' +
+    '<div class="kpi"><small>' + L.kApp + '</small><b>' + P.total + '</b><span>' + L.kAppS(P.tahap['Diterima'] || 0) + '</span></div>' +
+    '<div class="kpi"><small>' + L.kProc + '</small><b>' + T.proses + '</b><span>' + L.kProcS + '</span></div>' +
+    '<div class="kpi"><small>' + L.kPos + '</small><b>' + T.posisiPenuh + '<i>/' + T.posisiTarget + '</i></b><span>' + L.kPosS(posShort) + '</span></div></div>' });
+  // 3 route + funnel
+  var J = pm.jalur, jr = function (lab, x, c) { var t = x.target, n = x.diterima; return '<div class="jr"><b>' + lab + '</b>' + bar(t ? n / t * 100 : 0, c) + '<em>' + n + '<i>/' + (t || 0) + '</i></em></div>'; };
+  var tot = { target: (J.MagangHub.target || 0) + (J.Regular.target || 0), diterima: (J.MagangHub.diterima || 0) + (J.Regular.diterima || 0) };
+  var ST = ['Baru', 'Lolos Berkas', 'Wawancara L&D', 'Wawancara User', 'Diterima', 'Cadangan', 'Tidak Lanjut', 'Mundur'];
+  var SC = { 'Baru': '#94a3b8', 'Lolos Berkas': '#6b8fc7', 'Wawancara L&D': '#2c5282', 'Wawancara User': '#1f3a5f', 'Diterima': '#1f8a5b', 'Cadangan': '#b08d57', 'Tidak Lanjut': '#cbd5e1', 'Mundur': '#e2a39a' };
+  var mx = Math.max.apply(null, ST.map(function (s) { return P.tahap[s] || 0; }).concat([1]));
+  out.push({ h: '<div class="two"><div class="card sec"><h2 class="h2">' + L.route + ' <small>' + L.routeS + '</small></h2><div class="jl">' +
+      jr('MagangHub', J.MagangHub, 'var(--mh)') + jr('Regular', J.Regular, 'var(--rg)') + jr(L.total, tot, 'var(--gold)') + '</div>' +
+      '<div class="leg" style="margin-top:4px"><span><i style="background:var(--mh)"></i>MagangHub</span><span><i style="background:var(--rg)"></i>Regular Internship</span></div></div>' +
+    '<div class="card sec"><h2 class="h2">' + L.funnel + ' <small>' + L.funnelS + '</small></h2><div class="fn">' + ST.map(function (s) {
+      var n = P.tahap[s] || 0; return '<div class="fr"><span>' + esc(L.tahap[s]) + '</span>' + bar(n / mx * 100, SC[s]) + '<em>' + n + '<i>' + (P.total ? Math.round(n / P.total * 100) + '%' : '') + '</i></em></div>';
+    }).join('') + '</div></div></div>' });
+  // 4 departments
+  var deps = pm.departemen.filter(function (x) { return x.target.total || x.terisi; });
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.depts + ' <small>' + L.deptsS + '</small></h2><div class="card"><div class="depg">' + deps.map(function (x) {
+    var t = x.target.total, k = Math.max(0, t - x.terisi);
+    return '<div class="dr"><b>' + esc(x.nama) + '</b>' + bar(t ? x.terisi / t * 100 : 0, col(x.persen)) + '<em><b>' + (t ? x.persen + '%' : '–') + '</b> · ' + x.terisi + '/' + t + (t ? (k ? ' · ' + L.short + ' ' + k : ' · ' + L.full) : '') + '</em></div>';
+  }).join('') + '</div></div></div>' });
+  // 4b cost (page 1: what a GM reads first)
+  if (pm.biaya) {
+    var B = pm.biaya, jalan = (J.Regular.jalan || 0) + (J.MagangHub.jalan || 0);
+    out.push({ h: '<div class="sec"><h2 class="h2">' + L.cost + '</h2><div class="card cost"><div><small>' + L.costPlan(T.target) + '</small><b>' + L.rp(B.rencana.total) + '</b><span>Regular ' + L.rp(B.rencana.Regular) + ' · MagangHub ' + L.rp(B.rencana.MagangHub) + '</span></div>' +
+      '<div><small>' + L.costNow(jalan) + '</small><b>' + L.rp(B.aktual.total) + '</b><span>Regular ' + L.rp(B.aktual.Regular) + ' · MagangHub ' + L.rp(B.aktual.MagangHub) + '</span></div></div></div>' });
+  }
+  // 5 attention
+  var at = [];
+  if (noCand.length) at.push(['r', '!', L.aNo(list(noCand.map(function (x) { return x.posisi; }), 5))]);
+  if (thin.length) at.push(['a', '!', L.aShort(list(thin.map(function (x) { return x.posisi; }), 5))]);
+  if (dc !== null && dc >= 0 && dc <= 30) at.push(['a', '◷', L.aClose(tgl(d.batch.ditutup), dc)]);
+  var per = d.batch.periode || { mulai: [], durasi: [] }, firstStart = per.mulai.filter(function (m) { return m >= today; })[0];
+  if (firstStart) { var ds = hari(today, firstStart); if (ds <= 45) at.push(['b', '→', L.aStart(tgl(firstStart), ds)]); }
+  if (!per.mulai.length && d.batch.status !== 'Selesai') at.push(['a', '!', L.aNoPer]);
+  if (T.tanpaTarget) at.push(['a', '!', L.aNoT(T.tanpaTarget)]);
+  if (pm.biaya && pm.biaya.rencana.belum && pm.biaya.rencana.belum.length) at.push(['a', 'Rp', L.aCost(pm.biaya.rencana.belum.map(function (x) { return LANG === 'en' ? (COST_EN[x] || x) : x; }).join(', '))]);
+  if (T.posisiPenuh) at.push(['g', '✓', L.aDone(T.posisiPenuh)]);
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.att + '</h2><div class="card att">' + (at.length ? at.map(function (a) { return '<div class="at"><i class="' + a[0] + '">' + a[1] + '</i><div>' + a[2] + '</div></div>'; }).join('') : '<div class="at"><i class="g">✓</i><div>' + L.attNone + '</div></div>') + '</div></div>' });
+  // 6 position table (splittable)
+  var tr = [], lastDep = '';
+  rows.forEach(function (x) {
+    var t = x.target.total, k = Math.max(0, t - x.terisi);
+    var st = !t ? ['na', L.stNa] : !k ? ['ok', L.stFull] : x.proses ? ['go', L.stGo] : ['no', L.stNo];
+    tr.push('<tr' + (x.departemen !== lastDep ? ' class="dg"' : '') + '><td>' + (x.departemen !== lastDep ? esc(x.departemen) : '') + '</td><td>' + esc(x.posisi) + '</td><td>' + (x.target.MagangHub || 0) + '</td><td>' + (x.target.Regular || 0) + '</td><td class="t">' + t + '</td><td class="t">' + x.terisi + '</td><td>' + (k || '–') + '</td><td>' + (x.proses || '–') + '</td><td><span class="pill ' + st[0] + '">' + st[1] + '</span></td></tr>');
+    lastDep = x.departemen;
+  });
+  var thead = '<table class="pt"><thead><tr><th>' + L.colDept + '</th><th>' + L.colPos + '</th><th>MH</th><th>Reg</th><th>' + L.colNeed + '</th><th>' + L.colFill + '</th><th>' + L.colShort + '</th><th>' + L.colProc + '</th><th>' + L.colSt + '</th></tr></thead><tbody>';
+  out.push({ table: true, head: '<div class="sec"><h2 class="h2">' + L.pos + ' <small>' + L.posS + '</small></h2>' + thead, rows: tr, tail: '</tbody></table></div>', newPage: true });
+  // 7 weekly + period
+  var W = P.minggu, wmx = Math.max.apply(null, W.map(function (w) { return w.n; }).concat([1])), cw = 330, ch = 120, bw = W.length ? Math.min(30, (cw - 10) / W.length - 6) : 0;
+  var chart = W.length ? '<svg width="100%" viewBox="0 0 ' + cw + ' ' + (ch + 26) + '">' + [0.5, 1].map(function (f) { var y = ch - f * (ch - 16); return '<line x1="0" x2="' + cw + '" y1="' + y + '" y2="' + y + '" stroke="#eef1f6"/>'; }).join('') +
+    W.map(function (w, i) { var h = w.n / wmx * (ch - 16), x = 5 + i * ((cw - 10) / W.length) + ((cw - 10) / W.length - bw) / 2;
+      return '<rect x="' + x + '" y="' + (ch - h) + '" width="' + bw + '" height="' + h + '" rx="4" fill="' + (i === W.length - 1 ? '#b08d57' : '#1f3a5f') + '"/><text x="' + (x + bw / 2) + '" y="' + (ch - h - 4) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#14213d">' + w.n + '</text>' +
+        (W.length <= 12 || i % 2 === 0 ? '<text x="' + (x + bw / 2) + '" y="' + (ch + 14) + '" text-anchor="middle" font-size="8" fill="#7a8299">' + tglS(w.minggu).replace(/ \d{4}$/, '') + '</text>' : ''); }).join('') +
+    '<line x1="0" x2="' + cw + '" y1="' + ch + '" y2="' + ch + '" stroke="#cbd5e1"/></svg>' : '<div class="emp">' + L.noApp + '</div>';
+  var perT = per.mulai.length ? '<table class="per"><thead><tr><th>' + L.colStart + '</th><th>' + L.colDur + '</th><th>' + L.colEnd + '</th><th style="text-align:right">' + L.colAcc + '</th><th style="text-align:right">' + L.colInP + '</th></tr></thead><tbody>' +
+    (function () { var R = []; per.mulai.forEach(function (m) { per.durasi.forEach(function (n) {
+      var k = P.mulai.filter(function (x) { return x.mulai === m && parseInt(x.durasi, 10) === n; })[0] || { diterima: 0, proses: 0 };
+      R.push('<tr><td><b>' + tglS(m) + '</b></td><td>' + L.mo(n) + '</td><td>' + tglS(selesai(m, n)) + '</td><td class="n">' + k.diterima + '</td><td class="n">' + k.proses + '</td></tr>'); }); }); return R.join(''); })() + '</tbody></table>' : '<div class="emp">' + L.noPer + '</div>';
+  out.push({ h: '<div class="two"><div class="card sec"><h2 class="h2">' + L.week + ' <small>' + L.weekS + '</small></h2>' + chart + '</div><div class="card sec"><h2 class="h2">' + L.start + ' <small>' + L.startS + '</small></h2>' + perT + '</div></div>' });
+  // 8 institutions / city / education
+  var li = function (arr, c, key) { var m = Math.max.apply(null, arr.map(function (x) { return x.n; }).concat([1])); return arr.length ? '<div class="lst">' + arr.map(function (x) { return '<div class="li"><span title="' + esc(x.nama) + '">' + esc(x.nama) + '</span><em>' + x.n + '</em>' + bar(x.n / m * 100, c) + '</div>'; }).join('') + '</div>' : '<div class="emp">' + L.noApp + '</div>'; };
+  out.push({ h: '<div class="three"><div class="card sec"><h2 class="h2">' + L.inst + '</h2>' + li(pm.asal.pelamar, 'var(--navy)') + '</div><div class="card sec"><h2 class="h2">' + L.city + '</h2>' + li(P.kota, 'var(--navy2)') + '</div><div class="card sec"><h2 class="h2">' + L.edu + '</h2>' + li(P.pendidikan, 'var(--gold)') + '</div></div>' });
+  return out;
+}
+function selesai(ymd, n) {
+  var p = ymd.split('-').map(Number), y = p[0], m = p[1] - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), t = new Date(Date.UTC(y, m, Math.min(p[2], last))); t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10);
+}
+
+/* ---------- pages ---------- */
+function header() {
+  var b = DATA.batch, per = b.mulai ? tgl(b.mulai) + ' – ' + tgl(b.selesai) : '–';
+  return '<div class="hd"><div class="rip"></div><img src="../poster/assets/doubletree.png" alt="DoubleTree by Hilton Surabaya"><div class="tx"><div class="k">' + L.kicker + '</div><h1>' + esc(b.nama) + '</h1>' +
+    '<div class="sub">' + L.reg + '<br>' + L.period + ': <b>' + per + '</b>' + (b.dibuka || b.ditutup ? ' · ' + L.apply + ': ' + (b.dibuka ? tglS(b.dibuka) : '…') + ' – ' + (b.ditutup ? tglS(b.ditutup) : '…') : '') + '</div></div><span class="st">' + esc(L.status[b.status] || b.status) + '</span></div>';
+}
+function stamp() {
+  var t = DATA.dibuat.iso, hm = t.slice(11, 16).split(':');
+  return tgl(t.slice(0, 10), true) + ', ' + L.time(hm[0], hm[1]);
+}
+function updBox() { return '<div class="upd"><span>⟳ ' + L.updated + ': <b>' + stamp() + '</b></span><span>' + L.by + ': <b>' + esc(DATA.dibuat.oleh) + '</b>' + (DATA.dibuat.jabatan ? ' · ' + esc(DATA.dibuat.jabatan) : '') + '</span></div>'; }
+function newPage(first) {
+  var p = document.createElement('div'); p.className = 'page' + (first ? ' p1' : '');
+  p.innerHTML = (first ? header() : '') + '<div class="pb"></div><div class="ft"><span><b>' + esc(DATA.hotel) + '</b> · ' + L.conf + ' · ' + L.agg + '</span><span>' + L.updated + ' ' + stamp() + ' · <b class="pn"></b></span></div>';
+  $('pages').appendChild(p); return p.querySelector('.pb');
+}
+function fits(box) { return box.scrollHeight <= box.clientHeight + 1; }
+function render() {
+  document.documentElement.lang = LANG;
+  document.title = L.file + ' - ' + DATA.batch.nama + ' - ' + DATA.dibuat.iso.slice(0, 10);
+  $('out').innerHTML = '<div class="pages" id="pages"></div>';
+  var box = newPage(true); box.insertAdjacentHTML('beforeend', updBox());
+  blocks().forEach(function (bk) {
+    if (!bk.table) {
+      box.insertAdjacentHTML('beforeend', bk.h);
+      if (!fits(box) && box.children.length > 1) { box.lastElementChild.remove(); box = newPage(); box.insertAdjacentHTML('beforeend', bk.h); }
+      return;
+    }
+    if (bk.newPage && box.children.length > 1) {                       // the table starts on a fresh page unless most of the page is still empty
+      var used = box.lastElementChild.offsetTop + box.lastElementChild.offsetHeight;
+      if (used > box.clientHeight * 0.45) box = newPage();
+    }
+    var i = 0;
+    while (i < bk.rows.length) {
+      box.insertAdjacentHTML('beforeend', bk.head + bk.tail);
+      var tb = box.lastElementChild.querySelector('tbody'), n = 0;
+      while (i < bk.rows.length) {
+        tb.insertAdjacentHTML('beforeend', bk.rows[i]);
+        if (!fits(box)) { tb.lastElementChild.remove(); break; }
+        i++; n++;
+      }
+      if (i < bk.rows.length) { if (!n) box.lastElementChild.remove(); box = newPage(); }
+    }
+  });
+  var ps = document.querySelectorAll('.page');
+  ps.forEach(function (p, k) { p.querySelector('.pn').textContent = L.page + ' ' + (k + 1) + '/' + ps.length; });
+}
+if (document.fonts && document.fonts.load) document.fonts.load('16px PSans').then(load, load); else load();
+})();
+</script>
+</body>
+</html>

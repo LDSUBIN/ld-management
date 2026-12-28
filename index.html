@@ -348,10 +348,10 @@ function boot() {
 function renderNav() {
   $('menuBtn').classList.toggle('dot', !!S.perlu && (S.me.role === 'Admin' || S.me.role === 'Editor'));
   $('nav').innerHTML = MENU.map(function (g) {
-    var its = g.items.filter(function (i) { return (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (!i.staff || S.me.role === 'Admin' || S.me.role === 'Editor') && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
+    var its = g.items.filter(function (i) { return !i.hide && (!i.admin || S.me.role === 'Admin') && (!i.saya || S.saya) && (!i.staff || S.me.role === 'Admin' || S.me.role === 'Editor') && (S.me.role !== 'Pewawancara' || i.id === 'rekrut' || i.id === 'akun' || i.id === 'saya'); });
     if (!its.length) return '';
     return '<div class="ngrp">' + esc(g.g) + '</div>' + its.map(function (i) {
-      return '<button class="nl' + (S.page === i.id ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + (i.id === 'perlu' && S.perlu ? '<span class="nbadge">' + (S.perlu > 99 ? '99+' : S.perlu) + '</span>' : '') + (i.id === 'overhandle' && S.oh ? '<span class="nbadge" style="background:#d97706">' + S.oh + '</span>' : '') + '</button>';
+      return '<button class="nl' + (S.page === i.id || (i.id === 'rekrut' && S.page === 'rekmaster') ? ' on' : '') + '" onclick="go(\'' + i.id + '\')"><span class="ic" style="background:' + i.c + '1a;color:' + i.c + '">' + ic(i.ic) + '</span>' + esc(i.t) + (i.soon ? '<span class="soon">Segera</span>' : '') + (i.id === 'perlu' && S.perlu ? '<span class="nbadge">' + (S.perlu > 99 ? '99+' : S.perlu) + '</span>' : '') + (i.id === 'overhandle' && S.oh ? '<span class="nbadge" style="background:#d97706">' + S.oh + '</span>' : '') + '</button>';
     }).join('');
   }).join('') + '<div class="ngrp">&nbsp;</div><button class="nl" onclick="logout()"><span class="ic" style="color:#c0392b">' + ic('logout') + '</span>Keluar</button>';
 }
@@ -388,7 +388,7 @@ function header(t, sub, right) { return '<div class="ph"><div><h3>' + esc(t) + '
 /* ---------- Beranda ---------- */
 function pBeranda() {
   var mods = [];
-  MENU.forEach(function (g) { g.items.forEach(function (i) { if (i.id !== 'beranda' && i.id !== 'akun' && i.id !== 'pengguna') mods.push(i); }); });
+  MENU.forEach(function (g) { g.items.forEach(function (i) { if (!i.hide && i.id !== 'beranda' && i.id !== 'akun' && i.id !== 'pengguna') mods.push(i); }); });
   var ready = mods.filter(function (m) { return !m.soon; }).length;
   $('main').innerHTML = header('Selamat datang, ' + S.me.nama, 'Pusat pengelolaan <b>Learning &amp; Development</b>: SOP, kebijakan, program, dan jejaring kemitraan dalam satu tempat.') +
     (S.perlu ? '<button class="card pad na-ban" onclick="go(\'perlu\')"><span class="na-ic">' + ic('bell', 20) + '</span><span style="flex:1;text-align:left"><b>' + S.perlu + ' hal perlu ditindaklanjuti</b><br><small>Rekrutmen magang: jadwal, penilaian, dan seleksi yang menunggu Anda.</small></span>' + ic('chev', 18) + '</button>' : '') +
@@ -686,6 +686,25 @@ function pAkun() {
 .rk-lock{display:flex;gap:10px;align-items:flex-start;background:#eef3fa;border:1px solid #c9d8ec;color:#1f3a5f;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-lock svg{flex:none;margin-top:2px}.rk-lock.soft{background:#fffaf0;border-color:#f0dcb0;color:#6b4f1d}.rk-lock .btn{margin-left:4px}
 .rk-mnote{display:flex;gap:10px;align-items:flex-start;background:#fffaf0;border:1px solid #f0dcb0;color:#6b4f1d;border-radius:12px;padding:11px 14px;margin:0 0 14px;font-size:13.5px;line-height:1.45}.rk-mnote svg{flex:none;margin-top:2px}
 .b-done{background:#e5ecf6;color:#1f3a5f}
+.pm-hl{flex-wrap:wrap}
+.pm-key{margin-left:auto;display:flex;gap:12px;align-items:center;text-align:left;background:var(--navy);color:#fff;border:0;border-radius:14px;padding:12px 16px 12px 12px;box-shadow:0 0 0 3px rgba(176,141,87,.38),0 6px 16px rgba(31,58,95,.22);cursor:pointer;max-width:300px;font:inherit;transition:transform .15s}
+.pm-key:hover{transform:translateY(-1px)}.pm-key:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.pm-key-i{width:38px;height:38px;border-radius:11px;background:var(--gold);color:#fff;display:grid;place-items:center;flex:none}
+.pm-key-t b{display:block;font-size:15px}.pm-key-t small{display:block;color:#e9dcc3;font-size:11.5px;line-height:1.35;margin-top:2px}
+.pm-key.need{animation:pmPulse 2.2s ease-in-out infinite}
+@keyframes pmPulse{0%,100%{box-shadow:0 0 0 3px rgba(176,141,87,.38),0 6px 16px rgba(31,58,95,.22)}50%{box-shadow:0 0 0 9px rgba(176,141,87,.14),0 6px 16px rgba(31,58,95,.22)}}
+@media(max-width:640px){.pm-key{margin-left:0;width:100%;max-width:none}}
+@media(prefers-reduced-motion:reduce){.pm-key.need{animation:none}.pm-key:hover{transform:none}}
+.pp{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.pp{grid-template-columns:1fr}}
+.pp-c{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}.pp-c>b{font-size:13px;color:var(--ink2)}
+.pp-r{display:flex;gap:6px;align-items:center}.pp-r input{flex:1;margin:0}
+.pp-d{display:flex;flex-wrap:wrap;gap:6px}.pp-p{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font:600 13px inherit;color:var(--ink2);cursor:pointer}
+.pp-p.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.pp-t{margin-top:10px;overflow-x:auto}.pp-t table{width:100%;border-collapse:collapse;font-size:13px}.pp-t th,.pp-t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+.pp-t th{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em}.pp-t td{color:var(--ink2)}.pp-t td svg{color:#94a3b8;vertical-align:-1px}.pp-t small{display:block;color:var(--mut);margin-top:4px;font-size:11.5px}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 6px}.seg2 label{margin:0}.seg2 input{position:absolute;opacity:0}.seg2 span{display:block;text-align:center;border:1px solid var(--line);border-radius:12px;padding:10px;font-weight:650;cursor:pointer}
+.seg2 input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}.seg2 input:focus-visible+span{outline:3px solid var(--gold)}
+
 .pos-buka{margin:0 0 8px;font-size:12.5px;line-height:1.45;background:#eef8f1;border:1px solid #cde9d6;color:#14532d;border-radius:10px;padding:7px 10px}.pos-buka.nol{background:#fff4f2;border-color:#f6cfc8;color:#9a3412}
 .pw-ck{display:flex!important;gap:8px;align-items:center;font-weight:650;margin:4px 0 0!important;color:#6b4f1d}.pw-ck input{width:18px;height:18px;margin:0}
 .rk-doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-bottom:6px}
@@ -937,6 +956,7 @@ body.pwlink .top h2{font-size:15px}
 'use strict';
 /* ===================== Rekrutmen Magang (admin & pewawancara) ===================== */
 I.brief = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>';
+I.chart = '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>';
 I.print = '<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>';
 I.qr = '<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h3v3"/>';
 I.star = '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>';
@@ -944,7 +964,7 @@ I.x = '<path d="M6 6l12 12M18 6L6 18"/>';
 I.gear = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';
 I.lock = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
 I.back = '<path d="M15 6l-6 6 6 6"/>';
-MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'rekmaster', t: 'Pengaturan Rekrutmen', ic: 'gear', c: '#8a6d3b', staff: 1 }, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
+MENU[2].items.push({ id: 'rekrut', t: 'Rekrutmen Magang', ic: 'brief', c: '#b08d57' }, { id: 'rekmaster', t: 'Pengaturan Rekrutmen', ic: 'gear', c: '#8a6d3b', staff: 1, hide: 1 }   /* v1.28: opened from Rekrutmen Magang only */, { id: 'saya', t: 'Jadwal Wawancara Saya', ic: 'cal', c: '#0f766e', saya: 1 });
 MENU[0].items.push({ id: 'perlu', t: 'Need Action', ic: 'bell', c: '#c0392b', staff: 1 });
 // v1.26: the menu opens the batch doors (RK.batch = ''); a batch has its own space; Pengaturan Rekrutmen is the shared master page.
 var RK = { boot: null, bootKey: null, batch: '', list: null, slots: [], tab: '', f: { q: '', tahap: '', dep: '', saran: '', mode: '' }, sel: {}, atur: 'posisi' };
@@ -1567,6 +1587,24 @@ function pmLoad() {
     .catch(function (e) { if ($('pmv') && !PM.d) $('pmv').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
 }
 function pmSet(d) { PM.d = d; LC.set('rekPemenuhan', { batch: d.batch.id }, d); if ($('pmv')) pmRender(); }
+function pmPerOk(x) { var p = x && (x.periode || (x.batch && x.batch.periode)); return !!(p && p.mulai && p.mulai.length && p.durasi && p.durasi.length); }
+/** End date (inclusive) = start + n months − 1 day; the same rule as rekTglSelesai_ on the server (Laporan.gs). */
+function pmSelesai(ymd, n) {
+  var p = ymd.split('-').map(Number), y = p[0], m = p[1] - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), t = new Date(Date.UTC(y, m, Math.min(p[2], last))); t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10);
+}
+function rkLaporan(b) {
+  var lang = LS.get('rk.lapLang') || 'id';
+  modal('<div class="pw-sh"><h3>Laporan Rekrutmen · ' + esc(b.nama) + '</h3><p class="hint">Infografis perkembangan rekrutmen untuk General Manager, Director of HR, atau manajer terkait: pemenuhan kebutuhan, status pelamar, pemenuhan per departemen dan posisi, asal institusi, periode magang, dan perkiraan biaya. Data diambil saat laporan dibuat, dan waktunya tercetak di laporan. <b>Tidak memuat nama atau kontak pelamar.</b></p>' +
+    '<label>Bahasa laporan</label><div class="seg2" role="radiogroup">' + [['id', 'Bahasa Indonesia'], ['en', 'English']].map(function (x) { return '<label><input type="radio" name="lpl" value="' + x[0] + '"' + (lang === x[0] ? ' checked' : '') + '><span>' + x[1] + '</span></label>'; }).join('') + '</div>' +
+    '<p class="hint">Laporan terbuka di tab baru sebagai pratinjau halaman A4. Tekan <b>Unduh PDF</b> di sana untuk menyimpannya.</p>' +
+    '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="lpOk">' + ic('print', 15) + 'Pratinjau PDF</button></div></div>');
+  $('lpOk').onclick = function () {
+    var l = (document.querySelector('[name=lpl]:checked') || {}).value || 'id'; LS.set('rk.lapLang', l); closeModal();
+    window.open('laporan/?b=' + encodeURIComponent(b.id) + '&lang=' + l, '_blank', 'noopener');
+  };
+}
 function pmCol(p) { return p === null || p === 0 ? '#64748b' : p >= 100 ? '#16a34a' : p >= 60 ? '#0f766e' : p >= 30 ? '#d97706' : '#dc2626'; }
 function pmJal(x, j) {
   var t = x.target[j] || 0, n = x.diterima[j] || 0;
@@ -1593,10 +1631,12 @@ function pmRender() {
     (BI.rencana.belum.length ? '<p>Belum ada nilai: ' + esc(BI.rencana.belum.join(', ')) + ' (dihitung Rp 0).</p>' : '') + '</div>' : '';
   $('pmv').innerHTML = '<div class="card pm-hero"><div class="pm-hl">' + ohRing(T.persen === null ? 0 : T.persen, 96, pmCol(T.persen), T.persen === null ? '–' : '') +
     '<div style="flex:1;min-width:0"><small class="pm-k">Pemenuhan magang · ' + esc(d.batch.nama) + '</small><b class="pm-big">' + (T.persen === null ? 'Kebutuhan belum diisi' : T.terisi + ' dari ' + T.target + ' kebutuhan terisi') + '</b>' +
-    '<p class="hint" style="margin:4px 0 0">' + (T.persen === null ? 'Isi jumlah kebutuhan intern per posisi agar persentase dapat dihitung.' : T.posisiPenuh + ' dari ' + T.posisiTarget + ' posisi sudah terpenuhi.') + '</p></div></div>' +
+    '<p class="hint" style="margin:4px 0 0">' + (T.persen === null ? 'Isi jumlah kebutuhan intern per posisi agar persentase dapat dihitung.' : T.posisiPenuh + ' dari ' + T.posisiTarget + ' posisi sudah terpenuhi.') + '</p></div>' +
+    '<button class="pm-key' + (T.persen === null || !pmPerOk(d) ? ' need' : '') + '" id="pmT"><span class="pm-key-i">' + ic('edit', 18) + '</span><span class="pm-key-t"><b>Atur kebutuhan</b><small>' +
+      (T.persen === null ? 'Langkah pertama sebelum rekrutmen: isi kebutuhan intern & periode magang' : !pmPerOk(d) ? 'Periode magang belum diisi: pelamar belum bisa memilih tanggal mulai' : 'Kebutuhan intern, periode magang & perkiraan biaya') + '</small></span></button></div>' +
     '<div class="pm-jbs">' + jb('MagangHub', 'MagangHub') + jb('Regular', 'Regular Internship') + '</div>' +
     bc + '<div class="pm-kpi"><span><b>' + T.diterima + '</b>diterima</span><span><i class="dot p"></i><b>' + T.portal + '</b>via portal</span><span><i class="dot m"></i><b>' + T.manual + '</b>data manual</span><span><b>' + T.proses + '</b>dalam proses</span></div>' +
-    '<div class="pm-btn"><button class="btn sm" id="pmT">' + ic('edit', 15) + 'Atur kebutuhan</button><button class="btn pri sm" id="pmM">' + ic('plus', 15) + 'Input data manual</button></div>' +
+    '<div class="pm-btn"><button class="btn pri sm" id="pmM">' + ic('plus', 15) + 'Input data manual</button><button class="btn sm" id="pmL">' + ic('chart', 15) + 'Laporan Rekrutmen</button></div>' +
     (T.tanpaTarget ? '<button class="pm-warn" id="pmW">' + T.tanpaTarget + ' posisi aktif belum punya angka kebutuhan untuk batch ini. Ketuk untuk mengisi.</button>' : '') + '</div>' +
     '<div class="pm-sec"><h3 class="pm-h2">Pemenuhan per departemen</h3><small>Ketuk departemen untuk melihat posisi</small></div>' +
     '<div class="pm-dg">' + deps.map(function (dp) {
@@ -1611,7 +1651,7 @@ function pmRender() {
     }).join('') + '</div>' +
     '<div id="pmAsal"></div>' +
     '<p class="hint pm-leg"><i class="dot p"></i> diterima lewat portal (otomatis saat tahap kandidat menjadi <b>Diterima</b>) &nbsp; <i class="dot m"></i> data manual (rekrutmen di luar portal). Orang yang sama di kedua sumber dihitung satu kali. Persentase dihitung dari <b>total kebutuhan</b> posisi (Regular + MagangHub): intern MagangHub yang mundur dan diganti lewat Regular tetap mengisi kebutuhan posisi tersebut. Kelebihan di satu posisi tidak menutupi posisi lain.</p>';
-  $('pmT').onclick = pmTarget; $('pmM').onclick = function () { PM.edit = null; PM.draft = null; pmManual(); }; if ($('pmW')) $('pmW').onclick = pmTarget;
+  $('pmT').onclick = pmTarget; $('pmL').onclick = function () { rkLaporan(d.batch); }; $('pmM').onclick = function () { PM.edit = null; PM.draft = null; pmManual(); }; if ($('pmW')) $('pmW').onclick = pmTarget;
   document.querySelectorAll('#pmv [data-dept]').forEach(function (b) { b.onclick = function () { pmDept(b.dataset.dept); }; });
   pmAsal();
 }
@@ -1718,6 +1758,7 @@ function pmTarget() {
   modal('<div class="pw-sh pm-m pm-tg"><h3>Kebutuhan intern · ' + esc(d.batch.nama) + '</h3><p class="hint">Isi jumlah intern per posisi untuk tiap jalur. <b>Total</b> (MagangHub + Regular) per posisi, per departemen, dan seluruh hotel dihitung otomatis dan menjadi patokan persentase rekrutmen. Bila intern MagangHub mundur, penggantinya lewat Regular tetap mengisi kebutuhan yang sama.</p>' +
     '<div class="pm-need"><div class="pm-th"><span>Posisi</span><b>MagangHub</b><b>Regular</b><b>Total</b></div>' + need +
     '<div class="pm-ht"><span>Total seluruh hotel</span><b data-hm>0</b><b data-hr>0</b><b data-ht>0</b></div></div>' +
+    '<div class="pg" style="margin-top:18px">Periode magang</div><p class="hint" style="margin-top:0">Pilihan ini tampil di formulir pelamar (langkah <b>Kelayakan</b>). Pelamar memilih satu tanggal mulai dan satu durasi. <b>Tanggal selesai dihitung otomatis</b> (tanggal mulai + durasi − 1 hari) dan tidak bisa diedit.</p><div id="pmP"></div>' +
     '<div class="pg" style="margin-top:18px">Perkiraan biaya per bulan</div><p class="hint" style="margin-top:0">Ubah nilai sesuai kebijakan terbaru. Komponen yang belum diisi dihitung Rp 0 dan ditandai. Pengaturan ini dipakai juga untuk batch berikutnya.</p>' +
     '<div id="pmB"></div>' +
     '<div id="pme"></div><div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="pmS">Simpan</button></div></div>');
@@ -1790,13 +1831,34 @@ function pmTarget() {
     $('pmBw').innerHTML = B.belum.length ? '<p class="msg warn" style="margin:8px 0 0">Belum ada harga: ' + esc(B.belum.join(', ')) + '. Dihitung Rp 0 sampai diisi.</p>' : '';
   };
   drawB();
+  var per = JSON.parse(JSON.stringify(d.batch.periode || { mulai: [], durasi: [] })), per0 = JSON.parse(JSON.stringify(per));
+  var readP = function () { per.mulai = [].map.call(document.querySelectorAll('[data-pmi]'), function (i) { return i.value; }); };
+  var drawP = function () {
+    var opts = [3, 4, 5, 6, 9, 12].concat(per.durasi).filter(function (n, i, a) { return a.indexOf(n) === i; }).sort(function (a, b) { return a - b; });
+    var ok = per.mulai.filter(Boolean);
+    $('pmP').innerHTML = '<div class="pp"><div class="pp-c"><b>Pilihan tanggal mulai</b>' + per.mulai.map(function (m, i) {
+        return '<div class="pp-r"><input type="date" data-pmi="' + i + '" value="' + esc(m) + '" aria-label="Tanggal mulai ' + (i + 1) + '"><button class="pm-x" data-pmx="' + i + '" aria-label="Hapus tanggal">✕</button></div>';
+      }).join('') + '<button class="pm-add" id="pmPa">' + ic('plus', 16) + 'Tambah tanggal mulai</button></div>' +
+      '<div class="pp-c"><b>Pilihan durasi</b><div class="pp-d">' + opts.map(function (n) { return '<button class="pp-p' + (per.durasi.indexOf(n) >= 0 ? ' on' : '') + '" data-pmd="' + n + '" aria-pressed="' + (per.durasi.indexOf(n) >= 0) + '">' + n + ' bulan</button>'; }).join('') + '</div></div></div>' +
+      (ok.length && per.durasi.length ? '<div class="pp-t"><table><thead><tr><th>Mulai</th>' + per.durasi.map(function (n) { return '<th>' + n + ' bulan</th>'; }).join('') + '</tr></thead><tbody>' +
+        ok.slice().sort().map(function (m) { return '<tr><td><b>' + esc(tglId(m)) + '</b></td>' + per.durasi.map(function (n) { return '<td>' + ic('lock', 12) + ' ' + esc(tglId(pmSelesai(m, n))) + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table><small>Tanggal selesai (otomatis, tidak bisa diedit)</small></div>' :
+        '<p class="msg warn" style="margin:8px 0 0">' + (!ok.length && !per.durasi.length ? 'Belum ada periode magang. Pelamar belum bisa memilih tanggal mulai dan durasi.' : !ok.length ? 'Tambahkan minimal satu tanggal mulai.' : 'Pilih minimal satu durasi.') + '</p>');
+    document.querySelectorAll('[data-pmi]').forEach(function (i) { i.onchange = function () { readP(); drawP(); }; });
+    document.querySelectorAll('[data-pmx]').forEach(function (b) { b.onclick = function () { readP(); per.mulai.splice(+b.dataset.pmx, 1); drawP(); }; });
+    document.querySelectorAll('[data-pmd]').forEach(function (b) { b.onclick = function () { var n = +b.dataset.pmd, k = per.durasi.indexOf(n); if (k >= 0) per.durasi.splice(k, 1); else per.durasi.push(n); per.durasi.sort(function (a, c) { return a - c; }); readP(); drawP(); }; });
+    $('pmPa').onclick = function () { readP(); per.mulai.push(''); drawP(); var x = document.querySelectorAll('[data-pmi]'); if (x.length) x[x.length - 1].focus(); };
+  };
+  drawP();
   document.querySelectorAll('[data-tr],[data-tm]').forEach(function (i) { i.oninput = calc; }); calc();
   $('pmS').onclick = function () {
     readCfg(); var b = this, t = {}, kosong = rows.map(function (r, i) { return r.nama.trim().length < 2 ? i : -1; }).filter(function (i) { return i >= 0; })[0];
     if (kosong !== undefined) { var n = document.querySelector('[data-kn="' + kosong + '"]'); n.focus(); $('pme').innerHTML = '<div class="msg err">Tulis nama komponen biaya (mis. Transport) atau hapus barisnya.</div>'; return; }
     if (!(hari >= 1 && hari <= 31)) { $('pmH').focus(); $('pme').innerHTML = '<div class="msg err">Asumsi hari magang per bulan harus 1–31.</div>'; return; }
+    readP(); var pm = per.mulai.filter(Boolean);
+    if (pm.length !== per.mulai.length || (!!pm.length !== !!per.durasi.length)) { $('pmP').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('pme').innerHTML = '<div class="msg err">' + (pm.length !== per.mulai.length ? 'Isi atau hapus tanggal mulai yang masih kosong.' : pm.length ? 'Pilih minimal satu durasi magang.' : 'Tambahkan minimal satu tanggal mulai magang.') + '</div>'; return; }
     d.rows.forEach(function (x) { t[x.id] = { Regular: document.querySelector('[data-tr="' + x.id + '"]').value, MagangHub: document.querySelector('[data-tm="' + x.id + '"]').value }; });
-    busy(b, true); call('rekTargetSimpan', { batch: d.batch.id, target: t, biaya: cfg }).then(function (dd) { closeModal(); pmSet(dd); toast('Kebutuhan dan biaya disimpan.'); })
+    busy(b, true); call('rekTargetSimpan', { batch: d.batch.id, target: t, biaya: cfg, periode: { mulai: pm, durasi: per.durasi } }).then(function (dd) { closeModal(); pmSet(dd); toast('Kebutuhan, periode magang, dan biaya disimpan.'); if (JSON.stringify(per0) !== JSON.stringify(dd.batch.periode)) { RK.boot = null; RK.bootKey = null; LC.clear(); pRekrut(); } })
       .catch(function (e) { busy(b, false); $('pme').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; $('pme').scrollIntoView({ block: 'nearest' }); });
   };
 }
@@ -2199,7 +2261,7 @@ function rkProfile(c) {
   h += sec('Data diri & pendidikan', '<dl class="rk-dl"><dt>Panggilan</dt><dd>' + esc(c.panggilan) + '</dd><dt>Usia / lahir</dt><dd>' + (umur !== '' ? umur + ' tahun · ' : '') + esc(tglId(c.lahir)) + '</dd><dt>Jenis kelamin</dt><dd>' + esc(c.jk) + '</dd>' +
     '<dt>WhatsApp</dt><dd>+' + esc(c.wa) + '</dd><dt>Email</dt><dd>' + esc(c.email) + '</dd><dt>Domisili</dt><dd>' + esc(c.kab) + ', ' + esc(c.prov) + '</dd>' +
     '<dt>Pendidikan</dt><dd>' + esc(c.pendidikan) + ' · ' + esc(c.institusi) + '</dd><dt>Jurusan</dt><dd>' + esc(c.jurusan) + (c.kelas ? ' · ' + esc(c.kelas) : '') + '</dd><dt>Perkiraan lulus</dt><dd>' + esc(c.lulus) + '</dd>' +
-    '<dt>Durasi magang</dt><dd>' + esc(c.durasi) + '</dd><dt>Magang wajib sekolah</dt><dd>' + esc(c.wajibSekolah) + '</dd><dt>Pernah magang sesuai</dt><dd>' + esc(c.pernahMagang) + '</dd><dt>Pernah kerja sesuai</dt><dd>' + esc(c.pernahKerja) + '</dd>' +
+    '<dt>Magang wajib sekolah</dt><dd>' + esc(c.wajibSekolah) + '</dd><dt>Pernah magang sesuai</dt><dd>' + esc(c.pernahMagang) + '</dd><dt>Pernah kerja sesuai</dt><dd>' + esc(c.pernahKerja) + '</dd>' +
     (c.wali ? '<dt>Orang tua/wali</dt><dd>' + esc(c.wali) + ' (menyetujui)</dd>' : '') + '<dt>Dikirim</dt><dd>' + esc(c.dikirim) + '</dd></dl>', 'user');
   var list = function (arr, f) { return (arr || []).length ? arr.map(function (x, i) { return '<div class="rk-it">' + f(x, i) + '</div>'; }).join('') : '<p class="hint">–</p>'; };
   h += sec('Riwayat', '<div class="pg">Kegiatan & organisasi</div>' + list(d.organisasi, function (o) { return '<b>' + esc(o.peran || 'Anggota') + '</b> · ' + esc(o.nama) + ' <small>' + esc(o.tahun) + '</small>'; }) +
@@ -2550,8 +2612,8 @@ function batchForm(id) {
   var b = id ? RK.boot.batch.filter(function (x) { return x.id === id; })[0] : { status: 'Draf', papi: true, durasi: [] };
   modal('<h3>' + (id ? 'Edit batch' : 'Batch baru') + '</h3><div class="mrow"><div><label>Kode</label><input id="bi" value="' + esc(b.id || '') + '"' + (id ? ' disabled' : '') + ' placeholder="B14" autocapitalize="characters"></div><div><label>Status</label>' + sel('bs', ['Draf', 'Dibuka', 'Ditutup', 'Selesai'], b.status) + '</div></div>' +
     '<label>Nama batch</label><input id="bn" value="' + esc(b.nama || '') + '" placeholder="Internship Batch 14">' +
-    '<div class="mrow"><div><label>Periode mulai</label><input id="bm" type="date" value="' + esc(b.mulai || '') + '"></div><div><label>Periode selesai</label><input id="bz" type="date" value="' + esc(b.selesai || '') + '"></div></div>' +
-    '<label>Pilihan durasi (satu per baris)</label><textarea id="bd" placeholder="6 bulan (13/01/2027 - 12/07/2027)">' + esc(b.durasi.join('\n')) + '</textarea>' +
+    '<div class="mrow"><div><label>Periode mulai</label><input id="bm" type="date" value="' + esc(b.mulai || '') + '"' + (pmPerOk(b) ? ' disabled' : '') + '></div><div><label>Periode selesai</label><input id="bz" type="date" value="' + esc(b.selesai || '') + '"' + (pmPerOk(b) ? ' disabled' : '') + '></div></div>' +
+    '<p class="hint" style="margin-top:4px">' + (pmPerOk(b) ? ic('lock', 12) + ' Otomatis dari <b>Dashboard → Atur kebutuhan → Periode magang</b> (tanggal mulai paling awal sampai tanggal selesai paling akhir).' : 'Pilihan tanggal mulai dan durasi untuk pelamar diatur di <b>Dashboard → Atur kebutuhan → Periode magang</b>.') + '</p>' +
     '<div class="mrow"><div><label>Pendaftaran dibuka</label><input id="bo" type="date" value="' + esc(b.dibuka || '') + '"></div><div><label>Pendaftaran ditutup</label><input id="bc" type="date" value="' + esc(b.ditutup || '') + '"></div></div>' +
     '<p class="hint">Tes Papikostik dan tes Bahasa Inggris wajib untuk semua pelamar.</p>' +
     '<label>Catatan</label><input id="bt" value="' + esc(b.catatan || '') + '">' +
@@ -2562,7 +2624,7 @@ function batchForm(id) {
   $('bsv').onclick = function () {
     var x = this; busy(x, true);
     if ($('bs').value === 'Selesai' && b.status !== 'Selesai' && !($('byk') && $('byk').checked)) { busy(x, false); $('bsw').style.display = ''; $('bsw').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, durasi: $('bd').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } })
+    call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } })
       .then(function (bb) { closeModal(); toast(id ? 'Batch disimpan.' : 'Batch dibuat.'); RK.boot = null; RK.bootKey = null; LC.clear(); if (RK.batch && S.page === 'rekrut') pRekrut(); else rkPintu(); }).catch(function (e) { busy(x, false); errBox('be', e); });
   };
 }
@@ -2858,7 +2920,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '6a512db28d';
+window.WEB_VER = 'dcdd04c0d2';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();

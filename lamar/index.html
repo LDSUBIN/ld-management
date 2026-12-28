@@ -238,6 +238,9 @@ textarea{min-height:88px;resize:vertical}
 .foot{text-align:center;font-size:12.5px;color:var(--mut);margin:18px 0 30px}
 @media (max-width:460px){.row{grid-template-columns:1fr}.dept{grid-template-columns:1fr 1fr}.card{padding:18px 15px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.per-out{margin-top:12px;border:1px dashed #cbd5e1;border-radius:14px;padding:12px 14px;color:#64748b;font-size:13.5px;background:#f8fafc}
+.per-out.on{border:1px solid #c9d8ec;border-style:solid;background:#eef3fa;color:#1f3a5f}.per-out small{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+.per-out b{display:block;font-size:15.5px;margin:2px 0}.per-out b i{font-style:normal;white-space:nowrap}.per-out span{display:block;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -395,7 +398,7 @@ function err(m, field) {
 }
 /* fix mode: a problem found at the end sends the applicant straight to that step, then straight back to the last step (tests are kept) */
 var SILENT_FIELD = '';
-var STEP_OF = [[/menikah|mahasiswa aktif|durasi magang/i, 'kelayakan'], [/nama lengkap|tanggal lahir|jenis kelamin|email|provinsi|kabupaten|whatsapp|orang tua|wali/i, 'diri'],
+var STEP_OF = [[/menikah|mahasiswa aktif|durasi magang|tanggal mulai magang/i, 'kelayakan'], [/nama lengkap|tanggal lahir|jenis kelamin|email|provinsi|kabupaten|whatsapp|orang tua|wali/i, 'diri'],
   [/posisi|sekilas|pertanyaan pengalaman/i, 'posisi'], [/jenjang|sekolah\/kampus|jurusan|lulus/i, 'pendidikan'], [/motivasi|bahasa inggris\.|tingkat kemampuan|bagian pengalaman/i, 'riwayat'],
   [/foto/i, 'foto'], [/papikostik|preferensi/i, 'papi'], [/tes bahasa inggris/i, 'inggris']];
 var FIELD_OF = [[/tanggal lahir/i, 'tglLahir'], [/email/i, 'email'], [/whatsapp/i, 'wa'], [/lulus/i, 'lulus'], [/jurusan/i, 'jurusan'], [/sekolah\/kampus/i, 'institusi'], [/motivasi/i, 'motivasi'], [/nama lengkap/i, 'nama']];
@@ -490,7 +493,11 @@ function serverCek(done) {
 }
 function collect() {
   var s = steps()[STEP];
-  if (s === 'kelayakan') { D.menikah = r('menikah'); D.aktif = r('aktif'); D.durasi = r('durasi'); }
+  if (s === 'kelayakan') {
+    D.menikah = r('menikah'); D.aktif = r('aktif');
+    if (PER()) { D.mulaiMagang = r('mulaiMagang'); D.durasiBulan = r('durasiBulan'); D.durasi = D.mulaiMagang && D.durasiBulan ? perLabel(D.mulaiMagang, +D.durasiBulan) : ''; }
+    else D.durasi = r('durasi');
+  }
   if (s === 'diri') { ['nama', 'panggilan', 'tglLahir', 'email', 'wa', 'provinsi', 'kabkota', 'wali'].forEach(function (k) { if ($(k)) D[k] = v(k); }); D.jk = r('jk'); if ($('setujuWali')) D.setujuWali = $('setujuWali').checked; }
   if (s === 'posisi') { D.wajibSekolah = r('wajibSekolah'); D.pernahMagang = r('pernahMagang'); D.pernahKerja = r('pernahKerja'); }
   if (s === 'pendidikan') { D.pendidikan = r('pendidikan'); ['institusi', 'jurusan', 'kelas', 'lulus'].forEach(function (k) { D[k] = v(k); }); }
@@ -499,7 +506,7 @@ function collect() {
 }
 var VALID = {
   kelayakan: function () {
-    if (!D.menikah || !D.aktif || (INFO.batch.durasi.length && !D.durasi)) return err('Jawab semua pertanyaan terlebih dahulu.');
+    if (!D.menikah || !D.aktif || (PER() ? !D.mulaiMagang || !D.durasiBulan : INFO.batch.durasi.length && !D.durasi)) return err('Jawab semua pertanyaan terlebih dahulu.');
     if (D.menikah !== 'Belum') return stop('Program magang ini dikhususkan untuk pelamar dengan status belum menikah.');
     if (D.aktif !== 'Ya') return stop('Program magang ini dikhususkan untuk pelajar/mahasiswa aktif selama periode magang berlangsung.');
   },
@@ -543,11 +550,33 @@ function stop(m) { if (SILENT) { SILENT_MSG = m; return false; } root('<div clas
 function waNorm(s) { var d = String(s || '').replace(/\D/g, ''); if (d[0] === '0') d = '62' + d.slice(1); if (d[0] === '8') d = '62' + d; return /^628\d{8,11}$/.test(d) ? d : ''; }
 function umur() { if (!/^\d{4}-\d{2}-\d{2}$/.test(D.tglLahir || '')) return 99; return (Date.now() - new Date(D.tglLahir + 'T00:00:00').getTime()) / 31557600000; }
 
+/* v1.28: internship period = one start date + one duration chosen by the applicant; the end date is always calculated
+   (start + n months − 1 day, the same rule as rekTglSelesai_ on the server) and can't be typed. */
+var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'];
+function PER() { var p = INFO && INFO.batch.periode; return p && p.mulai && p.mulai.length && p.durasi && p.durasi.length ? p : null; }
+function perSelesai(ymd, n) {
+  var p = ymd.split('-').map(Number), y = p[0], m = p[1] - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate(), t = new Date(Date.UTC(y, m, Math.min(p[2], last))); t.setUTCDate(t.getUTCDate() - 1);
+  return t.toISOString().slice(0, 10);
+}
+function tglPanjang(ymd, hari) { var p = ymd.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return (hari ? HARI_ID[d.getUTCDay()] + ', ' : '') + p[2] + ' ' + BLN[p[1] - 1] + ' ' + p[0]; }
+function perLabel(m, n) { return n + ' bulan (' + tglPanjang(m) + ' – ' + tglPanjang(perSelesai(m, n)) + ')'; }
+function perOut() {
+  var m = r('mulaiMagang'), n = +r('durasiBulan'), o = $('perOut'); if (!o) return;
+  o.className = 'per-out' + (m && n ? ' on' : '');
+  o.innerHTML = m && n ? '<small>Periode magangmu</small><b><i>' + esc(tglPanjang(m, 1)) + '</i> – <i>' + esc(tglPanjang(perSelesai(m, n), 1)) + '</i></b><span>' + n + ' bulan · tanggal selesai dihitung otomatis</span>' :
+    '<span>Pilih tanggal mulai dan durasi. Tanggal selesai akan muncul otomatis.</span>';
+}
 function sKelayakan() {
-  root(frame('Kelayakan', 'Tiga pertanyaan singkat sebelum mulai.',
+  var P = PER();
+  root(frame('Kelayakan', P ? 'Beberapa pertanyaan singkat sebelum mulai.' : 'Tiga pertanyaan singkat sebelum mulai.',
     '<label>Apakah saat ini kamu sudah atau pernah menikah?</label>' + seg('menikah', ['Belum', 'Sudah'], D.menikah) +
     '<label>Apakah kamu pelajar/mahasiswa aktif hingga periode magang berakhir?</label>' + seg('aktif', ['Ya', 'Tidak'], D.aktif) +
-    (INFO.batch.durasi.length ? '<label>Durasi dan periode magang yang akan kamu jalani</label><div class="seg col">' + INFO.batch.durasi.map(function (x) { return '<label><input type="radio" name="durasi" value="' + esc(x) + '"' + (D.durasi === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : '')));
+    (P ? '<label>Kapan kamu bisa mulai magang?</label><div class="seg col">' + P.mulai.map(function (m) { return '<label><input type="radio" name="mulaiMagang" value="' + esc(m) + '"' + (D.mulaiMagang === m ? ' checked' : '') + '><span>' + esc(tglPanjang(m, 1)) + '</span></label>'; }).join('') + '</div>' +
+      '<label>Berapa lama durasi magangmu?</label><div class="seg">' + P.durasi.map(function (n) { return '<label><input type="radio" name="durasiBulan" value="' + n + '"' + (String(D.durasiBulan) === String(n) ? ' checked' : '') + '><span>' + n + ' bulan</span></label>'; }).join('') + '</div>' +
+      '<div id="perOut" class="per-out" aria-live="polite"></div>' :
+    INFO.batch.durasi.length ? '<label>Durasi dan periode magang yang akan kamu jalani</label><div class="seg col">' + INFO.batch.durasi.map(function (x) { return '<label><input type="radio" name="durasi" value="' + esc(x) + '"' + (D.durasi === x ? ' checked' : '') + '><span>' + esc(x) + '</span></label>'; }).join('') + '</div>' : '')));
+  if (P) { perOut(); document.querySelectorAll('[name=mulaiMagang],[name=durasiBulan]').forEach(function (x) { x.addEventListener('change', perOut); }); }
 }
 function sDiri() {
   root(frame('Data diri', 'Sesuai kartu identitas. Nomor WhatsApp dipakai untuk undangan wawancara.',
@@ -595,6 +624,9 @@ function loadWil() {
 /* v1.27: the position list is the batch's open needs (same list as the poster) and is refreshed in real time. */
 function PENUH() { return 'Semua posisi untuk ' + INFO.batch.nama + ' sudah terisi. Terima kasih atas minatmu. Pantau poster dan informasi batch berikutnya dari L&D.'; }
 function cekPosisi() {          // a saved choice that is no longer open is cleared, with a notice on step 3
+  var P = PER();                 // v1.28: a saved start date / duration that is no longer offered is cleared too
+  if (P && D.mulaiMagang && P.mulai.indexOf(D.mulaiMagang) < 0) { D.mulaiMagang = ''; D.durasi = ''; }
+  if (P && D.durasiBulan && P.durasi.indexOf(+D.durasiBulan) < 0) { D.durasiBulan = ''; D.durasi = ''; }
   if (D.posisiId && !INFO.posisi.some(function (p) { return p.id === D.posisiId; })) { D.posisiHilang = D.posisiNama || 'yang kamu pilih'; D.posisiId = ''; D.sekilasDibaca = false; save(); }
   if (D.dept && deptList().indexOf(D.dept) < 0) D.dept = '';
 }
@@ -820,7 +852,7 @@ function sKirim() {
   if (D.fix) { D.fix = false; save(); }
   var pos = INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {};
   var rows = [['Nama', D.nama], ['Panggilan', D.panggilan], ['Tanggal lahir', tgl(D.tglLahir)], ['WhatsApp', D.wa], ['Email', D.email], ['Domisili', (D.kabkota || '') + ', ' + (D.provinsi || '')],
-    ['Pendidikan', [D.pendidikan, D.institusi, D.jurusan].filter(Boolean).join(' · ')], ['Posisi', (pos.posisi || '–') + ' · ' + (pos.departemen || '')], ['Durasi', D.durasi],
+    ['Pendidikan', [D.pendidikan, D.institusi, D.jurusan].filter(Boolean).join(' · ')], ['Posisi', (pos.posisi || '–') + ' · ' + (pos.departemen || '')], ['Periode magang', D.durasi],
     ['Prestasi unggulan', ((D.prestasi || [])[D.unggulan] || {}).nama || '–']];
   root(frame('Tinjau & kirim', 'Periksa kembali. Setelah dikirim, isian tidak dapat diubah.',
     '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px"><div style="width:84px;height:112px;border-radius:12px;background:#eef1f7 center/cover;flex:none' + (FOTO ? ';background-image:url(' + FOTO + ')' : '') + '"></div>' +
