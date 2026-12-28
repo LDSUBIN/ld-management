@@ -67,12 +67,13 @@ h3{font-size:18.5px;font-weight:800;letter-spacing:-.015em;color:var(--navy);mar
 h3 small{font-size:12.5px;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:8px}
 .hire{flex:1;min-height:0;overflow:hidden}.hire .deps{margin-right:0}
 .flow{transform-origin:0 0}
-.deps{display:flex;flex-direction:column;gap:6px}.deps.two{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;align-items:start}
-.dep{display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px;align-items:start}.deps.two .dep{grid-template-columns:86px minmax(0,1fr)}
+/* v1.27.1: two INDEPENDENT columns (balanced flow), so a short department never leaves a gap beside a tall one */
+.deps{display:flex;flex-direction:column;gap:6px}.deps.two,.deps.dense{display:block;column-count:2;column-gap:22px}
+.deps.two .dep{margin-bottom:7px}.deps .dep,.deps .dl{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
+.dep{display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px;align-items:start}.deps.two .dep{grid-template-columns:104px minmax(0,1fr)}
 .dep>b{font-size:12px;font-weight:800;color:var(--ink);line-height:1.2;padding-top:4px}.dep>span.cs{display:flex;flex-wrap:wrap;gap:4px}
-.chip{display:inline-flex;align-items:center;gap:5px;background:var(--mist);color:var(--navy);font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
+.chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;background:var(--mist);color:var(--navy);font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px}
 .chip em{font-style:normal;font-weight:800;color:var(--ink);background:var(--gold);border-radius:999px;padding:0 6px;font-size:11px;line-height:17px}
-.deps.dense{display:grid;grid-template-columns:1fr 1fr;gap:0 22px}
 .dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:8px;padding:5px 0;border-top:1px solid var(--line);font-size:11.5px;line-height:1.35}
 .dl>b{font-weight:800;color:var(--navy)}.dl>span{color:var(--ink);font-weight:500}.dl .pn{white-space:nowrap}.dl i{font-style:normal;color:var(--sky);font-weight:800;margin:0 4px 0 5px}
 .dl em{font-style:normal;font-weight:800;font-size:10px;background:var(--gold);border-radius:999px;padding:0 5px}
