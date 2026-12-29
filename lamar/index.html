@@ -501,7 +501,7 @@ function collect() {
     else D.durasi = r('durasi');
   }
   if (s === 'diri') { ['nama', 'panggilan', 'tglLahir', 'email', 'wa', 'provinsi', 'kabkota', 'wali'].forEach(function (k) { if ($(k)) D[k] = v(k); }); D.jk = r('jk'); if ($('setujuWali')) D.setujuWali = $('setujuWali').checked; }
-  if (s === 'posisi') { D.wajibSekolah = r('wajibSekolah'); D.pernahMagang = r('pernahMagang'); D.pernahKerja = r('pernahKerja'); }
+  if (s === 'posisi') { D.wajibSekolah = r('wajibSekolah'); D.pernahMagang = r('pernahMagang'); D.pernahKerja = r('pernahKerja'); if ($('bdl')) D.bersediaLain = $('bdl').checked; }
   if (s === 'pendidikan') { D.pendidikan = r('pendidikan'); ['institusi', 'jurusan', 'kelas', 'lulus'].forEach(function (k) { D[k] = v(k); }); }
   if (s === 'riwayat') { collectRep(); D.keterampilan = v('keterampilan'); D.motivasi = v('motivasi'); D.sumber = v('sumber'); }
   if (s === 'kirim') { D.setuju = $('setuju') ? $('setuju').checked : D.setuju; }
@@ -663,12 +663,14 @@ function sPosisi() {
       '<label class="chk"><input type="checkbox" id="skc"' + (D.sekilasDibaca ? ' checked' : '') + '><span>Saya sudah membaca dan memahami gambaran departemen dan posisi ini.</span></label>' +
       '<label>Apakah magang ini merupakan kewajiban dari sekolah/kampus?</label>' + seg('wajibSekolah', ['Ya', 'Tidak'], D.wajibSekolah) +
       '<label>Apakah kamu pernah magang di bidang yang sama dengan posisi ini?</label>' + seg('pernahMagang', ['Ya', 'Tidak'], D.pernahMagang) +
-      '<label>Apakah kamu pernah bekerja (part-time/full-time) di bidang yang sama?</label>' + seg('pernahKerja', ['Ya', 'Tidak'], D.pernahKerja);
+      '<label>Apakah kamu pernah bekerja (part-time/full-time) di bidang yang sama?</label>' + seg('pernahKerja', ['Ya', 'Tidak'], D.pernahKerja) +
+      '<label class="chk" style="margin-top:14px"><input type="checkbox" id="bdl"' + (D.bersediaLain ? ' checked' : '') + '><span>Saya terbuka dan bersedia untuk ditempatkan di departemen lain di luar pilihan saya, apabila hasil personality test menilai departemen tersebut lebih selaras dengan potensi saya.</span></label>';
   }
   root(frame('Pilih posisi', 'Pilih satu posisi yang paling sesuai dengan minat dan jurusanmu.', body));
   document.querySelectorAll('.dbtn').forEach(function (b) { b.onclick = function () { collect(); D.dept = b.dataset.d; if (pos && pos.departemen !== D.dept) { D.posisiId = ''; D.sekilasDibaca = false; } save(); sPosisi(); bindAuto(); }; });
   document.querySelectorAll('.pbtn').forEach(function (b) { b.onclick = function () { collect(); if (D.posisiId !== b.dataset.p) D.sekilasDibaca = false; D.posisiId = b.dataset.p; D.posisiHilang = ''; D.posisiNama = (INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {}).posisi || ''; save(); sPosisi(); bindAuto(); setTimeout(function () { var s = $('sk'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }; });
   if ($('skc')) $('skc').onchange = function () { D.sekilasDibaca = this.checked; save(); };
+  if ($('bdl')) $('bdl').onchange = function () { D.bersediaLain = this.checked; save(); };
 }
 function sPendidikan() {
   root(frame('Pendidikan', 'Tulis nama sekolah/kampus secara lengkap, tanpa singkatan.',
@@ -763,35 +765,40 @@ function sPapi() {
   if (!D.papiSetuju) {
     root(frame('Tes preferensi kerja', '',
       '<p>Selanjutnya kamu akan mengerjakan tes sederhana untuk memahami preferensi, motivasi, dan gaya kerjamu di berbagai situasi. Tes ini <b>wajib</b> dikerjakan. Hasilnya membantu pewawancara mengenal dirimu dan <b>bukan penentu</b> kelulusan.</p>' +
-      '<h3>Petunjuk</h3><ul class="tips"><li>Ada 90 pasang pernyataan (A dan B), waktu ±20–25 menit.</li><li>Pilih <b>satu</b> pernyataan yang paling menggambarkan dirimu.</li><li>Jika keduanya kurang sesuai, pilih yang <b>paling mendekati</b>.</li><li>Tidak ada jawaban benar atau salah. Jawablah jujur dan spontan.</li><li>Hasil tes menjadi dokumen internal dan tidak dipublikasikan.</li></ul>' +
+      '<h3>Petunjuk</h3><ul class="tips"><li>Ada 90 pasang pernyataan (A dan B), waktu ±20–25 menit.</li><li>Pilih <b>satu</b> pernyataan yang paling menggambarkan dirimu.</li><li>Jika keduanya kurang sesuai, pilih yang <b>paling mendekati</b>.</li><li>Tidak ada jawaban benar atau salah. Jawablah jujur dan spontan.</li><li>Jawaban <b>tidak dapat diubah</b> setelah dipilih, dan kamu tidak dapat kembali ke soal sebelumnya. Bacalah setiap pasangan dengan teliti.</li><li>Hasil tes menjadi dokumen internal dan tidak dipublikasikan.</li></ul>' +
       '<label class="chk"><input type="checkbox" id="ps"><span>Saya bersedia mengerjakan tes ini.</span></label>', { next: 'Mulai tes' }));
-    $('nx').onclick = function () { if (!$('ps').checked) return err('Centang kesediaan terlebih dahulu.'); D.papiSetuju = true; D.papiMulai = Date.now(); QI = (D.papi || '').length; save(); sPapi(); };
+    $('nx').onclick = function () { if (!$('ps').checked) return err('Centang kesediaan terlebih dahulu.'); D.papiSetuju = true; D.papiMulai = Date.now(); save(); sPapi(); };
     return;
   }
-  if (!QINIT) { QINIT = true; QI = Math.min((D.papi || '').length, 89); }   // resume at the first unanswered item
-  QI = Math.min(QI, (D.papi || '').length, 89);
-  if ((D.papi || '').length >= 90 && QI >= 89 && !D.papiReview) { D.papiReview = true; }
-  var it = INFO.papi[QI], ans = (D.papi || '')[QI] || '';
+  /* v1.34: answers are final. No way back to an earlier item (an answer cannot be changed); the applicant can still go back to
+     the previous form step and returns here at the first unanswered item. */
   var done = (D.papi || '').length;
+  if (done >= 90) {
+    root(frame('Tes preferensi kerja', '', '<div class="msg ok">✓ Tes preferensi kerja selesai. Seluruh 90 jawaban sudah tersimpan dan tidak dapat diubah.</div>', { next: 'Lanjut' }));
+    $('nx').onclick = function () { papiDone(); };
+    return;
+  }
+  QI = done;
+  var it = INFO.papi[QI];
   root('<div class="card"><div class="qhead"><span>Soal ' + (QI + 1) + '/90</span><div class="bar"><i style="width:' + Math.round(done / 90 * 100) + '%"></i></div><span>' + done + ' terjawab</span></div>' +
     '<p class="sub" style="margin:14px 0 0">Pilih yang paling menggambarkan dirimu:</p>' +
-    '<button class="opt' + (ans === 'a' ? ' on' : '') + '" onclick="pick(\'a\')"><b>A</b><span>' + esc(it[0]) + '</span></button>' +
-    '<button class="opt' + (ans === 'b' ? ' on' : '') + '" onclick="pick(\'b\')"><b>B</b><span>' + esc(it[1]) + '</span></button>' +
-    '<div class="nav"><button class="btn" onclick="papiNav(-1)"' + (QI === 0 ? ' disabled' : '') + '>Sebelumnya</button>' +
-    (done >= 90 ? '<button class="btn pri" onclick="papiDone()">Selesai</button>' : '<button class="btn" onclick="papiNav(1)"' + (QI >= done ? ' disabled' : '') + '>Berikutnya</button>') + '</div>' +
-    '<p class="hint" style="text-align:center">Jawaban tersimpan otomatis.</p></div>');
+    '<button class="opt" onclick="pick(\'a\')"><b>A</b><span>' + esc(it[0]) + '</span></button>' +
+    '<button class="opt" onclick="pick(\'b\')"><b>B</b><span>' + esc(it[1]) + '</span></button>' +
+    '<p class="hint" style="text-align:center;margin-top:12px">Jawaban tersimpan otomatis dan <b>tidak dapat diubah</b> setelah dipilih.</p>' +
+    '<div class="nav"><button class="btn" onclick="go(STEP-1)">Kembali ke tahap sebelumnya</button></div>' +
+    '<p class="hint" style="text-align:center">Jika kembali, tes dilanjutkan dari soal ' + (QI + 1) + ' saat kamu kembali ke sini.</p></div>');
 }
-var PICKING = false, QINIT = false;
+var PICKING = false;
 function pick(c) {
-  var p = (D.papi || '').split('');
-  if (PICKING || QI > p.length) return;
+  var p = D.papi || '';
+  if (PICKING || p.length >= 90 || QI !== p.length) return;            // only the next unanswered item can be answered
   PICKING = true;
-  p[QI] = c; D.papi = p.join('');
+  D.papi = p + c;
   if (D.papiMulai) D.papiDetik = Math.round((Date.now() - D.papiMulai) / 1000);
   save();
-  setTimeout(function () { PICKING = false; if (QI < 89) { QI = Math.min(QI + 1, D.papi.length); sPapi(); } else papiDone(); }, 160);
+  document.querySelectorAll('.opt').forEach(function (b) { b.disabled = true; if (b.textContent.charAt(0).toLowerCase() === c) b.classList.add('on'); });
+  setTimeout(function () { PICKING = false; if (D.papi.length < 90) sPapi(); else papiDone(); }, 160);
 }
-function papiNav(d) { QI = Math.max(0, Math.min(89, QI + d)); sPapi(); }
 function papiDone() { if (!/^[ab]{90}$/.test(D.papi || '')) return; go(STEP + 1); }
 /* English test: 20 items from the server, one per screen; listening clips play at most twice */
 var EQ = 0, ENGBUSY = false;
@@ -855,7 +862,7 @@ function sKirim() {
   if (D.fix) { D.fix = false; save(); }
   var pos = INFO.posisi.filter(function (p) { return p.id === D.posisiId; })[0] || {};
   var rows = [['Nama', D.nama], ['Panggilan', D.panggilan], ['Tanggal lahir', tgl(D.tglLahir)], ['WhatsApp', D.wa], ['Email', D.email], ['Domisili', (D.kabkota || '') + ', ' + (D.provinsi || '')],
-    ['Pendidikan', [D.pendidikan, D.institusi, D.jurusan].filter(Boolean).join(' · ')], ['Posisi', (pos.posisi || '–') + ' · ' + (pos.departemen || '')], ['Periode magang', D.durasi],
+    ['Pendidikan', [D.pendidikan, D.institusi, D.jurusan].filter(Boolean).join(' · ')], ['Posisi', (pos.posisi || '–') + ' · ' + (pos.departemen || '')], ['Bersedia di departemen lain', D.bersediaLain ? 'Ya' : 'Tidak'], ['Periode magang', D.durasi],
     ['Prestasi unggulan', ((D.prestasi || [])[D.unggulan] || {}).nama || '–']];
   root(frame('Tinjau & kirim', 'Periksa kembali. Setelah dikirim, isian tidak dapat diubah.',
     '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px"><div style="width:84px;height:112px;border-radius:12px;background:#eef1f7 center/cover;flex:none' + (FOTO ? ';background-image:url(' + FOTO + ')' : '') + '"></div>' +
