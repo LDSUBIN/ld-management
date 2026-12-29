@@ -332,7 +332,7 @@ function render() {
   var app = $('app');
   if (S.tutup) {
     var m = { mundur: ['Pengunduran diri tercatat', 'Terima kasih sudah memberi kabar, ' + esc(S.nama.split(' ')[0]) + '. Pengunduran dirimu dari program magang sudah tercatat. Bila ini keliru, segera hubungi tim L&D DoubleTree by Hilton Surabaya.'],
-      bukan: ['Link belum berlaku', 'Link ini belum atau tidak lagi berlaku. Hubungi tim L&D DoubleTree by Hilton Surabaya.'],
+      bukan: ['Link belum berlaku', 'Status penerimaanmu belum tercatat di sistem. Hubungi tim L&D DoubleTree by Hilton Surabaya.'],
       khusus: ['Informasi dari tim L&D', 'Untuk jadwal bergabungmu, informasi dan dokumen selanjutnya disampaikan langsung oleh tim L&D DoubleTree by Hilton Surabaya.'],
       mulai: ['Program magang sudah dimulai', 'Program magangmu sudah berjalan, jadi formulir penerimaan ini tidak diperlukan lagi.'],
       selesai: ['Link sudah tidak berlaku', 'Program magang sudah selesai, sehingga link ini tidak berlaku lagi.'] }[S.tutup] || ['Link tidak berlaku', ''];
