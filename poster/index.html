@@ -235,6 +235,7 @@ function autoAgenda(A, G) {
   });
 }
 function render(d) {
+  LAST = d;
   d.cfg.agenda = autoAgenda(d.cfg.agenda || [], d.batch.gelombang);
   var c = d.cfg, A = c.agenda || [], per = A.filter(function (a) { return a.id === 'periode' && !a.sembunyi && a.fase.length; })[0];
   var badge = c.badge || (d.batch.tutup ? d.batch.nama : d.batch.nama.replace(/^Internship\s+/i, '') + ' is open');
@@ -258,8 +259,13 @@ function render(d) {
   if (!EMBED) {
     $('bt').innerHTML = esc(d.batch.nama) + ' · DoubleTree by Hilton Surabaya' + (d.batch.tutup ? ' · <span class="closed">' + esc(d.batch.tutup) + '</span>' : '');
     if (!$('bp')) {
-      $('bar').insertAdjacentHTML('beforeend', '<button id="bp">Download PDF</button>' + (d.batch.tutup ? '' : '<a class="pri" id="ba" href="' + esc(lamarUrl(d.batch.kode)) + '">Apply now</a>'));
+      $('bar').insertAdjacentHTML('beforeend', '<button id="bp">Download PDF</button><button id="bg">Download PNG</button>' + (d.batch.tutup ? '' : '<a class="pri" id="ba" href="' + esc(lamarUrl(d.batch.kode)) + '">Apply now</a>'));
       $('bp').onclick = function () { window.print(); };
+      $('bg').onclick = function () {
+        var b = this; b.disabled = true; b.textContent = 'Preparing PNG…';
+        posterPng().then(function (bl) { saveBlob(bl, pngName()); }).catch(function (e) { alert('PNG could not be created: ' + e.message); })
+          .then(function () { b.disabled = false; b.textContent = 'Download PNG'; });
+      };
     }
   }
 }
@@ -329,13 +335,50 @@ function qr(url) {
   var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = draw; document.head.appendChild(s);
 }
 window.addEventListener('resize', function () { scale(); fitLine(); });
+/* v1.33 high-resolution PNG: the 762 × 1101 sheet rendered 4× (3048 × 4404 px, ≈ 400 dpi at the printed size).
+   html-to-image (assets/, MIT) is loaded only on demand. ?embed=1&png=1 (hidden frame in the Recruitment Report) sends the PNG to the parent. */
+var LAST = null, PNG_K = 4;
+function pngName() { var t = new Date(), z = function (n) { return (n < 10 ? '0' : '') + n; }; return 'Internship Poster - ' + (LAST ? LAST.batch.nama : 'DoubleTree by Hilton Surabaya') + ' - ' + t.getFullYear() + '-' + z(t.getMonth() + 1) + '-' + z(t.getDate()) + '.png'; }
+function saveBlob(b, name) { var u = URL.createObjectURL(b), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
+function loadLib() {
+  if (window.htmlToImage) return Promise.resolve();
+  return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'assets/html-to-image.min.js'; s.onload = ok; s.onerror = function () { no(new Error('the PNG library could not be loaded')); }; document.head.appendChild(s); });
+}
+function waitFor(test, ms) { return new Promise(function (ok) { var t0 = Date.now(); (function w() { if (test() || Date.now() - t0 > ms) return ok(); setTimeout(w, 100); })(); }); }
+function posterPng() {
+  if (!$('sh')) return Promise.reject(new Error('the poster is not ready yet'));
+  return loadLib().then(function () { return document.fonts && document.fonts.ready; })
+    .then(function () { return waitFor(function () { var q = $('qr'); if (!q || q.querySelector('.cl')) return true; var im = q.querySelector('img'), cv = q.querySelector('canvas'); return (im && im.complete && im.naturalWidth) || (cv && !im); }, 8000); })
+    .then(function () { return Promise.all([].map.call($('sh').querySelectorAll('img'), function (im) { return im.complete ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; }); })); })
+    .then(function () {
+      var o = { pixelRatio: PNG_K, width: 762, height: 1101, backgroundColor: '#ffffff', style: { transform: 'none', boxShadow: 'none', left: '0', top: '0' } };
+      /* img.decode() never settles while the tab/frame is hidden (e.g. the user switches tabs): wait for load instead */
+      var P = HTMLImageElement.prototype, dec = P.decode;
+      P.decode = function () { var im = this; return new Promise(function (ok) { if (im.complete && im.naturalWidth) return ok(); im.addEventListener('load', function () { ok(); }, { once: true }); im.addEventListener('error', function () { ok(); }, { once: true }); }); };
+      /* …and requestAnimationFrame is paused in hidden tabs/frames: fall back to a timer (whichever comes first) */
+      var raf = window.requestAnimationFrame;
+      window.requestAnimationFrame = function (cb) { var on = true, f = function (t) { if (on) { on = false; cb(t || performance.now()); } }; raf.call(window, f); setTimeout(f, 50); return 0; };
+      var undo = function (x) { P.decode = dec; window.requestAnimationFrame = raf; return x; };
+      return htmlToImage.toBlob($('sh'), o).then(undo, function (e) { undo(); throw e; });
+    })
+    .then(function (b) { if (!b || b.size < 50000) throw new Error('the image is empty'); return b; });
+}
 window.addEventListener('message', function (e) {      // live preview from the portal editor (same origin only)
   if (e.origin !== location.origin || !e.data || e.data.type !== 'poster-draft') return;
   render(e.data.data);
 });
 if (EMBED && Q.get('draft') === '1') { if (window.parent !== window) window.parent.postMessage({ type: 'poster-ready' }, location.origin); }
 else if (!BK) $('fit').innerHTML = '<div class="msg">Poster link is incomplete. Please ask L&amp;D for the latest link.</div>';
-else call('rekPoster', { b: BK }).then(render).catch(function (e) { $('fit').innerHTML = '<div class="msg">' + esc(e.message) + '</div>'; });
+else call('rekPoster', { b: BK }).then(function (d) {
+  render(d);
+  if (EMBED && Q.get('png') === '1' && window.parent !== window) {
+    posterPng().then(function (b) { window.parent.postMessage({ type: 'poster-png', blob: b, name: pngName() }, location.origin); })
+      .catch(function (e) { window.parent.postMessage({ type: 'poster-png', error: e.message }, location.origin); });
+  }
+}).catch(function (e) {
+  $('fit').innerHTML = '<div class="msg">' + esc(e.message) + '</div>';
+  if (EMBED && Q.get('png') === '1' && window.parent !== window) window.parent.postMessage({ type: 'poster-png', error: e.message }, location.origin);
+});
 </script>
 </body>
 </html>

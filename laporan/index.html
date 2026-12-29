@@ -132,7 +132,7 @@ var TX = {
   id: {
     doc: 'Laporan Rekrutmen', kicker: 'Laporan Rekrutmen Magang', reg: 'Regular Internship & MagangHub', period: 'Periode magang', apply: 'Pendaftaran',
     updated: 'Diperbarui', by: 'Disusun oleh', conf: 'Rahasia · Untuk internal', agg: 'Data agregat, tanpa data pribadi pelamar', page: 'Halaman',
-    back: '‹ Portal', dl: 'Unduh PDF', loading: 'Menyiapkan laporan…', login: 'Sesi portal tidak ditemukan. Masuk ke portal L&D Management terlebih dahulu, lalu buka laporan dari Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Buka portal',
+    back: '‹ Portal', dl: 'Unduh PDF', png: 'Poster PNG', pngT: 'Unduh Internship Poster batch ini sebagai PNG resolusi tinggi (3048 × 4404 px)', pngBusy: 'Menyiapkan poster…', pngErr: 'Poster PNG gagal dibuat:', pngSlow: 'waktu habis, coba lagi.', loading: 'Menyiapkan laporan…', login: 'Sesi portal tidak ditemukan. Masuk ke portal L&D Management terlebih dahulu, lalu buka laporan dari Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Buka portal',
     sum: 'Ringkasan', kFill: 'Pemenuhan', kFillS: function (a, b) { return a + ' dari ' + b + ' kebutuhan terisi'; }, kNoT: 'Kebutuhan belum diisi', kApp: 'Total pelamar', kAppS: function (n) { return n + ' diterima'; },
     kProc: 'Dalam proses seleksi', kProcS: 'lolos berkas & wawancara, termasuk di luar portal', kPos: 'Posisi terpenuhi', kPosS: function (n) { return n + ' posisi masih kurang'; },
     route: 'Jalur rekrutmen', routeS: 'terisi / kebutuhan', total: 'Total', funnel: 'Tahapan pelamar', funnelS: 'jumlah yang mencapai tiap tahap & persentase dari pelamar',
@@ -182,7 +182,7 @@ var TX = {
   en: {
     doc: 'Recruitment Report', kicker: 'Internship Recruitment Report', reg: 'Regular Internship & MagangHub', period: 'Internship period', apply: 'Applications',
     updated: 'Updated', by: 'Prepared by', conf: 'Confidential · Internal use', agg: 'Aggregated data, no applicant personal data', page: 'Page',
-    back: '‹ Portal', dl: 'Download PDF', loading: 'Preparing the report…', login: 'No portal session found. Sign in to L&D Management first, then open the report from Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Open portal',
+    back: '‹ Portal', dl: 'Download PDF', png: 'Poster PNG', pngT: 'Download this batch’s Internship Poster as a high-resolution PNG (3048 × 4404 px)', pngBusy: 'Preparing poster…', pngErr: 'The poster PNG could not be created:', pngSlow: 'it took too long, please try again.', loading: 'Preparing the report…', login: 'No portal session found. Sign in to L&D Management first, then open the report from Rekrutmen Magang → batch → Dashboard → Laporan Rekrutmen.', openPortal: 'Open portal',
     sum: 'Executive summary', kFill: 'Fulfilment', kFillS: function (a, b) { return a + ' of ' + b + ' openings filled'; }, kNoT: 'Needs not set', kApp: 'Total applicants', kAppS: function (n) { return n + ' accepted'; },
     kProc: 'In selection', kProcS: 'shortlisted & interviews, incl. outside the portal', kPos: 'Positions filled', kPosS: function (n) { return n + ' positions still open'; },
     route: 'Recruitment route', routeS: 'filled / needed', total: 'Total', funnel: 'Applicant pipeline', funnelS: 'number who reached each stage & share of applicants',
@@ -244,12 +244,34 @@ function list(arr, n) { n = n || 4; return arr.length <= n ? arr.map(esc).join('
 function toolbar() {
   $('bar').innerHTML = '<a href="../#rekrut">' + L.back + '</a><b>' + esc(L.doc) + (DATA ? ' · ' + esc(DATA.batch.nama) : '') + '</b>' +
     '<span class="lg"><button data-l="id" class="' + (LANG === 'id' ? 'on' : '') + '">Bahasa Indonesia</button><button data-l="en" class="' + (LANG === 'en' ? 'on' : '') + '">English</button></span>' +
+    (DATA && DATA.batch.kode ? '<button id="png" title="' + esc(L.pngT) + '">' + L.png + '</button>' : '') +
     (DATA ? '<button class="pri" id="dl">' + L.dl + '</button>' : '');
   document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () {
     LANG = b.dataset.l; L = TX[LANG]; Q.set('lang', LANG); try { history.replaceState(null, '', '?' + Q.toString()); localStorage.setItem('rk.lapLang', LANG); } catch (e) {}
     toolbar(); if (DATA) render();
   }; });
   if ($('dl')) $('dl').onclick = function () { window.print(); };
+  if ($('png')) $('png').onclick = posterPng;
+}
+/* v1.33: the batch's Internship Poster as a high-resolution PNG (3048 × 4404 px). The live poster is rendered in a hidden
+   frame (same origin) and sends the image back; the report stays open. */
+function posterPng() {
+  var b = $('png'); if (!b || b.disabled) return;
+  var fr = document.createElement('iframe'), tm = 0;
+  var done = function (err) { window.removeEventListener('message', on); clearTimeout(tm); if (fr.parentNode) fr.remove(); b.disabled = false; b.textContent = L.png; if (err) alert(L.pngErr + ' ' + err); };
+  var on = function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'poster-png' || e.source !== fr.contentWindow) return;
+    if (e.data.error) return done(e.data.error);
+    var u = URL.createObjectURL(e.data.blob), a = document.createElement('a'); a.href = u; a.download = e.data.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 5000); done();
+  };
+  tm = setTimeout(function () { done(L.pngSlow); }, 90000);
+  fr.setAttribute('aria-hidden', 'true'); fr.tabIndex = -1;
+  fr.style.cssText = 'position:fixed;left:-10000px;top:0;width:762px;height:1101px;border:0;visibility:hidden';
+  b.disabled = true; b.textContent = L.pngBusy;
+  window.addEventListener('message', on);
+  fr.src = '../poster/?b=' + encodeURIComponent(DATA.batch.kode) + '&embed=1&png=1';
+  document.body.appendChild(fr);
 }
 
 /* ---------- data ---------- */
