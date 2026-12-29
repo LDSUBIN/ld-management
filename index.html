@@ -1017,7 +1017,14 @@ function rkBatch() { return (RK.boot.batch || []).filter(function (b) { return b
 function rkBatchOf(id) { return ((RK.boot && RK.boot.batch) || []).filter(function (b) { return b.id === id; })[0] || null; }
 function rkROb(id) { var b = rkBatchOf(id); return !!(b && b.status === 'Selesai'); }     // finished batch: recruitment data read-only
 function rkRO() { return rkROb(RK.batch); }
-function rkSetBoot(b, key) { RK.boot = b; RK.bootKey = key; }
+function rkSetBoot(b, key) { RK.boot = b; RK.bootKey = key; rkRawat(b); }
+/* v1.35: the once-a-day retention clean-up runs in the background (it used to make every Rekrutmen visit a slow, uncached write) */
+function rkRawat(b) {
+  var today = new Date().toISOString().slice(0, 10);
+  if (!b || !b.rawat || rkRawat.busy || LS.get('rk.rawat') === today) return;
+  rkRawat.busy = true;
+  call('rekRawat', {}).then(function () { LS.set('rk.rawat', today); }).catch(function () {}).then(function () { rkRawat.busy = false; });
+}
 function errBox(id, e) { var el = $(id); if (el) el.innerHTML = '<div class="msg err">' + esc(e.message || e) + '</div>'; }
 
 function pRekrut() {
@@ -3110,7 +3117,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = 'fd304e2662';
+window.WEB_VER = '166699a45b';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
