@@ -261,7 +261,7 @@ function posterPng() {
   var done = function (err) { window.removeEventListener('message', on); clearTimeout(tm); if (fr.parentNode) fr.remove(); b.disabled = false; b.textContent = L.png; if (err) alert(L.pngErr + ' ' + err); };
   var on = function (e) {
     if (e.origin !== location.origin || !e.data || e.data.type !== 'poster-png' || e.source !== fr.contentWindow) return;
-    if (e.data.error) return done(e.data.error);
+    if (e.data.error) return done(String(e.data.error));
     var u = URL.createObjectURL(e.data.blob), a = document.createElement('a'); a.href = u; a.download = e.data.name; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(u); }, 5000); done();
   };

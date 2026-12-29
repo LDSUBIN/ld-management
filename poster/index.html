@@ -263,7 +263,7 @@ function render(d) {
       $('bp').onclick = function () { window.print(); };
       $('bg').onclick = function () {
         var b = this; b.disabled = true; b.textContent = 'Preparing PNG…';
-        posterPng().then(function (bl) { saveBlob(bl, pngName()); }).catch(function (e) { alert('PNG could not be created: ' + e.message); })
+        posterPng().then(function (bl) { saveBlob(bl, pngName()); }).catch(function (e) { alert('PNG could not be created: ' + pngErr(e).message); })
           .then(function () { b.disabled = false; b.textContent = 'Download PNG'; });
       };
     }
@@ -330,7 +330,15 @@ function scale() {
   s.style.transform = 'scale(' + k + ')'; f.style.width = 762 * k + 'px'; f.style.height = 1101 * k + 'px';
 }
 function qr(url) {
-  var draw = function () { var b = $('qr'); if (!b) return; b.innerHTML = ''; new QRCode(b, { text: url, width: 232, height: 232, correctLevel: QRCode.CorrectLevel.M }); };
+  /* v1.33.1: qrcodejs draws differently per browser (on Android it leaves an <img> without src beside the canvas, which broke
+     the PNG export). Always keep ONE <img> with the QR as a data URL; drawn at 8× the displayed 86 px so the PNG stays sharp. */
+  var draw = function () {
+    var b = $('qr'); if (!b) return; b.innerHTML = '';
+    var tmp = document.createElement('div'); new QRCode(tmp, { text: url, width: 688, height: 688, correctLevel: QRCode.CorrectLevel.M });
+    var cv = tmp.querySelector('canvas'), im = document.createElement('img'); im.alt = 'QR code to apply';
+    im.src = cv ? cv.toDataURL('image/png') : ((tmp.querySelector('img') || {}).src || '');
+    if (im.getAttribute('src')) b.appendChild(im); else { tmp.querySelectorAll('img').forEach(function (x) { x.remove(); }); b.appendChild(cv || tmp); }
+  };
   if (window.QRCode) return draw();
   var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = draw; document.head.appendChild(s);
 }
@@ -349,9 +357,12 @@ function posterPng() {
   if (!$('sh')) return Promise.reject(new Error('the poster is not ready yet'));
   return loadLib().then(function () { return document.fonts && document.fonts.ready; })
     .then(function () { return waitFor(function () { var q = $('qr'); if (!q || q.querySelector('.cl')) return true; var im = q.querySelector('img'), cv = q.querySelector('canvas'); return (im && im.complete && im.naturalWidth) || (cv && !im); }, 8000); })
+    .then(function () { return Promise.all([].map.call($('sh').querySelectorAll('img[src]'), function (im) { return im.complete ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; }); })); })
     .then(function () { return Promise.all([].map.call($('sh').querySelectorAll('img'), function (im) { return im.complete ? 0 : new Promise(function (ok) { im.onload = im.onerror = ok; }); })); })
     .then(function () {
-      var o = { pixelRatio: PNG_K, width: 762, height: 1101, backgroundColor: '#ffffff', style: { transform: 'none', boxShadow: 'none', left: '0', top: '0' } };
+      var o = { pixelRatio: PNG_K, width: 762, height: 1101, backgroundColor: '#ffffff', style: { transform: 'none', boxShadow: 'none', left: '0', top: '0' },
+        filter: function (n) { return !(n.tagName === 'IMG' && !n.getAttribute('src')); },             // an <img> without src would load the page itself
+        onImageErrorHandler: function () { if (window.console) console.warn('poster PNG: an image could not be embedded'); } };   // one broken logo never stops the export
       /* img.decode() never settles while the tab/frame is hidden (e.g. the user switches tabs): wait for load instead */
       var P = HTMLImageElement.prototype, dec = P.decode;
       P.decode = function () { var im = this; return new Promise(function (ok) { if (im.complete && im.naturalWidth) return ok(); im.addEventListener('load', function () { ok(); }, { once: true }); im.addEventListener('error', function () { ok(); }, { once: true }); }); };
@@ -361,7 +372,14 @@ function posterPng() {
       var undo = function (x) { P.decode = dec; window.requestAnimationFrame = raf; return x; };
       return htmlToImage.toBlob($('sh'), o).then(undo, function (e) { undo(); throw e; });
     })
-    .then(function (b) { if (!b || b.size < 50000) throw new Error('the image is empty'); return b; });
+    .then(function (b) { if (!b || b.size < 50000) throw new Error('the image is empty'); return b; })
+    .catch(function (e) { throw pngErr(e); });
+}
+/* html-to-image rejects with a raw Event for image errors: turn every failure into a readable message */
+function pngErr(e) {
+  if (e instanceof Error) return e;
+  var t = e && e.target, s = t && (t.src || (t.href && t.href.baseVal)) || '';
+  return new Error(e && e.type === 'error' ? 'an image could not be loaded' + (s && !/^data:/.test(s) ? ' (' + s.split('/').pop().slice(0, 40) + ')' : '') + '. Please reload the page and try again.' : String(e));
 }
 window.addEventListener('message', function (e) {      // live preview from the portal editor (same origin only)
   if (e.origin !== location.origin || !e.data || e.data.type !== 'poster-draft') return;
