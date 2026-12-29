@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbyWah8taeA0Gq319AT5ZqkT75uZbceAn6ZOTb3krGZxFQFqX37iDOrAzRkAhcJwlUKh/exec";</script>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14213d">
+<title>Penerimaan Magang · DoubleTree by Hilton Surabaya</title>
+<!--
+  Penerimaan & Onboarding intern (v1.37) — static page /terima/?t=<token>   ·   QR verification: /terima/?v=<code>
+  Spec: docs/rekrutmen/SPEC-ONBOARDING.md. Server: src/Onboarding.gs (rekTerima, rekTerimaAksi, rekSuratCek).
+  Steps: Konfirmasi → Medical Check-Up → Surat Penerimaan Magang → Surat Izin Orang Tua/Wali → Grup WhatsApp.
+  Light by design: letters are HTML A4 pages drawn here, turned into a real PDF in the browser (html-to-image → JPEG pages
+  → a small hand-written PDF with clickable links). Village list: wil/<province>.json (Kepmendagri 2025), loaded on demand.
+-->
+<style>
+@font-face{font-family:'PSans';src:url(../poster/assets/jakarta.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{--ink:#14213d;--ink2:#46506a;--mut:#7a8299;--line:#e4e7ef;--bg:#f4f6fa;--navy:#1f3a5f;--navy2:#2c5282;--gold:#b08d57;--gold2:#d9c29b;--ok:#1f8a5b;--bad:#c0392b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);font-family:'PSans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:18px 18px 22px;position:relative}
+.top:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
+.top .in{max-width:640px;margin:0 auto;display:flex;gap:14px;align-items:center}
+.top img{height:46px;width:auto}.top .k{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.top h1{margin:3px 0 0;font-size:18px;line-height:1.25;font-weight:750}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 60px}
+.steps{display:flex;gap:4px;margin:0 0 14px}.steps i{flex:1;height:5px;border-radius:9px;background:#dbe1ea}.steps i.on{background:var(--gold)}.steps i.ok{background:var(--navy)}
+.stl{font-size:12px;color:var(--mut);margin:-6px 0 12px;font-weight:600}
+.card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 12px rgba(20,33,61,.07);margin-bottom:14px}
+.card h2{font-size:18px;margin:0 0 8px;line-height:1.3}.card h3{font-size:15px;margin:14px 0 6px}
+.card p{line-height:1.55;margin:8px 0;color:var(--ink2);font-size:14.5px}
+.hl{background:linear-gradient(135deg,#14213d,#1f3a5f);color:#fff}.hl p{color:#dbe3ef}.hl b{color:#fff}
+.big{font-size:20px;line-height:1.35;margin:4px 0 12px;font-weight:700}.big em{font-style:normal;color:var(--gold2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;font-size:14.5px;margin:12px 0 2px}.kv span{color:#b9c6da}.kv b{font-weight:700}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;margin-top:10px;text-align:center;line-height:1.3}
+.btn.gold{background:var(--gold)}.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #cfd6e2}.btn.red{background:#fff;color:var(--bad);border:1.5px solid #f0c4bf}
+.btn.wa{background:#1f8a5b}.btn[disabled]{opacity:.55;cursor:default}
+.hl .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.lnk{background:none;border:0;color:var(--navy2);text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px;font-weight:600}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:pointer;background:#fff}
+.opt input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--navy)}.opt.on{border-color:var(--navy);background:#f3f6fb}
+.opt b{display:block;font-size:15px}.opt small{display:block;color:var(--mut);font-size:13px;line-height:1.45;margin-top:3px}
+.box{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin:10px 0}
+.box.info{background:#f3f6fb;border:1px solid #dbe3ef;color:var(--ink2)}.box.gold{background:#f7f3ec;border:1px solid #eadfcb;color:#5c4729}
+.box.warn{background:#fdecea;border:2px solid #e3796e;color:#8e2219;font-weight:600}.box.warn b{font-size:15.5px}
+.box.ok{background:#e9f6ef;border:1px solid #b9e2cb;color:#14593a}
+ol.mcu,ul.mcu{margin:6px 0;padding-left:22px;line-height:1.55;font-size:14px;color:var(--ink2)}ul.mcu{list-style:'– '}
+label.f{display:block;font-size:13px;font-weight:700;margin:14px 0 6px;color:var(--ink)}label.f small{font-weight:500;color:var(--mut)}
+input.i,select.i,textarea.i{width:100%;border:1.5px solid #cfd6e2;border-radius:11px;padding:12px;background:#fff;font-size:15px}
+input.i:focus,select.i:focus{outline:2px solid #9fb3d1;border-color:var(--navy2)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1.4fr .8fr .8fr;gap:10px}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;margin:12px 0;cursor:pointer}.ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:var(--bad)}
+.pvA{font-size:14px;background:#f7f8fb;border:1px dashed #c9d1de;border-radius:10px;padding:10px 12px;margin-top:10px;color:var(--ink)}
+.err{background:#fdecea;color:#8e2219;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:10px}
+.pvw{background:#dfe4ec;border-radius:14px;padding:10px;margin:12px 0 0;overflow:hidden}
+.pvw .sh{margin:0 auto 10px;box-shadow:0 4px 16px rgba(20,33,61,.18);background:#fff;overflow:hidden}.pvw .sh:last-child{margin-bottom:0}
+.pvw .page{transform-origin:0 0}
+.load{display:flex;justify-content:center;padding:60px 0}.spin{width:30px;height:30px;border-radius:50%;border:3px solid #d5dbe6;border-top-color:var(--navy);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#14213d;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:92vw}
+.dl{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}.dl b{flex:1;font-size:14.5px}.dl .btn{width:auto;margin:0;padding:10px 14px;font-size:14px}
+.intro{white-space:pre-wrap;background:#e7f5ec;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.5;border:1px solid #c5e6d2}
+.mod{position:fixed;inset:0;background:rgba(20,33,61,.55);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+.mod .card{width:100%;max-width:560px;margin:0;border-radius:18px 18px 0 0;max-height:92vh;overflow:auto;padding-bottom:26px}
+@media(min-width:620px){.mod{align-items:center}.mod .card{border-radius:18px}}
+.ver{text-align:center}.ver .ic{width:64px;height:64px;border-radius:50%;margin:4px auto 10px;display:flex;align-items:center;justify-content:center;font-size:34px;color:#fff}
+.vkv{text-align:left;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:14px;margin-top:14px}.vkv span{color:var(--mut)}
+
+/* ===================== A4 letters (794 × 1123 px) — theme of the Recruitment Report ===================== */
+.page{position:relative;width:794px;height:1123px;background:#fff;overflow:hidden;flex:none;color:var(--ink);font-family:'PSans',system-ui,sans-serif}
+.page .hd{position:absolute;left:0;right:0;top:0;height:128px;background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:22px 56px 0;display:flex;gap:22px;align-items:flex-start}
+.page .hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
+.page .hd .rip{position:absolute;inset:0;background:repeating-radial-gradient(circle at 105% -20%,rgba(255,255,255,.06) 0 1px,transparent 1px 26px)}
+.page .hd img{height:78px;width:auto;position:relative}.page .hd .tx{position:relative;flex:1;padding-top:6px}
+.page .hd .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.page .hd h1{margin:4px 0 2px;font-size:27px;line-height:1.15;font-weight:750;letter-spacing:-.01em}.page .hd .sub{font-size:12px;color:#d7e0ee}
+.page .hd .no{position:absolute;right:56px;top:24px;font-size:10px;font-weight:700;letter-spacing:.05em;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.page .hd.sm{height:92px;padding-top:16px}.page .hd.sm img{height:58px}.page .hd.sm h1{font-size:21px}
+.page .pb{position:absolute;left:56px;right:56px;top:154px;bottom:84px;font-size:13.8px;line-height:1.66;color:#24304a}
+.page .pb p{margin:0 0 11px}
+.page .to{margin:14px 0 16px}.page .to b{font-size:15px;color:var(--ink)}
+.page .per{display:inline-block;font-weight:700;color:var(--ink);border-left:3px solid var(--gold);padding-left:9px;margin:2px 0 12px}
+.page ol.m{margin:6px 0 12px;padding-left:22px}.page ol.m>li{margin:3px 0}.page ul.s{margin:2px 0 4px;padding-left:18px;list-style:'– '}.page ul.s li{margin:1px 0}
+.page a{color:var(--navy2);font-weight:700;text-decoration:underline}
+.page .note{color:#a33a2f;font-style:italic;text-decoration:underline}
+.page .sig{position:absolute;left:56px;bottom:96px;display:flex;gap:14px;align-items:center}
+.page .sig .q{width:96px;height:96px;padding:5px;border:1px solid var(--line);border-radius:10px;background:#fff}.page .sig .q img{width:100%;height:100%;display:block}
+.page .sig .t{font-size:11.5px;line-height:1.45;color:var(--ink2)}.page .sig .t b{display:block;font-size:13.5px;color:var(--ink)}.page .sig .t i{display:block;font-size:9.5px;color:var(--mut);margin-top:4px;font-style:normal}
+.page .ft{position:absolute;left:0;right:0;bottom:0;height:62px;background:#14213d;color:#cbd5e4;font-size:9.4px;line-height:1.55;text-align:center;padding-top:12px}
+.page .ft b{color:#fff;font-size:10.5px}.page .ft:before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
+.page .strip{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:2px 0 16px}
+.page .strip div{padding:9px 12px;border-right:1px solid var(--line);background:#f7f8fb}.page .strip div:last-child{border-right:0}
+.page .strip span{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:700}.page .strip b{font-size:12px;color:var(--ink);line-height:1.35;display:block}
+.page .wt{font-size:30px;font-weight:750;color:var(--navy);letter-spacing:-.01em;margin:2px 0 10px;line-height:1.1}.page .wt span{color:var(--gold)}
+.page .div{height:1px;background:linear-gradient(90deg,var(--gold2),transparent);margin:12px 0}
+.page .idn{color:#56607a;font-style:italic}
+.page .ph{width:100%;height:214px;border-radius:12px;object-fit:cover;display:block;margin:0 0 12px}
+.page table.cl{width:100%;border-collapse:collapse;font-size:10.6px;line-height:1.4;margin-top:6px}
+.page table.cl th{background:#14213d;color:#fff;text-align:left;padding:7px 8px;font-size:9.6px;letter-spacing:.06em;text-transform:uppercase}
+.page table.cl td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}.page table.cl tr:nth-child(even) td{background:#f7f8fb}
+.page table.cl td:first-child{width:34px;text-align:center;color:var(--mut);font-weight:700}.page table.cl td:nth-child(3){width:96px;white-space:nowrap}.page table.cl td:last-child{width:220px;font-weight:600;color:var(--ink)}
+.page.wl .pb{top:150px;font-size:13.4px;line-height:1.58}.page.wl .pb p{margin:0 0 9px}.page.wl .wt{font-size:30px;margin:2px 0 12px}.page.wl .strip{margin:0 0 16px}.page.wl .strip b{font-size:12.6px}.page.wl .div{margin:12px 0}
+.page.p2 .pb{top:114px;bottom:70px;font-size:12px;line-height:1.52}.page.p2 .pb p{margin:0 0 8px}.page.p2 .ph{height:200px;margin-bottom:12px}.page.p2 .div{margin:9px 0}.page.p2 table.cl{font-size:11px}.page.p2 table.cl td{padding:5px 8px}.page.p2 table.cl th{padding:7px 8px}
+/* parent statement: plain, from the parent's point of view (no hotel identity) */
+.page.iz{font-family:'PSans',system-ui,sans-serif;color:#111}
+.page.iz .pb{top:90px;left:84px;right:84px;bottom:60px;font-size:13.2px;line-height:1.75;color:#111}
+.page.iz h2{text-align:center;font-size:16px;letter-spacing:.04em;margin:0 0 26px;font-weight:750}
+.page.iz table{border-collapse:collapse;width:100%;margin:4px 0 16px}.page.iz td{vertical-align:top;padding:2px 0}.page.iz td:first-child{width:178px}.page.iz td:nth-child(2){width:16px}
+.page.iz p{text-align:justify;margin:0 0 12px}
+.page.iz .ttd{margin-top:26px;width:280px}.page.iz .ttd .sp{height:92px}.page.iz .ttd .ln{border-top:1px solid #111;padding-top:4px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="top"><div class="in"><img src="../poster/assets/doubletree.png" alt="DoubleTree by Hilton Surabaya"><div><div class="k" id="tk">Penerimaan Magang</div><h1 id="th">DoubleTree by Hilton Surabaya</h1></div></div></div>
+<div class="wrap" id="app"><div class="load"><span class="spin"></span></div></div>
+<script>
+var Q = new URLSearchParams(location.search), TOK = Q.get('t') || '', VER = Q.get('v') || '', S = null, TMP = {};
+var BLN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+var MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+var HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], DAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+function paras(t, cls) { return String(t || '').split(/\n\s*\n/).map(function (p) { return p.trim() ? '<p' + (cls ? ' class="' + cls + '"' : '') + '>' + md(p.trim()).replace(/\n/g, '<br>') + '</p>' : ''; }).join(''); }
+function dt(s) { var p = String(s).split('-').map(Number); return new Date(Date.UTC(p[0], p[1] - 1, p[2])); }
+function tgl(s) { if (!s) return ''; var d = dt(s); return d.getUTCDate() + ' ' + BLN[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); }
+function tglEn(s) { if (!s) return ''; var d = dt(s); return MON[d.getUTCMonth()] + ' ' + d.getUTCDate() + ', ' + d.getUTCFullYear(); }
+function hariIni() { var d = new Date(), z = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function joinId(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1]; }
+function joinEn(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
+function orId(list) {                     // "Senin dan Selasa, 11 dan 12 Januari 2027"
+  if (!list || !list.length) return '';
+  var d = list.map(dt), same = d.every(function (x) { return x.getUTCMonth() === d[0].getUTCMonth() && x.getUTCFullYear() === d[0].getUTCFullYear(); });
+  var h = joinId(d.map(function (x) { return HARI[x.getUTCDay()]; }));
+  return same ? h + ', ' + joinId(d.map(function (x) { return x.getUTCDate(); })) + ' ' + BLN[d[0].getUTCMonth()] + ' ' + d[0].getUTCFullYear() : h + ', ' + joinId(list.map(tgl));
+}
+function orEn(list) {                     // "Monday and Tuesday, January 11 and 12, 2027"
+  if (!list || !list.length) return '';
+  var d = list.map(dt), same = d.every(function (x) { return x.getUTCMonth() === d[0].getUTCMonth() && x.getUTCFullYear() === d[0].getUTCFullYear(); });
+  var h = joinEn(d.map(function (x) { return DAY[x.getUTCDay()]; }));
+  return same ? h + ', ' + MON[d[0].getUTCMonth()] + ' ' + joinEn(d.map(function (x) { return x.getUTCDate(); })) + ', ' + d[0].getUTCFullYear() : h + ', ' + joinEn(list.map(tglEn));
+}
+function rp(n) { return 'Rp ' + String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',-'; }
+function hpTampil(h) { var d = String(h || '').replace(/\D/g, '').replace(/^62/, '0'); return d.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3'); }
+function toast(m, ms) { var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(function () { t.remove(); }, ms || 3200); }
+function call(action, payload) {
+  return fetch(window.API_URL || '/api', { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': window.API_URL ? 'text/plain;charset=utf-8' : 'application/json' }, body: JSON.stringify({ action: action, payload: payload || {} }) })
+    .then(function (r) { if (!r.ok) throw new Error('Koneksi bermasalah (HTTP ' + r.status + '). Coba lagi.'); return r.json(); })
+    .then(function (r) { if (!r.ok) throw new Error(r.error); return r.data; });
+}
+function aksi(btn, a, extra) {
+  if (btn) { btn.disabled = true; btn.dataset.t = btn.innerHTML; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span>'; }
+  var p = Object.assign({ t: TOK, aksi: a }, extra || {});
+  return call('rekTerimaAksi', p).then(function (s) { S = s; return s; }).catch(function (e) { if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.t; } throw e; });
+}
+function base() { return location.href.split('?')[0].replace(/terima\/(index\.html)?$/, ''); }
+function verUrl(k) { return base() + 'terima/?v=' + encodeURIComponent(k); }
+
+/* ---------------- QR (qrcodejs, cdnjs — same as the Internship Poster) ---------------- */
+var QRP = null;
+function qrLib() { if (window.QRCode) return Promise.resolve(); if (QRP) return QRP; QRP = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js'; s.onload = ok; s.onerror = function () { QRP = null; no(new Error('QR tidak dapat dimuat. Periksa koneksi internet.')); }; document.head.appendChild(s); }); return QRP; }
+function qrData(url) { var tmp = document.createElement('div'); new QRCode(tmp, { text: url, width: 480, height: 480, correctLevel: QRCode.CorrectLevel.M }); var cv = tmp.querySelector('canvas'); return cv ? cv.toDataURL('image/png') : ((tmp.querySelector('img') || {}).src || ''); }
+
+/* ---------------- letters ---------------- */
+function head(k, h, sub, no, sm) {
+  return '<div class="hd' + (sm ? ' sm' : '') + '"><div class="rip"></div><img src="../poster/assets/doubletree.png" alt=""><div class="tx"><div class="k">' + esc(k) + '</div><h1>' + esc(h) + '</h1>' + (sub ? '<div class="sub">' + esc(sub) + '</div>' : '') + '</div>' + (no ? '<div class="no">No. ' + esc(no) + '</div>' : '') + '</div>';
+}
+function foot() { var c = S.cfg; return '<div class="ft"><b>DoubleTree by Hilton Surabaya</b><br>' + esc(c.alamatHotel) + '<br>' + esc(c.kontakHotel) + '</div>'; }
+function sig(surat, salam) {
+  return '<div class="sig"><div class="q"><img src="' + (surat.qr || '') + '" alt="QR tanda tangan"></div><div class="t">' + esc(salam) + '<b>' + esc(S.cfg.penanda) + '</b>DoubleTree by Hilton Surabaya' +
+    '<i>Ditandatangani secara elektronik · No. ' + esc(surat.no) + '<br>Pindai QR untuk memverifikasi keaslian dokumen.</i></div></div>';
+}
+function mcuList(t) {                    // "1. …" items, "- …" sub items
+  var h = '<ol class="m">', open = false;
+  String(t || '').split('\n').forEach(function (l) {
+    l = l.trim(); if (!l) return; var m;
+    if ((m = /^\d+[.)]\s*(.*)$/.exec(l))) { if (open) { h += '</ul>'; open = false; } h += '</li><li>' + esc(m[1]); }
+    else if ((m = /^[-–•]\s*(.*)$/.exec(l))) { if (!open) { h += '<ul class="s">'; open = true; } h += '<li><i>' + esc(m[1]) + '</i></li>'; }
+  });
+  if (open) h += '</ul>';
+  return h.replace('<ol class="m"></li>', '<ol class="m">') + '</li></ol>';
+}
+function poin() { var n = (String(S.cfg.indikator).match(/^\s*\d+[.)]/gm) || []).length; var a = []; for (var i = 1; i <= n; i++) a.push('(' + i + ')'); return a.length > 1 ? a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1] : a.join(''); }
+function pageMcu() {
+  var c = S.cfg, m = S.mcu, sur = m.surat, sby = m.lokasi === 'Surabaya';
+  return '<div class="page">' + head('Surat Pengantar', 'Medical Check-Up', S.batch, sur.no) + '<div class="pb">' +
+    '<p>Surabaya, ' + tgl(sur.terbit) + '</p>' +
+    '<div class="to">Kepada Yth.,<br><b>' + esc(S.nama) + '</b><br>Calon Peserta Magang · ' + esc(S.posisi) + '<br>di tempat</div>' +
+    '<p>Perihal: <b><i>Medical Check-Up</i></b></p><p>Dengan hormat,</p>' +
+    '<p>Sehubungan dengan surat penerimaan program magang maka kami informasikan beberapa syarat <i>Medical Check-Up</i> yang harus dipenuhi oleh calon peserta magang pada departemen yang ' + (S.fh ? 'menjamah' : 'tidak menjamah') + ' makanan meliputi:</p>' +
+    mcuList(c.indikator) +
+    '<p>Hasil resmi <i>Medical Check-Up</i> poin ' + poin() + ' tersebut segera dikirimkan ke HRD DoubleTree by Hilton Surabaya melalui email <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>. ' + esc(c.waktuMcu) + ' Tanggal bergabung: <b>' + tgl(S.mulai) + '</b>.</p>' +
+    (sby ? '<p>Mohon membawa surat ini ke <a href="' + esc(c.maps) + '" data-pdf-link="' + esc(c.maps) + '">' + esc(c.klinik) + '</a> sebagai salah satu klinik yang kami rekomendasikan dengan harga <b>' + rp(c.harga) + '</b>. Mohon konfirmasi jam layanan langsung kepada ' + esc(c.klinik) + ' sebelum datang.</p>' :
+      '<p>Mohon membawa surat ini ke fasilitas kesehatan atau laboratorium manapun yang dapat memenuhi semua kriteria <i>Medical Check-Up</i> di atas. Biaya pemeriksaan dapat berbeda-beda tergantung fasilitas kesehatan dan laboratorium yang dipilih.</p>') +
+    '<p class="note">Catatan: Pembayaran mandiri oleh calon peserta magang.</p>' +
+    '<p>Demikian yang dapat kami sampaikan. Atas perhatian dan kerjasamanya, kami ucapkan terima kasih.</p>' +
+    '</div>' + sig(sur, 'Hormat kami,') + foot() + '</div>';
+}
+function checklistRows() {
+  return String(S.cfg.checklist || '').split('\n').map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); }).filter(function (r) { return r[0]; })
+    .map(function (r, i) { var no = ('0' + (i + 1)).slice(-2); return '<tr><td>' + (i + 1) + '</td><td>' + esc(r[0]) + '</td><td>' + esc(r[1] || 'PDF') + '</td><td>' + no + '. ' + esc(S.nama) + ' – ' + esc(r[2] || r[0]) + '</td></tr>'; }).join('');
+}
+function fill(t) {
+  var c = S.cfg; return String(t || '').replace(/\{(\w+)\}/g, function (m, k) {
+    return ({ orientasi_en: orEn(S.orientasi), orientasi_id: orId(S.orientasi), jam: c.orientasiJam, jam_en: String(c.orientasiJam).replace(/\s*s\.d\.\s*/, ' – '), tempat: c.orientasiTempat,
+      nama: S.nama, institusi: S.institusi, posisi: S.posisi })[k] || m;
+  });
+}
+function pagesWl() {
+  var sur = S.wl.surat;
+  var p1 = '<div class="page wl">' + head(S.batch + (S.gelombang ? ' · ' + S.gelombang : ''), 'Welcome Letter', 'Surat Penerimaan Magang', sur.no) + '<div class="pb">' +
+    '<p>Surabaya, ' + tglEn(sur.terbit) + '</p>' +
+    '<div class="to">Dear <b>' + esc(S.nama) + '</b>,<br>From ' + esc(S.institusi) + ',</div>' +
+    '<div class="wt">Welcome to the family<span>.</span></div>' +
+    '<div class="strip"><div><span>Position</span><b>' + esc(S.posisi) + '</b></div><div><span>Internship period</span><b>' + tglEn(S.mulai) + ' – ' + tglEn(S.selesai) + '</b></div><div><span>Orientation</span><b>' + esc(orEn(S.orientasi)) + '</b></div></div>' +
+    paras(fill(S.cfg.wlEn)) + '<div class="div"></div>' + paras(fill(S.cfg.wlId), 'idn') +
+    '</div>' + sig(sur, 'Yours sincerely,') + foot() + '</div>';
+  var p2 = '<div class="page p2">' + head(S.batch + (S.gelombang ? ' · ' + S.gelombang : ''), 'Administration Checklist', '', sur.no, true) + '<div class="pb">' +
+    '<img class="ph" src="assets/tim.jpg?v=0614d7fe" alt="">' + paras(fill(S.cfg.wl2En)) + '<div class="div"></div>' + paras(fill(S.cfg.wl2Id), 'idn') +
+    '<table class="cl"><thead><tr><th>No</th><th>Documents needed</th><th>Format</th><th>Document’s name</th></tr></thead><tbody>' + checklistRows() + '</tbody></table>' +
+    '</div>' + foot() + '</div>';
+  return p1 + p2;
+}
+function pageIzin() {
+  var o = S.ortu.data;
+  var r = function (k, v) { return '<tr><td>' + k + '</td><td>:</td><td>' + v + '</td></tr>'; };
+  return '<div class="page iz"><div class="pb"><h2>SURAT PERNYATAAN IZIN ORANG TUA/WALI</h2>' +
+    '<p style="margin-bottom:6px">Saya yang bertanda tangan di bawah ini:</p><table>' + r('Nama Lengkap', '<b>' + esc(o.nama) + '</b>') + r('Selaku', esc(o.selaku)) + r('Alamat Domisili', esc(o.alamatTeks)) + r('No. HP', esc(hpTampil(o.hp))) + '</table>' +
+    '<p style="margin-bottom:6px">Selaku orang tua/wali dari:</p><table>' + r('Nama Lengkap', '<b>' + esc(S.nama) + '</b>') + r('Tanggal Lahir', esc(tgl(S.lahir))) + r('Asal Sekolah/Institusi', esc(S.institusi)) + '</table>' +
+    paras(S.cfg.izin) +
+    '<div class="ttd"><div>' + esc(o.kota) + ', ' + tgl(S.ortu.tanggal) + '</div><div>Hormat saya,</div><div class="sp"></div><div class="ln">' + esc(o.nama) + '</div></div>' +
+    '</div></div>';
+}
+
+/* ---------------- preview + PDF ---------------- */
+/* a page whose text became too long (edited settings, long names) shrinks its font until it fits — measured at 1:1 */
+function fitPages(host) {
+  Array.prototype.slice.call(host.querySelectorAll('.page')).forEach(function (pg) {
+    var pb = pg.querySelector('.pb'); if (!pb) return;
+    var lim = pg.querySelector('.sig') || (pg.classList.contains('p2') ? pg.querySelector('.ft') : null);
+    var last = pg.classList.contains('p2') ? pb.querySelector('table') : pb.lastElementChild;
+    var over = function () { return lim ? last.getBoundingClientRect().bottom > lim.getBoundingClientRect().top - 10 : pb.scrollHeight > pb.clientHeight + 1; };
+    var fs = parseFloat(getComputedStyle(pb).fontSize), n = 0;
+    while (over() && fs > 9 && n++ < 40) { fs -= 0.25; pb.style.fontSize = fs + 'px'; }
+  });
+}
+function preview(id, html) {
+  var box = $(id); if (!box) return;
+  var host = document.createElement('div'); host.style.cssText = 'position:absolute;left:-12000px;top:0;width:794px';
+  host.innerHTML = html; document.body.appendChild(host); fitPages(host);
+  var pages = Array.prototype.slice.call(host.querySelectorAll('.page')); host.remove();
+  box.innerHTML = '';                    // then wrap each page so it can be scaled to the screen width
+  pages.forEach(function (pg) { var w = document.createElement('div'); w.className = 'sh'; w.appendChild(pg); box.appendChild(w); });
+  var fit = function () { var W = box.clientWidth - 20, k = Math.min(1, W / 794); box.querySelectorAll('.sh').forEach(function (w) { w.style.width = Math.floor(794 * k) + 'px'; w.style.height = Math.floor(1123 * k) + 'px'; w.firstChild.style.transform = 'scale(' + k + ')'; }); };
+  fit(); window.addEventListener('resize', fit);
+}
+var H2I = null;
+function h2i() { if (window.htmlToImage) return Promise.resolve(); if (H2I) return H2I; H2I = new Promise(function (ok, no) { var s = document.createElement('script'); s.src = '../poster/assets/html-to-image.min.js'; s.onload = ok; s.onerror = function () { H2I = null; no(new Error('Pembuat PDF tidak dapat dimuat. Periksa koneksi internet.')); }; document.head.appendChild(s); }); return H2I; }
+function b64bytes(d) { var s = atob(d.split(',')[1]), b = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }
+function pdfMake(pages) {                // minimal PDF 1.4: one JPEG per A4 page + link annotations
+  var enc = new TextEncoder(), parts = [], len = 0, off = [], n = 2, kids = [];
+  var put = function (x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  var obj = function (no, body) { off[no] = len; put(no + ' 0 obj\n' + body + '\nendobj\n'); };
+  pages.forEach(function (p) { p.no = ++n; p.cn = ++n; p.im = ++n; p.an = p.links.map(function () { return ++n; }); kids.push(p.no + ' 0 R'); });
+  put(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + pages.length + ' >>');
+  pages.forEach(function (p) {
+    obj(p.no, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + p.im + ' 0 R >> >> /Contents ' + p.cn + ' 0 R' + (p.an.length ? ' /Annots [' + p.an.map(function (a) { return a + ' 0 R'; }).join(' ') + ']' : '') + ' >>');
+    var cs = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+    obj(p.cn, '<< /Length ' + cs.length + ' >>\nstream\n' + cs + '\nendstream');
+    off[p.im] = len; put(p.im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpg.length + ' >>\nstream\n'); put(p.jpg); put('\nendstream\nendobj\n');
+    p.links.forEach(function (l, i) { obj(p.an[i], '<< /Type /Annot /Subtype /Link /Rect [' + [l.x, l.y, l.x + l.w, l.y + l.h].map(function (v) { return v.toFixed(2); }).join(' ') + '] /Border [0 0 0] /A << /S /URI /URI (' + l.url.replace(/[\\()]/g, '\\$&') + ') >> >>'); });
+  });
+  var x = len, s = 'xref\n0 ' + (n + 1) + '\n0000000000 65535 f \n';
+  for (var i = 1; i <= n; i++) s += ('0000000000' + off[i]).slice(-10) + ' 00000 n \n';
+  put(s + 'trailer\n<< /Size ' + (n + 1) + ' /Root 1 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
+  return new Blob(parts, { type: 'application/pdf' });
+}
+function pdfDari(box) {
+  /* render from an unscaled copy (794 px): the preview is scaled to the phone, and capturing it can wrap lines differently */
+  var host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-12000px;top:0;width:794px;pointer-events:none';
+  Array.prototype.slice.call($(box).querySelectorAll('.page')).forEach(function (p) { var c = p.cloneNode(true); c.style.transform = 'none'; host.appendChild(c); });
+  document.body.appendChild(host);
+  var pages = Array.prototype.slice.call(host.querySelectorAll('.page')), out = [];
+  var k = 595.28 / 794;
+  var step = function (i) {
+    if (i >= pages.length) { host.remove(); return Promise.resolve(pdfMake(out)); }
+    var pg = pages[i], r0 = pg.getBoundingClientRect(), sc = r0.width / 794;
+    var links = Array.prototype.slice.call(pg.querySelectorAll('a[href]')).map(function (a) {
+      var r = a.getBoundingClientRect(), x = (r.left - r0.left) / sc, y = (r.top - r0.top) / sc, w = r.width / sc, h = r.height / sc;
+      return { url: a.getAttribute('href'), x: x * k, y: (1123 - y - h) * k, w: w * k, h: h * k };
+    });
+    return htmlToImage.toCanvas(pg, { pixelRatio: 2, width: 794, height: 1123, backgroundColor: '#ffffff', style: { transform: 'none' },
+      filter: function (n) { return !(n.tagName === 'IMG' && !n.getAttribute('src')); }, onImageErrorHandler: function () {} })
+      .then(function (cv) { out.push({ jpg: b64bytes(cv.toDataURL('image/jpeg', 0.9)), w: cv.width, h: cv.height, links: links }); return step(i + 1); });
+  };
+  return h2i().then(function () { return (document.fonts && document.fonts.ready) || null; }).then(function () { return step(0); })
+    .catch(function (e) { host.remove(); throw e; });
+}
+function simpan(blob, name) {
+  var u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function () { URL.revokeObjectURL(u); a.remove(); }, 6000);
+}
+function fileName(j) { var n = S.nama.replace(/[^\w\s-]/g, '').trim(); return ({ MCU: 'Surat Pengantar MCU - ', WL: 'Surat Penerimaan Magang - ', IZIN: 'Surat Pernyataan Izin Orang Tua - ' })[j] + n + '.pdf'; }
+function unduh(btn, jenis, box) {
+  btn.disabled = true; var t = btn.innerHTML; btn.innerHTML = '<span class="spin" style="width:18px;height:18px;border-width:2px"></span> Menyiapkan PDF…';
+  return pdfDari(box).then(function (blob) {
+    simpan(blob, fileName(jenis));
+    btn.innerHTML = btn.dataset.dl ? '✓ Unduh lagi' : '✓ PDF diunduh · unduh lagi'; btn.disabled = false;
+    return call('rekTerimaAksi', { t: TOK, aksi: 'unduh', jenis: jenis }).then(function (s) { S = s; return s; });
+  }).catch(function (e) { btn.disabled = false; btn.innerHTML = t; toast('PDF gagal dibuat: ' + ((e && e.message) || 'coba lagi'), 5000); throw e; });
+}
+function withQr(surat) { return qrLib().then(function () { surat.qr = qrData(verUrl(surat.kode)); return surat; }); }
+
+/* ---------------- screens ---------------- */
+function step() {
+  if (S.status === 'Menunggu') return 1;
+  if (!S.mcu.unduh) return 2; if (!S.wl.unduh) return 3; if (!S.ortu || !S.ortu.unduh) return 4; if (!S.selesaiGrup) return 5; return 6;
+}
+function bar(n) {
+  var L = ['Konfirmasi', 'Medical Check-Up', 'Surat Penerimaan', 'Izin Orang Tua/Wali', 'Grup WhatsApp'];
+  return '<div class="steps">' + L.map(function (x, i) { return '<i class="' + (i + 1 < n ? 'ok' : i + 1 === n ? 'on' : '') + '"></i>'; }).join('') + '</div><div class="stl">' + (n <= 5 ? 'Langkah ' + n + ' dari 5 · ' + L[n - 1] : 'Selesai') + '</div>';
+}
+function render() {
+  $('tk').textContent = S.batch || 'Penerimaan Magang';
+  var app = $('app');
+  if (S.tutup) {
+    var m = { mundur: ['Pengunduran diri tercatat', 'Terima kasih sudah memberi kabar, ' + esc(S.nama.split(' ')[0]) + '. Pengunduran dirimu dari program magang sudah tercatat. Bila ini keliru, segera hubungi tim L&D DoubleTree by Hilton Surabaya.'],
+      bukan: ['Link belum berlaku', 'Link ini belum atau tidak lagi berlaku. Hubungi tim L&D DoubleTree by Hilton Surabaya.'],
+      khusus: ['Informasi dari tim L&D', 'Untuk jadwal bergabungmu, informasi dan dokumen selanjutnya disampaikan langsung oleh tim L&D DoubleTree by Hilton Surabaya.'],
+      mulai: ['Program magang sudah dimulai', 'Program magangmu sudah berjalan, jadi formulir penerimaan ini tidak diperlukan lagi.'],
+      selesai: ['Link sudah tidak berlaku', 'Program magang sudah selesai, sehingga link ini tidak berlaku lagi.'] }[S.tutup] || ['Link tidak berlaku', ''];
+    app.innerHTML = '<div class="card"><h2>' + m[0] + '</h2><p>' + m[1] + '</p></div>'; return;
+  }
+  var n = step();
+  ({ 1: vKonfirmasi, 2: vMcu, 3: vWl, 4: vIzin, 5: vGrup, 6: vSelesai })[n](app, bar(n));
+  window.scrollTo(0, 0);
+}
+function vKonfirmasi(app, top) {
+  app.innerHTML = top + '<div class="card hl"><div class="big">Selamat ' + esc(S.nama) + ', kamu dinyatakan <em>DITERIMA</em> dalam program ' + esc(S.batch) + ' DoubleTree by Hilton Surabaya</div>' +
+    '<div class="kv"><span>Posisi</span><b>' + esc(S.posisi) + '</b><span>Tanggal Mulai</span><b>' + tgl(S.mulai) + '</b><span>Tanggal Selesai</span><b>' + tgl(S.selesai) + '</b><span>Durasi</span><b>' + esc(S.durasi) + ' bulan</b></div>' +
+    '<button class="btn gold" id="bk">Konfirmasi Penerimaan</button><button class="btn ghost" id="bm">Saya Mengundurkan Diri</button></div>' +
+    '<p style="font-size:13px;color:var(--mut);line-height:1.5;padding:0 4px">Setelah konfirmasi, kamu akan diminta memilih tempat Medical Check-Up, mengunduh Surat Penerimaan Magang, dan mengisi Surat Izin Orang Tua/Wali.</p><div id="e1"></div>';
+  $('bk').onclick = function () { aksi(this, 'konfirmasi').then(render).catch(function (e) { $('e1').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }); };
+  $('bm').onclick = mundur;
+}
+function mundur() {
+  var d = document.createElement('div'); d.className = 'mod';
+  d.innerHTML = '<div class="card"><h2>Mengundurkan diri?</h2><p>Pilih alasannya. Tim L&amp;D akan mencatat pengunduran dirimu.</p>' +
+    S.alasan.map(function (a, i) { return '<label class="opt"><input type="radio" name="al" value="' + esc(a) + '"' + (i ? '' : '') + '><div><b>' + esc(a) + '</b></div></label>'; }).join('') +
+    '<label class="f">Keterangan <small>(wajib bila memilih Lainnya)</small></label><textarea class="i" id="al2" rows="3" maxlength="200"></textarea>' +
+    '<div id="mq"></div><div id="me"></div><button class="btn red" id="m1">Lanjutkan</button><button class="btn ghost" id="m0">Batal</button></div>';
+  document.body.appendChild(d);
+  d.querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { d.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === o); }); }; });
+  $('m0').onclick = function () { d.remove(); };
+  $('m1').onclick = function () {
+    var v = (d.querySelector('input[name=al]:checked') || {}).value;
+    if (!v) { $('me').innerHTML = '<div class="err">Pilih salah satu alasan.</div>'; return; }
+    if (!$('m2')) {
+      $('mq').innerHTML = '<div class="box warn"><b>Yakin ingin mengundurkan diri?</b><br>Penerimaanmu akan dibatalkan dan hanya tim L&amp;D yang dapat mengembalikannya.</div>';
+      this.outerHTML = '<button class="btn red" id="m2">Ya, saya mengundurkan diri</button>';
+      $('m2').onclick = function () { aksi(this, 'mundur', { alasan: v, lain: $('al2').value }).then(function () { d.remove(); render(); }).catch(function (e) { $('me').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }); };
+    }
+  };
+}
+function vMcu(app, top) {
+  var c = S.cfg, m = S.mcu, pilih = TMP.lok || m.lokasi || '';
+  var info = '<div class="card"><h2>Medical Check-Up (MCU)</h2><p>Posisi <b>' + esc(S.posisi) + '</b> termasuk ' + (S.fh ? '<b>Food Handler</b> (menjamah makanan), sehingga ada pemeriksaan tambahan <i>Rectal Swab</i>.' : '<b>Non Food Handler</b> (tidak menjamah makanan).') + '</p>' +
+    '<div class="box gold"><b>Klinik rekanan DoubleTree by Hilton Surabaya</b><br>' + esc(c.klinik) + ' · <b>' + rp(c.harga) + '</b><br><a href="' + esc(c.maps) + '" target="_blank" rel="noopener">Lihat lokasi di Google Maps</a><br><small>Jam layanan mohon dikonfirmasi langsung kepada ' + esc(c.klinik) + '.</small></div>' +
+    '<h3>Indikator MCU yang harus diperiksa</h3>' + mcuList(c.indikator).replace('class="m"', 'class="mcu"').replace(/class="s"/g, 'class="mcu"') +
+    '<div class="box info">' + esc(c.waktuMcu) + ' Tanggal bergabungmu: <b>' + tgl(S.mulai) + '</b>. Pembayaran MCU dilakukan secara mandiri.</div>' +
+    '<h3>Di mana kamu akan melakukan MCU?</h3>' +
+    '<label class="opt' + (pilih === 'Surabaya' ? ' on' : '') + '"><input type="radio" name="lk" value="Surabaya"' + (pilih === 'Surabaya' ? ' checked' : '') + '><div><b>Di Surabaya</b><small>Di klinik rekanan ' + esc(c.klinik) + ' dengan harga ' + rp(c.harga) + '.</small></div></label>' +
+    '<label class="opt' + (pilih === 'Luar' ? ' on' : '') + '"><input type="radio" name="lk" value="Luar"' + (pilih === 'Luar' ? ' checked' : '') + '><div><b>Di kota domisili saya</b><small>Bebas memilih fasilitas kesehatan dan laboratorium manapun yang dapat memeriksa semua indikator di atas. Harga dapat bervariasi.</small></div></label>' +
+    '<button class="btn" id="bg">' + (m.surat && m.lokasi === pilih ? 'Tampilkan Surat Pengantar MCU' : 'Buat Surat Pengantar MCU') + '</button><div id="e2"></div></div>';
+  app.innerHTML = top + info + '<div id="mcuDoc"></div>';
+  app.querySelectorAll('.opt').forEach(function (o) { o.onclick = function () { TMP.lok = o.querySelector('input').value; app.querySelectorAll('.opt').forEach(function (x) { x.classList.toggle('on', x === o); }); o.querySelector('input').checked = true; $('bg').textContent = m.surat && m.lokasi === TMP.lok ? 'Tampilkan Surat Pengantar MCU' : 'Buat Surat Pengantar MCU'; }; });
+  $('bg').onclick = function () {
+    var v = (app.querySelector('input[name=lk]:checked') || {}).value; if (!v) { $('e2').innerHTML = '<div class="err">Pilih tempat MCU dulu.</div>'; return; }
+    var go = m.surat && m.lokasi === v ? Promise.resolve(S) : aksi(this, 'mcu', { lokasi: v });
+    var b = this; go.then(function () { b.disabled = false; b.innerHTML = 'Tampilkan Surat Pengantar MCU'; TMP.lok = v; mcuDoc(); }).catch(function (e) { $('e2').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+  };
+  if (m.surat && m.lokasi && !TMP.lok) mcuDoc();
+}
+function mcuDoc() {
+  var box = $('mcuDoc'); box.innerHTML = '<div class="card"><div class="load" style="padding:20px 0"><span class="spin"></span></div></div>';
+  withQr(S.mcu.surat).then(function () {
+    box.innerHTML = '<div class="card"><h2>Surat Pengantar MCU</h2><p>Periksa suratmu, lalu unduh PDF-nya dan simpan di perangkatmu. Tunjukkan surat ini saat MCU.</p><div class="pvw" id="pvM"></div>' +
+      '<button class="btn gold" id="dM">Unduh PDF Surat Pengantar MCU</button><div id="nx"></div></div>';
+    preview('pvM', pageMcu()); box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('dM').onclick = function () { unduh(this, 'MCU', 'pvM').then(function () { nextBtn('nx', 'Akses Surat Penerimaan Magang', function (b) { aksi(b, 'wl').then(function () { TMP = {}; render(); }).catch(function (e) { toast(e.message, 5000); }); }); }).catch(function () {}); };
+  }).catch(function (e) { box.innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+}
+function nextBtn(id, label, fn) { var h = $(id); if (!h || h.firstChild) return; h.innerHTML = '<button class="btn">' + esc(label) + ' →</button>'; var b = h.firstChild; b.onclick = function () { fn(b); }; b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+function vWl(app, top) {
+  app.innerHTML = top + '<div class="card"><h2>Surat Penerimaan Magang</h2><p>Ini Surat Penerimaan Magang (Welcome Letter) untukmu, berisi jadwal Orientation Day dan checklist dokumen. <b>Unduh PDF-nya untuk melanjutkan.</b></p>' +
+    (S.wl.surat ? '<div class="pvw" id="pvW"><div class="load" style="padding:20px 0"><span class="spin"></span></div></div><button class="btn gold" id="dW" disabled>Unduh PDF Surat Penerimaan Magang</button>' :
+      '<button class="btn gold" id="aW">Akses Surat Penerimaan Magang</button>') + '<div id="nx"></div><div id="e3"></div></div>' +
+    '<button class="lnk" id="bM">‹ Lihat lagi Surat Pengantar MCU</button>';
+  $('bM').onclick = function () { TMP.lok = S.mcu.lokasi; vMcu(app, top); mcuDoc(); };
+  if ($('aW')) { $('aW').onclick = function () { aksi(this, 'wl').then(render).catch(function (e) { $('e3').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; }); }; return; }
+  withQr(S.wl.surat).then(function () {
+    preview('pvW', pagesWl()); $('dW').disabled = false;
+    $('dW').onclick = function () { unduh(this, 'WL', 'pvW').then(function () { nextBtn('nx', 'Lanjut ke Surat Izin Orang Tua/Wali', function () { render(); }); }).catch(function () {}); };
+  }).catch(function (e) { $('pvW').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+}
+
+/* ---------------- parent / guardian statement ---------------- */
+var WIL = { idx: null, prov: {} };
+function wilIdx() { return WIL.idx ? Promise.resolve(WIL.idx) : fetch('wil/index.json?v=abc9dc43', { cache: 'force-cache' }).then(function (r) { return r.json(); }).then(function (d) { WIL.idx = d; return d; }); }
+function wilProv(code) { return WIL.prov[code] ? Promise.resolve(WIL.prov[code]) : fetch('wil/' + code + '.json?v=abc9dc43', { cache: 'force-cache' }).then(function (r) { return r.json(); }).then(function (d) { WIL.prov[code] = d; return d; }); }
+function title(s) {
+  return String(s || '').replace(/\s+/g, ' ').trim().split(' ').map(function (w) {
+    if (/^(ii|iii|iv|vi|vii|viii|ix|xi|xii)$/i.test(w)) return w.toUpperCase();
+    if (/\d/.test(w)) return w.toUpperCase();
+    return w.split(/([-/.'])/).map(function (q) { return q ? q.charAt(0).toUpperCase() + q.slice(1).toLowerCase() : q; }).join('');
+  }).join(' ');
+}
+function jalan(s) {                       // same rule as onbJalan_ (Onboarding.gs)
+  s = String(s || '').replace(/\s+/g, ' ').replace(/^[,.\s]+|[,.\s]+$/g, ''); var m, pre = 'Jalan';
+  if ((m = /^(?:jalan|jalam|jalann|jlan|jaln|jlln|jln|jl|jaan)(?:\.|\s|$)\s*/i.exec(s))) s = s.slice(m[0].length);
+  else if ((m = /^(?:gang|gg)(?:\.|\s)\s*/i.exec(s))) { s = s.slice(m[0].length); pre = 'Gang'; }
+  else if ((m = /^(?:dusun|dsn)(?:\.|\s)\s*/i.exec(s))) { s = s.slice(m[0].length); pre = 'Dusun'; }
+  else if ((m = /^(?:perumahan|perum)(?:\.|\s)\s*/i.exec(s))) { s = s.slice(m[0].length); pre = 'Perumahan'; }
+  s = s.replace(/^[.\s]+/, ''); return s ? pre + ' ' + title(s) : '';
+}
+function angka(s) { var d = String(s || '').replace(/\D/g, ''); return d ? String(Number(d)) : ''; }
+function alamatTeks(a) {
+  var no = String(a.no || '').replace(/^(?:nomor|nomer|nmr|no)\.?\s*/i, '').replace(/\s+/g, '').toUpperCase(), rt = angka(a.rt), rw = angka(a.rw);
+  return [jalan(a.jalan), no && no !== '0' ? 'No. ' + no : '', rt && rt !== '0' ? 'RT. ' + rt : '', rw && rw !== '0' ? 'RW. ' + rw : '', a.desa, a.kec, String(a.kab || '').replace(/^Kabupaten\s+/i, ''), a.prov].filter(Boolean).join(', ') + '.';
+}
+function opts(list, ph, cur) { return '<option value="">' + esc(ph) + '</option>' + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
+function vIzin(app, top) {
+  if (S.ortu) return izinDoc(app, top);
+  var F = TMP.f || (TMP.f = {}), hub = S.cfg.hubungan;
+  app.innerHTML = top + '<div class="card"><h2>Surat Pernyataan Izin Orang Tua/Wali</h2><p>Isi data orang tua/wali kamu. Data ini akan tercetak di surat pernyataan yang nanti ditandatangani orang tua/wali.</p>' +
+    '<label class="f">Nama lengkap orang tua/wali</label><input class="i" id="on" maxlength="80" autocomplete="off" value="' + esc(F.nama || '') + '">' +
+    '<label class="f">Hubungan dengan kamu</label><select class="i" id="oh">' + opts(hub, 'Pilih hubungan', F.hubungan) + '</select>' +
+    '<div id="olw" style="display:none"><label class="f" id="oll"></label><input class="i" id="ol" maxlength="80" value="' + esc(F.lain || '') + '"></div>' +
+    '<h3 style="margin-top:20px">Alamat domisili orang tua/wali saat ini</h3>' +
+    '<label class="f">Provinsi</label><select class="i" id="ap"><option>Memuat…</option></select>' +
+    '<label class="f">Kabupaten/Kota</label><select class="i" id="ak" disabled><option value="">Pilih provinsi dulu</option></select>' +
+    '<label class="f">Kecamatan</label><select class="i" id="ac" disabled><option value="">Pilih kabupaten/kota dulu</option></select>' +
+    '<label class="f">Desa/Kelurahan</label><select class="i" id="ad" disabled><option value="">Pilih kecamatan dulu</option></select>' +
+    '<label class="f">Nama jalan</label><input class="i" id="aj" maxlength="100" placeholder="contoh: Jalan Kurusetra" value="' + esc(F.jalan || '') + '">' +
+    '<div class="row3"><div><label class="f">Nomor rumah <small>(jika ada)</small></label><input class="i" id="an" maxlength="12" value="' + esc(F.no || '') + '"></div>' +
+    '<div><label class="f">RT <small>(jika ada)</small></label><input class="i" id="art" inputmode="numeric" maxlength="4" value="' + esc(F.rt || '') + '"></div>' +
+    '<div><label class="f">RW <small>(jika ada)</small></label><input class="i" id="arw" inputmode="numeric" maxlength="4" value="' + esc(F.rw || '') + '"></div></div>' +
+    '<div class="pvA" id="apv"></div>' +
+    '<h3 style="margin-top:20px">Nomor HP orang tua/wali</h3>' +
+    '<div class="box warn"><b>⚠ Tulis nomor HP ORANG TUA/WALI, bukan nomor HP kamu sendiri.</b><br>Nomor harus aktif dan dapat dihubungi melalui telepon biasa atau WhatsApp.</div>' +
+    '<input class="i" id="oph" inputmode="tel" maxlength="20" placeholder="contoh: 081234567890" value="' + esc(F.hp || '') + '">' +
+    '<label class="ck"><input type="checkbox" id="oy"' + (F.yakin ? ' checked' : '') + '><span>Saya pastikan nomor di atas adalah <b>nomor HP orang tua/wali saya</b>, bukan nomor saya sendiri, dan nomor tersebut aktif.</span></label>' +
+    (S.lahir ? '' : '<label class="f">Tanggal lahir kamu</label><input class="i" id="olh" type="date" value="' + esc(F.lahir || '') + '">') +
+    '<div id="e4"></div><button class="btn gold" id="os">Submit</button></div>';
+  var keep = function () {
+    F.nama = $('on').value; F.hubungan = $('oh').value; F.lain = $('ol').value; F.jalan = $('aj').value; F.no = $('an').value; F.rt = $('art').value; F.rw = $('arw').value; F.hp = $('oph').value; F.yakin = $('oy').checked;
+    if ($('olh')) F.lahir = $('olh').value;
+    var lw = F.hubungan === 'Wali lainnya' || F.hubungan === 'Pengasuh/Pengurus Yayasan';
+    $('olw').style.display = lw ? '' : 'none'; $('oll').textContent = F.hubungan === 'Wali lainnya' ? 'Tuliskan hubungannya (misalnya Saudara Ipar)' : 'Tuliskan nama yayasannya';
+    var a = { prov: F.provN, kab: F.kab, kec: F.kec, desa: F.desa, jalan: F.jalan, no: F.no, rt: F.rt, rw: F.rw };
+    $('apv').innerHTML = '<b>Alamat yang akan tertulis:</b><br>' + (F.jalan && F.desa ? esc(alamatTeks(a)) : '<span style="color:var(--mut)">Lengkapi alamat di atas.</span>');
+  };
+  ['on', 'ol', 'aj', 'an', 'art', 'arw', 'oph', 'olh'].forEach(function (id) { if ($(id)) $(id).oninput = keep; });
+  $('oh').onchange = keep; $('oy').onchange = keep;
+  var kabs = function () { return (WIL.prov[F.prov] || []); };
+  var kecs = function () { var k = kabs().filter(function (x) { return x[0] === F.kab; })[0]; return k ? k[1] : []; };
+  var drawSel = function () {
+    $('ak').innerHTML = opts(kabs().map(function (k) { return k[0]; }), F.prov ? 'Pilih kabupaten/kota' : 'Pilih provinsi dulu', F.kab); $('ak').disabled = !F.prov || !kabs().length;
+    $('ac').innerHTML = opts(kecs().map(function (k) { return k[0]; }), F.kab ? 'Pilih kecamatan' : 'Pilih kabupaten/kota dulu', F.kec); $('ac').disabled = !F.kab;
+    var ds = (kecs().filter(function (x) { return x[0] === F.kec; })[0] || [0, []])[1];
+    $('ad').innerHTML = opts(ds, F.kec ? 'Pilih desa/kelurahan' : 'Pilih kecamatan dulu', F.desa); $('ad').disabled = !F.kec;
+    keep();
+  };
+  wilIdx().then(function (idx) {
+    $('ap').innerHTML = opts(idx, 'Pilih provinsi', F.prov);
+    if (F.prov) wilProv(F.prov).then(drawSel); else drawSel();
+  }).catch(function () { $('e4').innerHTML = '<div class="err">Daftar wilayah tidak dapat dimuat. Periksa koneksi internet lalu muat ulang halaman.</div>'; });
+  $('ap').onchange = function () { F.prov = this.value; F.provN = this.value ? this.options[this.selectedIndex].text : ''; F.kab = F.kec = F.desa = ''; $('ak').disabled = true; $('ak').innerHTML = '<option>Memuat…</option>'; if (F.prov) wilProv(F.prov).then(drawSel).catch(function () { toast('Daftar wilayah gagal dimuat. Coba lagi.'); }); else drawSel(); };
+  $('ak').onchange = function () { F.kab = this.value; F.kec = F.desa = ''; drawSel(); };
+  $('ac').onchange = function () { F.kec = this.value; F.desa = ''; drawSel(); };
+  $('ad').onchange = function () { F.desa = this.value; keep(); };
+  keep();
+  $('os').onclick = function () {
+    keep(); var er = function (m) { $('e4').innerHTML = '<div class="err">' + esc(m) + '</div>'; $('e4').scrollIntoView({ block: 'center' }); };
+    if (String(F.nama || '').trim().length < 3) return er('Tulis nama lengkap orang tua/wali.');
+    if (!F.hubungan) return er('Pilih hubungan orang tua/wali dengan kamu.');
+    if (!F.desa) return er('Pilih provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan.');
+    if (!jalan(F.jalan)) return er('Tulis nama jalan.');
+    var hp = String(F.hp || '').replace(/\D/g, '');
+    if (hp.length < 10) return er('Tulis nomor HP orang tua/wali yang benar.');
+    if (S.wa && hp.slice(-4) === S.wa && /^(0|62)?8/.test(hp)) { if (!confirm('Nomor ini mirip dengan nomor WhatsApp kamu sendiri. Yakin ini nomor HP orang tua/wali?')) return; }
+    if (!F.yakin) return er('Centang pernyataan bahwa nomor HP tersebut milik orang tua/wali.');
+    if (!S.lahir && !F.lahir) return er('Isi tanggal lahir kamu.');
+    aksi(this, 'ortu', { lahir: F.lahir || '', ortu: { nama: F.nama, hubungan: F.hubungan, lain: F.lain, hp: F.hp, yakin: F.yakin, alamat: { prov: F.provN, kab: F.kab, kec: F.kec, desa: F.desa, jalan: F.jalan, no: F.no, rt: F.rt, rw: F.rw } } })
+      .then(function () { TMP = { baru: true }; render(); }).catch(function (e) { er(e.message); });
+  };
+}
+function izinDoc(app, top) {
+  app.innerHTML = top + '<div class="card"><h2>Surat Pernyataan Izin Orang Tua/Wali</h2>' +
+    '<div class="box warn" style="font-weight:600">Unduh dokumen PDF Surat Pernyataan Izin Orang Tua/Wali, lalu tanda tangani secara digital atau dicetak kemudian tanda tangan manual untuk kemudian diunggah pada tautan yang akan disediakan nanti</div>' +
+    '<div class="pvw" id="pvI"></div><button class="btn gold" id="dI">Unduh PDF Surat Pernyataan Izin Orang Tua/Wali</button><div id="nx"></div></div>';
+  preview('pvI', pageIzin());
+  $('dI').onclick = function () { unduh(this, 'IZIN', 'pvI').then(function () { render(); }).catch(function () {}); };
+}
+function pesan() { return String(S.cfg.pesanGrup || '').replace(/\{(\w+)\}/g, function (m, k) { return ({ nama: S.nama, institusi: S.institusi, posisi: S.posisi })[k] || m; }); }
+function salin(t) {
+  var ok = function () { return true; };
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).then(ok, function () { return salinLama(t); });
+  return Promise.resolve(salinLama(t));
+}
+function salinLama(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var r = false; try { r = document.execCommand('copy'); } catch (e) { r = false; } a.remove(); return r; }
+function vGrup(app, top) {
+  app.innerHTML = top + '<div class="card"><h2>Satu langkah lagi</h2><p>Semua dokumen sudah kamu unduh. Sekarang bergabunglah ke grup WhatsApp ' + esc(S.batch) + '.</p>' +
+    '<div class="box info">Saat tombol ditekan, pesan perkenalan di bawah ini <b>otomatis tersalin</b>. Setelah grup terbuka dan kamu bergabung, <b>tekan lama kolom chat → Tempel → Kirim</b>.</div>' +
+    '<div class="intro">' + esc(pesan()) + '</div>' +
+    (S.grup ? '<button class="btn wa" id="bg">Tutup Formulir dan bergabung ke grup WhatsApp ' + esc(S.batch) + '</button>' : '<div class="err">Link grup WhatsApp belum tersedia. Tim L&amp;D akan mengirimkannya kepadamu.</div>') + '<div id="e5"></div></div>' + docsCard();
+  docsWire();
+  if ($('bg')) $('bg').onclick = function () {
+    var b = this, url = S.grup;
+    salin(pesan());
+    aksi(b, 'grup').then(function () { render(); toast('Pesan perkenalan sudah tersalin. Tempel di grup lalu kirim.', 5000); location.href = url; })
+      .catch(function (e) { $('e5').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+  };
+}
+function vSelesai(app, top) {
+  app.innerHTML = top + '<div class="card"><div class="box ok" style="font-size:15px"><b>✓ Formulir selesai.</b> Terima kasih, ' + esc(S.nama.split(' ')[0]) + '. Sampai jumpa di Orientation Day, ' + esc(orId(S.orientasi)) + '.</div>' +
+    '<p>Belum sempat mengirim perkenalan di grup? Salin pesannya, buka grup, lalu tempel dan kirim.</p><div class="intro">' + esc(pesan()) + '</div>' +
+    '<button class="btn ghost" id="cp">Salin pesan perkenalan</button>' + (S.grup ? '<a class="btn wa" href="' + esc(S.grup) + '">Buka grup WhatsApp ' + esc(S.batch) + '</a>' : '') + '</div>' + docsCard();
+  $('cp').onclick = function () { salin(pesan()).then(function () { toast('Pesan perkenalan tersalin.'); }); };
+  docsWire();
+}
+function docsCard() {
+  return '<div class="card"><h3 style="margin-top:0">Dokumen kamu</h3><p style="font-size:13px">Dokumen bisa diunduh lagi kapan saja dari link ini, sampai program magang selesai.</p>' +
+    '<div class="dl"><b>Surat Pengantar MCU</b><button class="btn ghost" data-dl="MCU">Unduh</button></div>' +
+    '<div class="dl"><b>Surat Penerimaan Magang</b><button class="btn ghost" data-dl="WL">Unduh</button></div>' +
+    '<div class="dl"><b>Surat Izin Orang Tua/Wali</b><button class="btn ghost" data-dl="IZIN">Unduh</button></div><div id="hid" style="position:absolute;left:-9999px;top:0;width:794px"></div></div>';
+}
+function docsWire() {
+  document.querySelectorAll('[data-dl]').forEach(function (b) {
+    b.onclick = function () {
+      var j = b.dataset.dl, prep = j === 'MCU' ? withQr(S.mcu.surat).then(pageMcu) : j === 'WL' ? withQr(S.wl.surat).then(pagesWl) : Promise.resolve(pageIzin());
+      prep.then(function (h) { $('hid').innerHTML = h; fitPages($('hid')); return unduh(b, j, 'hid'); }).catch(function (e) { toast(e.message || 'Gagal', 4000); });
+    };
+  });
+}
+
+/* ---------------- QR verification ---------------- */
+function vVerifikasi() {
+  $('tk').textContent = 'Verifikasi Dokumen'; $('th').textContent = 'DoubleTree by Hilton Surabaya';
+  call('rekSuratCek', { k: VER }).then(function (d) {
+    if (!d.ada) { $('app').innerHTML = '<div class="card ver"><div class="ic" style="background:#c0392b">!</div><h2>Dokumen tidak ditemukan</h2><p>Kode verifikasi ini tidak terdaftar. Dokumen mungkin tidak asli.</p></div>'; return; }
+    var sah = d.status === 'Sah';
+    $('app').innerHTML = '<div class="card ver"><div class="ic" style="background:' + (sah ? '#1f8a5b' : '#b7791f') + '">' + (sah ? '✓' : '!') + '</div><h2>' + (sah ? 'Dokumen sah' : 'Dokumen sudah dicabut') + '</h2>' +
+      '<p>' + (sah ? 'Dokumen ini diterbitkan dan ditandatangani secara elektronik oleh' : 'Dokumen ini pernah diterbitkan, tetapi sudah diganti dengan dokumen yang lebih baru oleh') + ' <b>' + esc(d.penanda) + ' · DoubleTree by Hilton Surabaya</b>.</p>' +
+      '<div class="vkv"><span>Dokumen</span><b>' + esc(d.jenis) + '</b><span>Nomor</span><b>' + esc(d.no) + '</b><span>Penerima</span><b>' + esc(d.nama) + '</b><span>Posisi</span><b>' + esc(d.posisi) + '</b><span>Program</span><b>' + esc(d.batch) + '</b><span>Tanggal terbit</span><b>' + tgl(d.terbit) + '</b></div></div>';
+  }).catch(function (e) { $('app').innerHTML = '<div class="card"><div class="err">' + esc(e.message) + '</div></div>'; });
+}
+
+if (VER) vVerifikasi();
+else if (!TOK) $('app').innerHTML = '<div class="card"><h2>Link tidak lengkap</h2><p>Buka link yang dikirim tim L&amp;D DoubleTree by Hilton Surabaya melalui WhatsApp.</p></div>';
+else call('rekTerima', { t: TOK }).then(function (s) { S = s; render(); qrLib().catch(function () {}); })
+  .catch(function (e) { $('app').innerHTML = '<div class="card"><h2>Tidak dapat dibuka</h2><p>' + esc(e.message) + '</p><button class="btn" onclick="location.reload()">Coba lagi</button></div>'; });
+</script>
+</body>
+</html>

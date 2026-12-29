@@ -748,7 +748,7 @@ function pAkun() {
 .rk-c:hover{box-shadow:0 6px 18px rgba(20,33,61,.1)}
 .rk-c .cb{width:20px;height:20px;margin-top:10px;flex:none;accent-color:var(--navy)}
 .rk-c .av{width:44px;height:44px;font-size:15px;background:#efe6d6;color:#6b4f1d;flex:none}
-.rk-c .mid{flex:1;min-width:0}.rk-c .rk-kt{display:flex;align-items:center;gap:4px;font-size:12px}.rk-c .rk-kt svg{flex:none;opacity:.75}.rk-c h5{margin:0;font-size:15px}.rk-c .m{font-size:12.5px;color:var(--mut);margin-top:2px}
+.rk-c .mid{flex:1;min-width:0}.ob-bf{margin-top:14px;padding:12px;border:1px solid var(--line,#e4e7ef);border-radius:12px;background:#fafbfd}.ob-or{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;margin-top:6px}.ob-or span{font-size:13px}.ob-dp{display:flex;flex-wrap:wrap;gap:4px 16px}.ob-ps{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px 14px;margin-top:6px}.ob-ps .rk-sw,.ob-dp .rk-sw{margin:4px 0}.pm-ob{display:flex!important;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}.pm-ob i{font-style:normal;font-size:11px;padding:2px 7px;border-radius:999px;background:#eef1f6;color:#6b7280}.pm-ob i.ok{background:#e3f4ea;color:#14593a;font-weight:600}.pm-ob i.mid{background:#fdf3e1;color:#8a5a12}.pm-ob.bad{color:#b42318}.pm-obl{border:1px solid #cfd6e2;background:#fff;border-radius:999px;font-size:11px;padding:2px 8px;cursor:pointer;display:inline-flex;gap:3px;align-items:center;color:var(--navy)}.rk-c .rk-kt{display:flex;align-items:center;gap:4px;font-size:12px}.rk-c .rk-kt svg{flex:none;opacity:.75}.rk-c h5{margin:0;font-size:15px}.rk-c .m{font-size:12.5px;color:var(--mut);margin-top:2px}
 .rk-c .so{font-size:12.5px;color:var(--ink2);margin-top:6px;white-space:pre-line;line-height:1.45}
 .rk-c .rt{display:flex;flex-direction:column;gap:5px;align-items:flex-end;flex:none}
 .st-Baru{background:#eef1f7;color:#46506a}.st-Tinjau{background:#fff4dc;color:#8a5a00}.st-Lolos{background:#e8eef8;color:#1f3a5f}.st-W1{background:#efe6fb;color:#5b3a99}.st-W2{background:#fde9f1;color:#9d2860}
@@ -1013,6 +1013,17 @@ function srCls(s) { return /^Disarankan/.test(s) ? 'sr-hi' : /pendalaman/.test(s
 function portalBase() { var u = (RK.boot && RK.boot.pengaturan.portal) || (location.origin + location.pathname.replace(/[^/]*$/, '')); return u.replace(/\/?$/, '/'); }
 function lamarUrl(kode) { return portalBase() + 'lamar/?b=' + encodeURIComponent(kode); }
 function jadwalUrl(tok) { return portalBase() + 'lamar/?t=' + encodeURIComponent(tok); }
+function onbUrl(tok) { return portalBase() + 'terima/?t=' + encodeURIComponent(tok); }                 // v1.37 Penerimaan & Onboarding
+/* Internship Diterima: onboarding progress of one accepted intern */
+function pmOnbLine(h) {
+  var o = h.onb;
+  if (o && o.status === 'Mundur') return '<small class="pm-ob bad">Mundur lewat link onboarding' + (o.alasan ? ': ' + esc(o.alasan) : '') + '</small>';
+  if (!h.onbOk) return '';
+  var st = function (v, l) { return '<i class="' + (v === 2 ? 'ok' : v === 1 ? 'mid' : '') + '">' + (v === 2 ? '✓ ' : '') + l + '</i>'; };
+  return '<small class="pm-ob">' + st(o && o.konf ? 2 : 0, 'Konfirmasi') + st(o ? o.mcu : 0, 'MCU') + st(o ? o.wl : 0, 'Surat penerimaan') + st(o ? o.ortu : 0, 'Izin ortu') + st(o ? o.grup : 0, 'Grup') +
+    '<button type="button" class="pm-obl" data-ol="' + esc(h.sumber + '|' + h.ref) + '">' + ic('copy', 12) + 'Salin link</button></small>' +
+    (o && o.hpOrtu ? '<small>HP orang tua/wali: <a href="tel:+' + esc(o.hpOrtu) + '">' + esc(o.hpOrtu.replace(/^62/, '0')) + '</a></small>' : '');
+}
 function rkBatch() { return (RK.boot.batch || []).filter(function (b) { return b.id === RK.batch; })[0] || null; }
 function rkBatchOf(id) { return ((RK.boot && RK.boot.batch) || []).filter(function (b) { return b.id === id; })[0] || null; }
 function rkROb(id) { var b = rkBatchOf(id); return !!(b && b.status === 'Selesai'); }     // finished batch: recruitment data read-only
@@ -1095,7 +1106,7 @@ function pRekMaster() {
 }
 function rkMasterDraw() {
   var beku = (RK.boot.batch || []).filter(function (b) { return b.kunci; });
-  $('main').innerHTML = header('Pengaturan Rekrutmen', 'Master untuk semua batch rekrutmen Regular Internship: posisi dan rubriknya, aturan tatap muka, template WA, profil Papikostik, pewawancara, kriteria wawancara, dan pengaturan umum.',
+  $('main').innerHTML = header('Pengaturan Rekrutmen', 'Master untuk semua batch rekrutmen Regular Internship: posisi dan rubriknya, aturan tatap muka, template WA, profil Papikostik, pewawancara, kriteria wawancara, penerimaan &amp; onboarding, dan pengaturan umum.',
       '<button class="btn sm" onclick="go(\'rekrut\')">' + ic('brief', 15) + 'Ke batch rekrutmen</button>') +
     '<div class="rk-mnote">' + ic('lock', 16) + '<div><b>Berlaku untuk batch yang belum dikunci.</b> ' + (beku.length ? 'Batch berikut memakai salinan master-nya sendiri dan tidak ikut berubah: ' + beku.map(function (b) { return '<b>' + esc(b.nama) + '</b> (' + esc(b.status) + ', dikunci ' + esc(tglId(b.kunci)) + ')'; }).join(', ') + '.' :
       'Saat sebuah batch diubah menjadi <b>Selesai</b>, master-nya dibekukan, sehingga perubahan di sini sesudahnya tidak mengubah histori batch tersebut.') + '</div></div><div id="rkv"></div>';
@@ -1401,7 +1412,7 @@ function rkFill(isi, c, kode) {
     tahap: j.tahap ? TL[j.tahap] : '', tanggal: j.tanggal ? tglId(j.tanggal, true) : '(belum dijadwalkan)', mode: j.mode || '',
     jam: j.jam ? (jPanel(j) ? j.jam + '–' + hmAdd(j.jam, slotById(j.slot).durasi) : j.jam) : '',
     format: jPanel(j) ? 'Wawancara panel bersama beberapa kandidat lain' : 'Wawancara pribadi (satu per satu)',
-    lokasi: j.lokasi || (j.mode === 'Tatap muka' ? RK.boot.pengaturan.alamat : '(link menyusul)'), link_jadwal: jadwalUrl(c.token) };
+    lokasi: j.lokasi || (j.mode === 'Tatap muka' ? RK.boot.pengaturan.alamat : '(link menyusul)'), link_jadwal: jadwalUrl(c.token), link_onboarding: onbUrl(c.token) };
   return String(isi).replace(/\{(\w+)\}/g, function (m, k) { return map.hasOwnProperty(k) ? map[k] : m; });
 }
 function rkW2(c) { var j = rkJ(c, 'II'); return j && j.mode === 'Tatap muka' && rkTpl('UNDANGAN_W2_TM') ? 'UNDANGAN_W2_TM' : 'UNDANGAN_W2'; }
@@ -2131,9 +2142,10 @@ function pmManual(posId, tab) {
     var src = L.filter(function (x) { return !posId || x.posisiId === posId; });
     var cnt = function (f) { return src.filter(function (x) { return !x.dup && x.status !== 'Mundur' && f(x); }).length; };
     var chips = [['', 'Semua', cnt(function () { return true; })]].concat(G.map(function (g) { return [g.mulai, g.nama, cnt(function (x) { return x.mulai === g.mulai; })]; }))
-      .concat([['*', 'Join date lain', cnt(function (x) { return x.mulai && !x.gelombang; })], ['-', 'Belum ada join date', cnt(function (x) { return !x.mulai; })]])
-      .filter(function (c, k) { return k === 0 || c[2] || (c[0] !== '-' && c[0] !== '*'); });
-    var vis = src.filter(function (x) { return !PM.g || (PM.g === '-' ? !x.mulai : PM.g === '*' ? x.mulai && !x.gelombang : x.mulai === PM.g); });
+      .concat([['*', 'Join date lain', cnt(function (x) { return x.mulai && !x.gelombang; })], ['-', 'Belum ada join date', cnt(function (x) { return !x.mulai; })],
+        ['?', 'Belum konfirmasi', cnt(function (x) { return x.onbOk && !(x.onb && x.onb.konf); })], ['…', 'Onboarding belum selesai', cnt(function (x) { return x.onbOk && !(x.onb && x.onb.grup); })]])
+      .filter(function (c, k) { return k === 0 || c[2] || ['-', '*', '?', '…'].indexOf(c[0]) < 0; });
+    var vis = src.filter(function (x) { return !PM.g || (PM.g === '-' ? !x.mulai : PM.g === '*' ? x.mulai && !x.gelombang : PM.g === '?' ? x.onbOk && !(x.onb && x.onb.konf) : PM.g === '…' ? x.onbOk && !(x.onb && x.onb.grup) : x.mulai === PM.g); });
     body = '<div class="pm-gc" role="tablist">' + chips.map(function (c) { return '<button class="pm-g' + ((PM.g || '') === c[0] ? ' on' : '') + '" data-gf="' + esc(c[0]) + '">' + esc(c[1]) + ' <b>' + c[2] + '</b></button>'; }).join('') + '</div>' +
       (!src.length ? '<p class="hint" style="margin-top:12px">Belum ada intern yang diterima untuk ' + (posId ? 'posisi ini' : 'batch ini') + '. Intern yang diterima lewat portal (tahap <b>Diterima</b>) dan yang diinput manual akan tampil di sini.</p>' :
       '<input id="hq" type="search" placeholder="Cari nama/posisi/sekolah…" style="margin-top:10px"><div class="pm-ppl pm-dl" id="hl">' + vis.map(function (h) {
@@ -2142,7 +2154,7 @@ function pmManual(posId, tab) {
           '<span class="pm-src ' + (man ? 'm' : 'p') + '" title="' + (man ? 'Diinput manual' : 'Diseleksi lewat portal') + '">' + (man ? 'Manual' : 'Portal') + '</span>' +
           '<span class="pm-dn"><b>' + esc(h.nama) + '</b><small>' + esc(h.posisi) + ' · ' + esc(h.institusi || '–') + '</small>' +
           '<small>' + esc(h.status) + (h.tanggal ? ' · diterima ' + esc(tglId(h.tanggal)) : '') + (h.durasi ? ' · ' + esc(h.durasi) : '') + (h.selesai ? ' · selesai ' + esc(tglId(h.selesai)) : '') + '</small>' +
-          (h.dup ? '<small style="color:#0f766e">Juga tercatat di portal, dihitung sekali</small>' : '') + '</span>' +
+          (h.dup ? '<small style="color:#0f766e">Juga tercatat di portal, dihitung sekali</small>' : '') + pmOnbLine(h) + '</span>' +
           '<span class="pm-j ' + (h.jalur === 'MagangHub' ? 'mh' : 'rg') + '">' + h.jalur + '</span>' +
           '<span class="pm-gs">' + (ro ? '<span class="badge">' + esc(h.gelombang || (h.mulai ? tglId(h.mulai) : 'Belum ada join date')) + '</span>' : pmGabungSel('', h.mulai, ' data-gs="' + esc(h.sumber + '|' + h.ref) + '" aria-label="Batch / join date ' + esc(h.nama) + '"')) + '</span>' +
           '<span class="pm-ac">' + (man ? '<button class="btn sm ghost" data-he="' + esc(h.ref) + '" title="Ubah">' + ic('edit', 15) + '</button><button class="btn sm ghost" data-hd="' + esc(h.ref) + '" title="Hapus">✕</button>' :
@@ -2221,6 +2233,10 @@ function pmManual(posId, tab) {
   if ($('hadd')) $('hadd').onclick = function () { PM.edit = null; PM.draft = null; pmManual(posId, 'satu'); };
   document.querySelectorAll('[data-gf]').forEach(function (b) { b.onclick = function () { PM.g = b.dataset.gf; pmManual(posId, 'diterima'); }; });
   document.querySelectorAll('[data-ho]').forEach(function (b) { b.onclick = function () { closeModal(); rkOpen(b.dataset.ho); }; });
+  document.querySelectorAll('[data-ol]').forEach(function (b) { b.onclick = function () {             // v1.37: onboarding link (copy, or send by WA)
+    var k = b.dataset.ol.split('|'); busy(b, true);
+    call('rekOnbLink', { sumber: k[0], ref: k[1] }).then(function (r) { busy(b, false); copyTxt(onbUrl(r.t)); toast('Link onboarding disalin. Kirim ke intern melalui WhatsApp.'); }).catch(function (e) { busy(b, false); toast(e.message); });
+  }; });
   document.querySelectorAll('[data-gs]').forEach(function (sl) {
     var prev = sl.value;
     sl.onchange = function () {
@@ -2811,10 +2827,10 @@ function rkSlotDel(id) { if (!confirm('Hapus slot ini?')) return; call('rekSlotH
 
 /* ---------- Pengaturan ---------- */
 function rkAtur() {
-  var subs = [['posisi', 'Posisi'], ['wilayah', 'Aturan tatap muka'], ['template', 'Template WA'], ['profil', 'Profil Papikostik'], ['pewawancara', 'Pewawancara'], ['kriteria', 'Kriteria wawancara'], ['umum', 'Umum']];
+  var subs = [['posisi', 'Posisi'], ['wilayah', 'Aturan tatap muka'], ['template', 'Template WA'], ['profil', 'Profil Papikostik'], ['pewawancara', 'Pewawancara'], ['kriteria', 'Kriteria wawancara'], ['onboarding', 'Penerimaan & Onboarding'], ['umum', 'Umum']];
   if (!subs.some(function (x) { return x[0] === RK.atur; })) RK.atur = 'posisi';
   $('rkv').innerHTML = '<div class="rk-subnav">' + subs.map(function (s) { return '<button class="btn sm' + (RK.atur === s[0] ? ' pri' : '') + '" onclick="RK.atur=\'' + s[0] + '\';rkAtur()">' + s[1] + '</button>'; }).join('') + '</div><p class="hint rk-scope">Pengaturan ini khusus <b>rekrutmen Regular Internship</b> lewat portal (formulir pendaftaran, seleksi, wawancara). Rekrutmen MagangHub berjalan di platform pemerintah; hasilnya dicatat di <b>Dashboard → Input data manual</b> dengan jalur MagangHub.</p><div id="rka"></div>';
-  ({ posisi: atPosisi, wilayah: atWilayah, template: atTemplate, profil: atProfil, pewawancara: atPewawancara, kriteria: atKriteria, umum: atUmum })[RK.atur]();
+  ({ posisi: atPosisi, wilayah: atWilayah, template: atTemplate, profil: atProfil, pewawancara: atPewawancara, kriteria: atKriteria, onboarding: atOnboard, umum: atUmum })[RK.atur]();
 }
 function saveBoot(p) { return p.then(function (b) { RK.boot = b; toast('Tersimpan.'); return b; }); }
 function batchForm(id) {
@@ -2826,6 +2842,7 @@ function batchForm(id) {
     '<div class="mrow"><div><label>Pendaftaran dibuka</label><input id="bo" type="date" value="' + esc(b.dibuka || '') + '"></div><div><label>Pendaftaran ditutup</label><input id="bc" type="date" value="' + esc(b.ditutup || '') + '"></div></div>' +
     '<p class="hint">Tes Papikostik dan tes Bahasa Inggris wajib untuk semua pelamar.</p>' +
     '<label>Catatan</label><input id="bt" value="' + esc(b.catatan || '') + '">' +
+    onbBatchForm(b) +
     (b.status !== 'Selesai' ? '<div class="pw-warn" id="bsw" style="display:none;margin-top:12px"><b>Selesaikan batch ini?</b><span>Master batch (posisi dan rubrik, kriteria, template, profil Papikostik, pewawancara, umum) akan dibekukan, dan data rekrutmennya menjadi baca-saja. Status intern di Dashboard tetap bisa diperbarui.</span>' +
       '<label class="pw-ck"><input type="checkbox" id="byk"> Ya, selesaikan dan kunci batch ini</label></div>' : '') + '<div id="be"></div>' +
     '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="bsv">Simpan</button></div>');
@@ -2833,9 +2850,27 @@ function batchForm(id) {
   $('bsv').onclick = function () {
     var x = this; busy(x, true);
     if ($('bs').value === 'Selesai' && b.status !== 'Selesai' && !($('byk') && $('byk').checked)) { busy(x, false); $('bsw').style.display = ''; $('bsw').scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
-    call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value } })
+    call('rekBatchSimpan', { batch: { baru: !id, id: id || $('bi').value, nama: $('bn').value, status: $('bs').value, mulai: $('bm').value, selesai: $('bz').value, dibuka: $('bo').value, ditutup: $('bc').value, papi: true, catatan: $('bt').value, onboarding: onbBatchVal(b) } })
       .then(function (bb) { closeModal(); toast(id ? 'Batch disimpan.' : 'Batch dibuat.'); RK.boot = null; RK.bootKey = null; LC.clear(); if (RK.batch && S.page === 'rekrut') pRekrut(); else rkPintu(); }).catch(function (e) { busy(x, false); errBox('be', e); });
   };
+}
+/* v1.37: per batch — WhatsApp group (last onboarding step) + Orientation Day per sub-batch */
+function onbAuto(m) { var p = m.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] - 2)); while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() - 1); var a = d.toISOString().slice(0, 10); d.setUTCDate(d.getUTCDate() + 1); return [a, d.toISOString().slice(0, 10)]; }
+function onbBatchForm(b) {
+  var o = b.onboarding || { grup: '', orientasi: {} }, M = (b.periode && b.periode.mulai) || [];
+  return '<div class="ob-bf"><b>Penerimaan &amp; Onboarding</b>' +
+    '<label>Link grup WhatsApp batch <span class="hint">(langkah terakhir onboarding)</span></label><input id="bgw" value="' + esc(o.grup || '') + '" placeholder="https://chat.whatsapp.com/…" inputmode="url">' +
+    (M.length ? '<label>Orientation Day per sub-batch <span class="hint">(otomatis Senin–Selasa sebelum join date; ubah bila perlu)</span></label>' + M.map(function (m, i) {
+      var d = (o.orientasi || {})[m] || onbAuto(m);
+      return '<div class="ob-or"><span>Join ' + esc(tglId(m)) + '</span><input type="date" data-oo="' + esc(m) + '" data-ok="0" value="' + esc(d[0] || '') + '"><input type="date" data-oo="' + esc(m) + '" data-ok="1" value="' + esc(d[1] || '') + '"></div>';
+    }).join('') : '<p class="hint">Hari orientasi muncul setelah tanggal mulai magang diatur di Dashboard → Atur kebutuhan.</p>') + '</div>';
+}
+function onbBatchVal(b) {
+  if (!$('bgw')) return undefined;
+  var or = {}, auto = {};
+  document.querySelectorAll('[data-oo]').forEach(function (x) { var m = x.dataset.oo; (or[m] = or[m] || [])[+x.dataset.ok] = x.value; });
+  Object.keys(or).forEach(function (m) { var d = or[m].filter(Boolean); if (JSON.stringify(d) !== JSON.stringify(onbAuto(m))) auto[m] = d; });
+  return { grup: $('bgw').value.trim(), orientasi: auto };
 }
 function rbMd(t) {   // same markup as the applicant page (Lamar.html md)
   var out = [], list = '';
@@ -2948,7 +2983,7 @@ function atWilayah() {
   };
 }
 function atTemplate() {
-  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Template pesan WhatsApp</b><p class="hint"><b>Untuk pelamar:</b> {panggilan} {nama} {id} {posisi} {departemen} {batch} {tahap} {tanggal} {jam} {format} {mode} {lokasi} {link_jadwal}.<br><b>Untuk pewawancara</b> (kode berakhiran <code>_PW</code>, dikirim dari tab Jadwal): {salam} {sapaan} (Bapak/Ibu) {nama_pw} {tahap} {batch} {tanggal} {jam} {mode} {lokasi} {daftar_kandidat} {link_portal}. <code>KOORDINASI_PW</code> (dikirim dari Need Action): {salam} {sapaan} {nama_pw} {departemen} {jumlah} {daftar_kandidat}.<br>Undangan Wawancara User memakai <code>UNDANGAN_W2</code> (online) atau <code>UNDANGAN_W2_TM</code> (tatap muka) otomatis sesuai jadwal kandidat. Gunakan *teks* untuk huruf tebal di WhatsApp.</p><button class="btn sm" onclick="tplForm()">' + ic('plus', 15) + 'Template</button></div>' +
+  $('rka').innerHTML = '<div class="card pad" style="margin-bottom:12px"><b>Template pesan WhatsApp</b><p class="hint"><b>Untuk pelamar:</b> {panggilan} {nama} {id} {posisi} {departemen} {batch} {tahap} {tanggal} {jam} {format} {mode} {lokasi} {link_jadwal} {link_onboarding} (khusus template Diterima: link konfirmasi &amp; onboarding).<br><b>Untuk pewawancara</b> (kode berakhiran <code>_PW</code>, dikirim dari tab Jadwal): {salam} {sapaan} (Bapak/Ibu) {nama_pw} {tahap} {batch} {tanggal} {jam} {mode} {lokasi} {daftar_kandidat} {link_portal}. <code>KOORDINASI_PW</code> (dikirim dari Need Action): {salam} {sapaan} {nama_pw} {departemen} {jumlah} {daftar_kandidat}.<br>Undangan Wawancara User memakai <code>UNDANGAN_W2</code> (online) atau <code>UNDANGAN_W2_TM</code> (tatap muka) otomatis sesuai jadwal kandidat. Gunakan *teks* untuk huruf tebal di WhatsApp.</p><button class="btn sm" onclick="tplForm()">' + ic('plus', 15) + 'Template</button></div>' +
     RK.boot.template.map(function (t) { return '<div class="card pad" style="margin-bottom:10px"><div style="display:flex;gap:8px;align-items:center"><b style="flex:1">' + esc(t.judul) + ' <span class="hint">· ' + esc(t.kode) + '</span></b><button class="btn sm" onclick="tplForm(\'' + esc(t.kode) + '\')">Edit</button></div><div class="hint" style="white-space:pre-line;margin-top:6px">' + esc(t.isi) + '</div></div>'; }).join('');
 }
 function tplForm(k) {
@@ -3110,6 +3145,50 @@ function atKriteria() {
   var read = function () { var o = {}; document.querySelectorAll('#rka [data-i]').forEach(function (e) { var i = e.dataset.i; o[i] = o[i] || {}; o[i][e.dataset.f] = e.value; }); return Object.keys(o).sort(function (a, b) { return a - b; }).map(function (i) { return o[i]; }); };
   draw();
 }
+/* v1.37 Penerimaan & Onboarding (general for every batch; per batch: WhatsApp group + orientation days in Edit batch) */
+function atOnboard() {
+  var c = RK.boot.onboarding || {}, admin = S.me.role === 'Admin', dis = admin ? '' : ' disabled';
+  var P = RK.boot.posisi || [], deps = [];
+  P.forEach(function (p) { if (deps.indexOf(p.departemen) < 0) deps.push(p.departemen); });
+  var fhOf = function (p) { return c.fhPosisi && c.fhPosisi.hasOwnProperty(p.id) ? !!c.fhPosisi[p.id] : (c.fhDept || []).indexOf(p.departemen) >= 0; };
+  var inp = function (id, label, v, hint, type) { return '<label>' + label + (hint ? ' <span class="hint">' + hint + '</span>' : '') + '</label><input id="' + id + '"' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(v == null ? '' : v) + '"' + dis + '>'; };
+  var ta = function (id, label, v, rows, hint) { return '<label>' + label + (hint ? ' <span class="hint">' + hint + '</span>' : '') + '</label><textarea id="' + id + '" rows="' + (rows || 4) + '"' + dis + '>' + esc(v || '') + '</textarea>'; };
+  var sec = function (t, d, body) { return '<div class="card pad" style="margin-bottom:12px;max-width:760px"><b>' + t + '</b>' + (d ? '<p class="hint" style="margin:4px 0 6px">' + d + '</p>' : '') + body + '</div>'; };
+  $('rka').innerHTML =
+    '<div class="rk-mnote" style="max-width:760px">' + ic('check', 16) + '<div>Intern yang diterima membuka link dari template <b>Diterima</b> (<code>{link_onboarding}</code>), lalu: konfirmasi → Medical Check-Up → Surat Penerimaan Magang → Surat Izin Orang Tua/Wali → grup WhatsApp. ' +
+    'Berlaku untuk intern yang <b>belum bergabung</b> dan join date-nya sesuai jadwal sub-batch. <b>Link grup WhatsApp</b> dan <b>hari orientasi</b> diatur per batch di <b>Edit batch</b>.</div></div>' +
+    sec('Medical Check-Up', 'Klinik rekanan, harga, dan indikator pemeriksaan yang tampil di halaman intern dan di Surat Pengantar MCU.',
+      inp('obE', 'Email penerima hasil MCU', c.email) + '<div class="mrow"><div>' + inp('obK', 'Klinik rekanan di Surabaya', c.klinik) + '</div><div>' + inp('obM', 'Link Google Maps klinik', c.maps) + '</div></div>' +
+      '<div class="mrow"><div>' + inp('obHF', 'Harga MCU Food Handler (Rp)', c.hargaFH, '', 'number') + '</div><div>' + inp('obHN', 'Harga MCU Non Food Handler (Rp)', c.hargaNFH, '', 'number') + '</div></div>' +
+      ta('obI', 'Indikator MCU (semua intern)', c.indikator, 7, '“1.” = poin, “-” = rincian') + ta('obIF', 'Tambahan untuk Food Handler', c.indikatorFH, 2) + ta('obW', 'Catatan waktu MCU', c.waktuMcu, 2)) +
+    sec('Food Handler (FH)', 'Posisi yang menjamah makanan mendapat harga dan pemeriksaan FH. Centang departemen FH, lalu ubah posisi tertentu bila perlu (misalnya posisi administrasi di departemen FH).',
+      '<div class="ob-dp">' + deps.map(function (d) { return '<label class="rk-sw"><input type="checkbox" data-obd="' + esc(d) + '"' + ((c.fhDept || []).indexOf(d) >= 0 ? ' checked' : '') + dis + '> ' + esc(d) + '</label>'; }).join('') + '</div>' +
+      '<details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Atur per posisi (' + P.filter(fhOf).length + ' posisi Food Handler)</summary><div class="ob-ps">' +
+      P.map(function (p) { return '<label class="rk-sw"><input type="checkbox" data-obp="' + esc(p.id) + '" data-obpd="' + esc(p.departemen) + '"' + (fhOf(p) ? ' checked' : '') + dis + '> ' + esc(p.posisi) + ' <span class="hint">' + esc(p.departemen) + '</span></label>'; }).join('') + '</div></details>') +
+    sec('Orientation Day', 'Hari orientasi otomatis: Senin–Selasa tepat sebelum join date setiap sub-batch (bisa diubah per batch di Edit batch).',
+      '<div class="mrow"><div>' + inp('obOJ', 'Jam', c.orientasiJam) + '</div><div>' + inp('obOT', 'Tempat', c.orientasiTempat) + '</div></div>') +
+    sec('Surat Penerimaan Magang (Welcome Letter)', 'Paragraf dipisah dengan baris kosong. <b>**teks**</b> = tebal. Isian otomatis: {orientasi_en} {orientasi_id} {jam} {jam_en} {tempat} {nama} {institusi} {posisi}.',
+      ta('obWE', 'Halaman 1 · English', c.wlEn, 8) + ta('obWI', 'Halaman 1 · Bahasa Indonesia', c.wlId, 8) + ta('obW2E', 'Halaman 2 · English', c.wl2En, 6) + ta('obW2I', 'Halaman 2 · Bahasa Indonesia', c.wl2Id, 6) +
+      ta('obCL', 'Checklist dokumen', c.checklist, 7, 'satu baris per dokumen: Dokumen | Format | Nama file (nomor 01, 02, … otomatis)')) +
+    sec('Surat Pernyataan Izin Orang Tua/Wali', 'Surat polos dari sudut pandang orang tua/wali (tanpa kop hotel).',
+      ta('obIZ', 'Isi pernyataan', c.izin, 8) + ta('obHB', 'Pilihan hubungan dengan peserta', (c.hubungan || []).join('\n'), 6, 'satu per baris; “Wali lainnya” dan “Pengasuh/Pengurus Yayasan” selalu tersedia')) +
+    sec('Grup WhatsApp & penanda tangan', '',
+      ta('obPG', 'Pesan perkenalan di grup', c.pesanGrup, 5, '{nama} {institusi} {posisi}') + inp('obPN', 'Penanda tangan (QR)', c.penanda) + inp('obAH', 'Alamat hotel (kaki surat)', c.alamatHotel) + inp('obKH', 'Kontak hotel (kaki surat)', c.kontakHotel)) +
+    (admin ? '<div style="max-width:760px"><div id="obe"></div><button class="btn pri" id="obs">Simpan pengaturan onboarding</button></div>' : '<p class="hint">Hanya Admin yang dapat mengubah pengaturan ini.</p>');
+  if (!admin) return;
+  $('obs').onclick = function () {
+    var b = this, v = function (id) { return $(id).value; }, fhDept = [], fhPosisi = {};
+    document.querySelectorAll('[data-obd]').forEach(function (x) { if (x.checked) fhDept.push(x.dataset.obd); });
+    document.querySelectorAll('[data-obp]').forEach(function (x) { var dflt = fhDept.indexOf(x.dataset.obpd) >= 0; if (x.checked !== dflt) fhPosisi[x.dataset.obp] = x.checked; });
+    busy(b, true);
+    saveBoot(call('rekOnbSimpan', { onboarding: { email: v('obE'), klinik: v('obK'), maps: v('obM'), hargaFH: v('obHF'), hargaNFH: v('obHN'), indikator: v('obI'), indikatorFH: v('obIF'), waktuMcu: v('obW'),
+      fhDept: fhDept, fhPosisi: fhPosisi, orientasiJam: v('obOJ'), orientasiTempat: v('obOT'), wlEn: v('obWE'), wlId: v('obWI'), wl2En: v('obW2E'), wl2Id: v('obW2I'), checklist: v('obCL'),
+      izin: v('obIZ'), hubungan: v('obHB'), pesanGrup: v('obPG'), penanda: v('obPN'), alamatHotel: v('obAH'), kontakHotel: v('obKH') } }))
+      .then(function () { atOnboard(); }).catch(function (e) { busy(b, false); errBox('obe', e); });
+  };
+  // a department tick moves its positions along (unless set one by one)
+  document.querySelectorAll('[data-obd]').forEach(function (x) { x.onchange = function () { document.querySelectorAll('[data-obpd="' + x.dataset.obd.replace(/"/g, '\\"') + '"]').forEach(function (p) { p.checked = x.checked; }); }; });
+}
 function atUmum() {
   var p = RK.boot.pengaturan, admin = S.me.role === 'Admin';
   $('rka').innerHTML = '<div class="card pad" style="max-width:620px"><label>Alamat wawancara tatap muka</label><input id="ua" value="' + esc(p.alamat) + '"' + (admin ? '' : ' disabled') + '>' +
@@ -3129,7 +3208,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '8fbce1e3c5';
+window.WEB_VER = '12d0914840';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
