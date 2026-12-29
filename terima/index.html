@@ -433,7 +433,7 @@ function jalan(s) {                       // same rule as onbJalan_ (Onboarding.
 function angka(s) { var d = String(s || '').replace(/\D/g, ''); return d ? String(Number(d)) : ''; }
 function alamatTeks(a) {
   var no = String(a.no || '').replace(/^(?:nomor|nomer|nmr|no)\.?\s*/i, '').replace(/\s+/g, '').toUpperCase(), rt = angka(a.rt), rw = angka(a.rw);
-  return [jalan(a.jalan), no && no !== '0' ? 'No. ' + no : '', rt && rt !== '0' ? 'RT. ' + rt : '', rw && rw !== '0' ? 'RW. ' + rw : '', a.desa, a.kec, String(a.kab || '').replace(/^Kabupaten\s+/i, ''), a.prov].filter(Boolean).join(', ') + '.';
+  return [jalan(a.jalan), no && no !== '0' ? 'No. ' + no : '', rt && rt !== '0' ? 'RT. ' + rt : '', rw && rw !== '0' ? 'RW. ' + rw : '', a.desa, a.kec, String(a.kab || '').replace(/^Kabupaten\s+/i, ''), a.prov].filter(Boolean).join(', ');   // no full stop after the province
 }
 function opts(list, ph, cur) { return '<option value="">' + esc(ph) + '</option>' + list.map(function (x) { var v = Array.isArray(x) ? x[0] : x, l = Array.isArray(x) ? x[1] : x; return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join(''); }
 function vIzin(app, top) {
