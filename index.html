@@ -1304,11 +1304,12 @@ function rkQR(url) {
 
 /* ---------- Pelamar ---------- */
 /* v1.36: sort order of the applicant list — default newest application first */
-var RK_URUT = [['baru', 'Terbaru dulu'], ['lama', 'Terlama dulu'], ['az', 'Nama A–Z'], ['za', 'Nama Z–A']];
+var RK_URUT = [['baru', 'Terbaru dulu'], ['lama', 'Terlama dulu'], ['bintang', 'Bintang terbanyak'], ['az', 'Nama A–Z'], ['za', 'Nama Z–A']];
 function rkSort(L, how) {
   var t = function (c) { return c.dikirim || ''; }, nm = function (a, b) { return String(a.nama || '').localeCompare(String(b.nama || ''), 'id', { sensitivity: 'base' }); };
   var byT = function (a, b) { return t(a) < t(b) ? -1 : t(a) > t(b) ? 1 : String(a.id).localeCompare(String(b.id), 'id', { numeric: true }); };
-  return L.slice().sort(how === 'lama' ? byT : how === 'az' ? function (a, b) { return nm(a, b) || byT(b, a); } : how === 'za' ? function (a, b) { return nm(b, a) || byT(b, a); } : function (a, b) { return byT(b, a); });
+  var bt = function (a, b) { return (Number(b.bintang) || 0) - (Number(a.bintang) || 0) || byT(b, a); };   // v1.36.1: most stars first, then newest
+  return L.slice().sort(how === 'bintang' ? bt : how === 'lama' ? byT : how === 'az' ? function (a, b) { return nm(a, b) || byT(b, a); } : how === 'za' ? function (a, b) { return nm(b, a) || byT(b, a); } : function (a, b) { return byT(b, a); });
 }
 /* "Melamar 29 Des 2026 · 09.15" (WIB, as stored by the server) */
 function rkKirimTxt(s) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || '')) return ''; var hm = (s.slice(11, 16) || '').replace(':', '.'); return tglId(s.slice(0, 10)) + (hm ? ' · ' + hm : ''); }
@@ -3128,7 +3129,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '81b96fede2';
+window.WEB_VER = '8fbce1e3c5';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
