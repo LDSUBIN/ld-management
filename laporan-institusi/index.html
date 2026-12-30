@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link rel="icon" type="image/png" href="../icon-32.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<script>window.API_URL = "https://script.google.com/macros/s/AKfycbyWah8taeA0Gq319AT5ZqkT75uZbceAn6ZOTb3krGZxFQFqX37iDOrAzRkAhcJwlUKh/exec";</script>
+<meta name="robots" content="noindex">
+<title>Laporan Kerjasama Institusi</title>
+<!--
+  Laporan Kerjasama Institusi (v1.42) — static page /laporan-institusi/?lang=id|en&s=semua|aktif
+  - Reads the portal session (localStorage 'ohld.token', same origin) and calls route instLaporan (any portal user).
+  - Institution data only (name, type, province, city, MoU number and period); no contact data.
+  - A4 LANDSCAPE pages laid out on screen as the PDF preview; "Unduh PDF" prints them (Save as PDF). One language at a time.
+  - Same look as the Recruitment Report (src/Laporan.html): header, update box, summary, KPI tiles, table split by rows.
+-->
+<style>
+@font-face{font-family:'PSans';src:url(../poster/assets/jakarta.woff2) format('woff2');font-weight:200 800;font-display:block}
+:root{--ink:#14213d;--ink2:#46506a;--mut:#7a8299;--line:#e4e7ef;--navy:#1f3a5f;--navy2:#2c5282;--gold:#b08d57;--gold2:#d9c29b;--ok:#1f8a5b;--warn:#b7791f;--bad:#c0392b}
+*{box-sizing:border-box}
+html,body{margin:0;background:#dfe4ec;font-family:'PSans',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#14213d;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.bar b{font-size:14px;margin-right:auto}.bar a,.bar button{font:600 13px 'PSans',system-ui,sans-serif;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;text-decoration:none}
+.bar .on{background:#fff;color:#14213d;border-color:#fff}.bar .pri{background:var(--gold);border-color:var(--gold);color:#fff}
+.bar .lg{display:flex;border:1px solid rgba(255,255,255,.28);border-radius:10px;overflow:hidden}.bar .lg button{border:0;border-radius:0}
+.msg{max-width:560px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center;color:var(--ink2);line-height:1.5}
+.pages{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px 0 40px}
+.page{position:relative;width:1123px;height:794px;background:#fff;box-shadow:0 6px 24px rgba(20,33,61,.16);overflow:hidden;flex:none}
+.pb{position:absolute;left:40px;right:40px;top:36px;bottom:56px;display:flex;flex-direction:column;gap:12px}.pb>*{flex:none}
+.p1 .pb{top:138px}
+.ft{position:absolute;left:40px;right:40px;bottom:18px;display:flex;justify-content:space-between;gap:12px;font-size:9.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:8px}
+.ft b{color:var(--ink2);font-weight:650}.ft span:last-child{white-space:nowrap}
+.hd{position:absolute;left:0;right:0;top:0;height:120px;background:linear-gradient(120deg,#14213d 0%,#1f3a5f 62%,#2c5282 100%);color:#fff;padding:20px 40px 0;display:flex;gap:24px;align-items:flex-start}
+.hd:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--gold),#e8d3ad,var(--gold))}
+.hd .rip{position:absolute;inset:0;background:repeating-radial-gradient(circle at 105% -20%,rgba(255,255,255,.06) 0 1px,transparent 1px 26px);pointer-events:none}
+.hd img{height:74px;width:auto;flex:none;position:relative}
+.hd .tx{position:relative;flex:1;min-width:0;padding-top:2px}
+.hd .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);font-weight:700}
+.hd h1{margin:4px 0 3px;font-size:25px;line-height:1.15;font-weight:750;letter-spacing:-.01em}
+.hd .sub{font-size:12.5px;color:#d7e0ee;line-height:1.45}
+.hd .st{position:absolute;right:40px;top:20px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
+.upd{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;background:#f7f3ec;border:1px solid #eadfcb;border-radius:12px;padding:8px 14px;font-size:11px;color:#6b5434}
+.upd b{color:#4a3a22;font-weight:700}
+.sec{display:flex;flex-direction:column;gap:8px}
+.h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin:0;font-size:14.5px;font-weight:750;color:var(--navy)}
+.h2:before{content:"";width:4px;height:14px;border-radius:2px;background:var(--gold);align-self:center;flex:none}
+.h2 small{font-size:10.5px;font-weight:500;color:var(--mut)}
+.sum{background:linear-gradient(180deg,#f4f7fb,#fff);border:1px solid var(--line);border-left:4px solid var(--navy);border-radius:12px;padding:11px 16px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+.sum b{color:var(--ink)}
+.row{display:grid;grid-template-columns:1.1fr .9fr .9fr .9fr 1.9fr;gap:10px;align-items:stretch}
+.kpi{border:1px solid var(--line);border-radius:14px;padding:11px 14px;display:flex;flex-direction:column;gap:2px;background:#fff}
+.kpi small{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:650}
+.kpi b{font-size:26px;line-height:1.1;font-weight:750;color:var(--ink)}.kpi b i{font-style:normal;font-size:14px;color:var(--mut);font-weight:600}
+.kpi span{font-size:10.5px;color:var(--ink2)}
+.kpi.ring{flex-direction:row;align-items:center;gap:12px;background:#14213d;border-color:#14213d;color:#fff}.kpi.ring>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.kpi.ring small{color:var(--gold2)}.kpi.ring b{color:#fff}.kpi.ring span{color:#cfd8e6}
+.kpi.w b{color:#9a5b0b}.kpi.r b{color:var(--bad)}
+.card{border:1px solid var(--line);border-radius:14px;padding:11px 14px;background:#fff}
+.jl{display:flex;flex-direction:column;gap:6px}
+.jr{display:grid;grid-template-columns:186px 1fr 46px;gap:8px;align-items:center;font-size:11px}
+.jr b{font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.jr em{font-style:normal;text-align:right;font-weight:700;color:var(--ink)}.jr em i{font-style:normal;color:var(--mut);font-weight:500}
+.bar2{height:10px;border-radius:5px;background:#eef1f6;overflow:hidden;position:relative;display:block}.bar2 u{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.leg{display:flex;gap:12px;font-size:9.5px;color:var(--mut);flex-wrap:wrap}.leg span{display:flex;gap:4px;align-items:center}.leg i{width:9px;height:9px;border-radius:3px;display:inline-block}
+table.pt{width:100%;border-collapse:separate;border-spacing:0;font-size:10.5px;table-layout:fixed}
+.pt th{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;text-align:left;padding:6px 6px;border-bottom:1.5px solid var(--navy)}
+.pt td{padding:4px 6px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top;line-height:1.3}
+.pt td.n{color:var(--mut);text-align:right}.pt th.n{text-align:right}
+.pt td.i{color:var(--ink);font-weight:650}
+.pt td.d{white-space:nowrap}
+.pt tr.g td{background:#eef2f8;color:var(--navy);font-weight:750;font-size:10.5px;border-top:1.5px solid var(--navy);padding:6px}
+.pt tr.g td small{font-weight:500;color:var(--mut);margin-left:6px}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:9.5px;font-weight:700;white-space:nowrap}
+.pill.ok{background:#e6f4ec;color:#17603f}.pill.go{background:#fdf3e1;color:#8a5a12}.pill.na{background:#f1f3f7;color:#64748b}
+.ex{display:block;font-size:9px;font-weight:700;margin-top:2px;white-space:nowrap}.ex.w{color:#9a5b0b}.ex.r{color:var(--bad)}
+.emp{font-size:11px;color:var(--mut);padding:6px 0}
+.note{font-size:9.5px;color:var(--ink2);line-height:1.45}
+svg text{font-family:'PSans',system-ui,sans-serif}
+@media(max-width:1150px){.pages{zoom:calc(100vw / 1150px)}}
+@page{size:A4 landscape;margin:0}
+@media print{
+  html,body{background:#fff}.bar{display:none!important}.pages{padding:0;gap:0;zoom:1!important;display:block}
+  .page{box-shadow:none;width:297mm;height:210mm;page-break-after:always;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"><b id="bt">Laporan Kerjasama Institusi</b></div>
+<div id="out"><div class="msg">Menyiapkan laporan…</div></div>
+<script>
+(function () {
+var $ = function (id) { return document.getElementById(id); };
+var Q = new URLSearchParams(location.search), LANG = Q.get('lang') === 'en' ? 'en' : 'id', SC = Q.get('s') === 'aktif' ? 'aktif' : 'semua';
+var TOKEN = ''; try { TOKEN = localStorage.getItem('ohld.token') || ''; } catch (e) {}
+var DATA = null;
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+var TX = {
+  id: {
+    doc: 'Laporan Kerjasama Institusi', kicker: 'Laporan Kerjasama Institusi', title: 'Kemitraan Sekolah & Kampus', sub: 'Sekolah, universitas, politeknik, akademi, dan lembaga pelatihan mitra Learning & Development',
+    scope: { semua: 'Semua institusi', aktif: 'Hanya MoU / PKS aktif' }, scopeL: 'Cakupan daftar',
+    updated: 'Diperbarui', by: 'Disusun oleh', conf: 'Rahasia · Untuk internal', noPers: 'Tanpa data kontak pribadi', page: 'Halaman',
+    back: '‹ Portal', dl: 'Unduh PDF', loading: 'Menyiapkan laporan…', openPortal: 'Buka portal',
+    login: 'Sesi portal tidak ditemukan. Masuk ke portal L&D Management terlebih dahulu, lalu buka laporan dari Kerjasama Institusi → Laporan.',
+    sum: 'Ringkasan',
+    s1: function (a, t, p) { return '<b>' + a + ' dari ' + t + ' institusi mitra memiliki MoU / PKS aktif (' + p + '%).</b>'; },
+    s2: function (n, l) { return ' <b>' + n + ' MoU aktif berakhir dalam 90 hari</b> ke depan: ' + l + '. Perpanjangan perlu disiapkan.'; },
+    s3: function (n, l) { return ' <b>' + n + ' MoU berstatus Aktif tetapi tanggal berakhirnya sudah lewat</b>: ' + l + '. Perbarui status atau perpanjang perjanjiannya.'; },
+    s4: function (n) { return ' ' + n + ' MoU aktif belum mencantumkan nomor atau tanggal berlaku lengkap.'; },
+    s5: function (j, n) { return ' Mitra aktif terbanyak berasal dari jenis <b>' + j + '</b> (' + n + ').'; },
+    sNone: ' Belum ada institusi dengan MoU / PKS aktif.',
+    kTot: 'Institusi mitra', kTotS: function (n) { return n + ' jenis institusi'; }, kAkt: 'MoU / PKS aktif', kAktS: function (p) { return p + '% dari semua mitra'; },
+    kOff: 'Tidak aktif', kOffS: function (n) { return n ? n + ' perlu verifikasi' : 'termasuk yang belum diperbarui'; },
+    kExp: 'Berakhir ≤ 90 hari', kExpS: function (n) { return n ? n + ' sudah lewat tanggal berakhir' : 'perlu perpanjangan'; },
+    perJ: 'MoU aktif per jenis institusi', perJS: 'aktif / jumlah mitra', perP: 'Sebaran mitra per provinsi',
+    legA: 'MoU aktif', legT: 'Jumlah mitra',
+    list: 'Daftar institusi mitra', listS: { semua: 'MoU aktif lebih dulu, lalu urut abjad', aktif: 'hanya MoU / PKS aktif, urut tanggal berakhir' },
+    colNo: 'No', colInst: 'Institusi', colJenis: 'Jenis', colProv: 'Provinsi', colKab: 'Kabupaten/Kota', colMou: 'Nomor MoU / PKS', colStart: 'Mulai', colEnd: 'Berakhir', colSt: 'Status',
+    st: { 'Aktif': 'Aktif', 'Perlu verifikasi': 'Perlu verifikasi', 'Tidak aktif': 'Tidak aktif' }, grp: { 'Aktif': 'MoU / PKS aktif', 'Perlu verifikasi': 'Perlu verifikasi', 'Tidak aktif': 'Tidak aktif' },
+    left: function (n) { return n === 0 ? 'berakhir hari ini' : n + ' hari lagi'; }, over: 'sudah lewat', none: 'Tidak ada institusi.',
+    jenis: {}, n: function (n) { return n + ' institusi'; },
+    months: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'],
+    mon3: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+    days: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', "Jum'at", 'Sabtu'],
+    time: function (h, m) { return h + '.' + m + ' WIB'; }, more: function (n) { return ' dan ' + n + ' lainnya'; }, file: 'Laporan Kerjasama Institusi'
+  },
+  en: {
+    doc: 'Institutional Partnership Report', kicker: 'Institutional Partnership Report', title: 'School & Campus Partnerships', sub: 'Partner schools, universities, polytechnics, academies and training centres of Learning & Development',
+    scope: { semua: 'All institutions', aktif: 'Active MoU / agreement only' }, scopeL: 'List scope',
+    updated: 'Updated', by: 'Prepared by', conf: 'Confidential · Internal use', noPers: 'No personal contact data', page: 'Page',
+    back: '‹ Portal', dl: 'Download PDF', loading: 'Preparing the report…', openPortal: 'Open portal',
+    login: 'No portal session found. Sign in to L&D Management first, then open the report from Kerjasama Institusi → Laporan.',
+    sum: 'Executive summary',
+    s1: function (a, t, p) { return '<b>' + a + ' of ' + t + ' partner institutions have an active MoU / agreement (' + p + '%).</b>'; },
+    s2: function (n, l) { return ' <b>' + n + ' active ' + (n === 1 ? 'MoU expires' : 'MoUs expire') + ' within 90 days</b>: ' + l + '. Renewal should be prepared.'; },
+    s3: function (n, l) { return ' <b>' + n + (n === 1 ? ' MoU is' : ' MoUs are') + ' marked Active but past the end date</b>: ' + l + '. Update the status or renew the agreement.'; },
+    s4: function (n) { return ' ' + n + ' active ' + (n === 1 ? 'MoU has' : 'MoUs have') + ' no complete number or validity dates yet.'; },
+    s5: function (j, n) { return ' Most active partners are <b>' + j + '</b> (' + n + ').'; },
+    sNone: ' No institution has an active MoU / agreement yet.',
+    kTot: 'Partner institutions', kTotS: function (n) { return n + ' institution types'; }, kAkt: 'Active MoU / agreement', kAktS: function (p) { return p + '% of all partners'; },
+    kOff: 'Inactive', kOffS: function (n) { return n ? n + ' to be verified' : 'incl. not yet updated'; },
+    kExp: 'Expiring ≤ 90 days', kExpS: function (n) { return n ? n + ' already past the end date' : 'renewal needed'; },
+    perJ: 'Active MoUs by institution type', perJS: 'active / partners', perP: 'Partners by province',
+    legA: 'Active MoU', legT: 'Partners',
+    list: 'Partner institutions', listS: { semua: 'active MoUs first, then alphabetical', aktif: 'active MoUs only, by end date' },
+    colNo: 'No', colInst: 'Institution', colJenis: 'Type', colProv: 'Province', colKab: 'City/Regency', colMou: 'MoU / agreement no.', colStart: 'Start', colEnd: 'End', colSt: 'Status',
+    st: { 'Aktif': 'Active', 'Perlu verifikasi': 'To be verified', 'Tidak aktif': 'Inactive' }, grp: { 'Aktif': 'Active MoU / agreement', 'Perlu verifikasi': 'To be verified', 'Tidak aktif': 'Inactive' },
+    left: function (n) { return n === 0 ? 'ends today' : n + (n === 1 ? ' day left' : ' days left'); }, over: 'expired', none: 'No institutions.',
+    jenis: { 'SMK / Sekolah Menengah': 'Vocational / senior high school', 'Universitas': 'University', 'Politeknik': 'Polytechnic', 'Akademi / Sekolah Tinggi': 'Academy / college', 'Hotel School / LPK / LKP': 'Hotel school / training centre' },
+    n: function (n) { return n + (n === 1 ? ' institution' : ' institutions'); },
+    months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    mon3: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    time: function (h, m) { var H = +h, ap = H >= 12 ? 'PM' : 'AM'; H = H % 12 || 12; return H + ':' + m + ' ' + ap + ' WIB (UTC+7)'; }, more: function (n) { return ' and ' + n + ' more'; }, file: 'Institutional Partnership Report'
+  }
+};
+var L = TX[LANG];
+var JCOL = { 'SMK / Sekolah Menengah': '#0f766e', 'Universitas': '#4338ca', 'Politeknik': '#b45309', 'Akademi / Sekolah Tinggi': '#be185d', 'Hotel School / LPK / LKP': '#15803d' };
+function jn(j) { return L.jenis[j] || j; }
+function ymdParts(s) { var p = String(s || '').slice(0, 10).split('-').map(Number); return p.length === 3 && p[0] ? p : null; }
+function tgl(s, day) { var p = ymdParts(s); if (!p) return '–'; var d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return (day ? L.days[d.getUTCDay()] + ', ' : '') + p[2] + ' ' + L.months[p[1] - 1] + ' ' + p[0]; }
+function tglS(s) { var p = ymdParts(s); return p ? p[2] + ' ' + L.mon3[p[1] - 1] + ' ' + p[0] : '–'; }
+function hari(a, b) { var A = ymdParts(a), B = ymdParts(b); if (!A || !B) return null; return Math.round((Date.UTC(B[0], B[1] - 1, B[2]) - Date.UTC(A[0], A[1] - 1, A[2])) / 864e5); }
+function list(arr, n) { n = n || 4; return arr.length <= n ? arr.map(esc).join(', ') : arr.slice(0, n).map(esc).join(', ') + L.more(arr.length - n); }
+function bar(w, c) { return '<span class="bar2"><u style="width:' + Math.max(0, Math.min(100, w)) + '%;background:' + c + '"></u></span>'; }
+function ring(p, size) {
+  var r = size / 2 - 7, c = 2 * Math.PI * r, v = Math.min(100, p || 0);
+  return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + ' ' + size + '" style="flex:none"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="9"/>' +
+    '<circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="#d9c29b" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + (c * v / 100) + ' ' + c + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' +
+    '<text x="50%" y="53%" text-anchor="middle" dominant-baseline="middle" fill="#fff" font-size="' + (size / 4.2) + '" font-weight="750">' + p + '%</text></svg>';
+}
+
+function toolbar() {
+  $('bar').innerHTML = '<a href="../#institusi">' + L.back + '</a><b>' + esc(L.doc) + ' · ' + esc(L.scope[SC]) + '</b>' +
+    '<span class="lg">' + ['semua', 'aktif'].map(function (s) { return '<button data-s="' + s + '" class="' + (SC === s ? 'on' : '') + '">' + esc(L.scope[s]) + '</button>'; }).join('') + '</span>' +
+    '<span class="lg"><button data-l="id" class="' + (LANG === 'id' ? 'on' : '') + '">Bahasa Indonesia</button><button data-l="en" class="' + (LANG === 'en' ? 'on' : '') + '">English</button></span>' +
+    (DATA ? '<button class="pri" id="dl">' + L.dl + '</button>' : '');
+  var upd = function () { try { history.replaceState(null, '', '?' + Q.toString()); localStorage.setItem('inst.lapLang', LANG); } catch (e) {} toolbar(); if (DATA) render(); };
+  document.querySelectorAll('[data-l]').forEach(function (b) { b.onclick = function () { LANG = b.dataset.l; L = TX[LANG]; Q.set('lang', LANG); upd(); }; });
+  document.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { SC = b.dataset.s; Q.set('s', SC); upd(); }; });
+  if ($('dl')) $('dl').onclick = function () { window.print(); };
+}
+function load() {
+  toolbar();
+  if (!TOKEN) { $('out').innerHTML = '<div class="msg">' + esc(L.login) + '<br><br><a href="../">' + esc(L.openPortal) + '</a></div>'; return; }
+  var body = JSON.stringify({ action: 'instLaporan', token: TOKEN, payload: { _fresh: true } });
+  var req = window.API_URL ? fetch(window.API_URL, { method: 'POST', credentials: 'omit', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function (r) { return r.text(); })
+    : Promise.reject(new Error('API'));
+  req.then(function (t) { var r = JSON.parse(t); if (!r.ok) throw new Error(r.error); DATA = r.data; toolbar(); render(); })
+    .catch(function (e) { $('out').innerHTML = '<div class="msg">' + esc(/sesi|login|masuk/i.test(e.message) ? L.login : e.message) + '<br><br><a href="../">' + esc(L.openPortal) + '</a></div>'; });
+}
+
+function blocks() {
+  var d = DATA, I = d.institusi, today = d.dibuat.iso.slice(0, 10), out = [];
+  var akt = I.filter(function (i) { return i.status === 'Aktif'; }), ver = I.filter(function (i) { return i.status === 'Perlu verifikasi'; });
+  var off = I.length - akt.length - ver.length, pa = I.length ? Math.round(akt.length / I.length * 100) : 0;
+  var left = function (i) { return i.mouAkhir ? hari(today, i.mouAkhir) : null; };
+  var seg = akt.filter(function (i) { var n = left(i); return n !== null && n >= 0 && n <= 90; }).sort(function (a, b) { return a.mouAkhir.localeCompare(b.mouAkhir); });
+  var lewat = akt.filter(function (i) { var n = left(i); return n !== null && n < 0; });
+  var kurang = akt.filter(function (i) { return !i.mouNo || !i.mou || !i.mouAkhir; });
+  var J = {}; d.jenis.forEach(function (j) { J[j] = { t: 0, a: 0 }; });
+  I.forEach(function (i) { var x = J[i.jenis] = J[i.jenis] || { t: 0, a: 0 }; x.t++; if (i.status === 'Aktif') x.a++; });
+  var jk = Object.keys(J).filter(function (j) { return J[j].t; }), top = jk.slice().sort(function (a, b) { return J[b].a - J[a].a; })[0];
+  // 1 summary (BLUF)
+  var sx = L.s1(akt.length, I.length, pa) + (akt.length ? '' : L.sNone);
+  if (seg.length) sx += L.s2(seg.length, list(seg.map(function (i) { return i.nama + ' (' + tglS(i.mouAkhir) + ')'; }), 3));
+  if (lewat.length) sx += L.s3(lewat.length, list(lewat.map(function (i) { return i.nama; }), 3));
+  if (kurang.length) sx += L.s4(kurang.length);
+  if (top && J[top].a) sx += L.s5(esc(jn(top)), J[top].a);
+  out.push({ h: '<div class="sec"><h2 class="h2">' + L.sum + '</h2><div class="sum">' + sx + '</div></div>' });
+  // 2 KPI + per type
+  var mx = Math.max.apply(null, jk.map(function (j) { return J[j].t; }).concat([1]));
+  out.push({ h: '<div class="row"><div class="kpi ring">' + ring(pa, 72) + '<div><small>' + L.kAkt + '</small><b>' + akt.length + '<i>/' + I.length + '</i></b><span>' + L.kAktS(pa) + '</span></div></div>' +
+    '<div class="kpi"><small>' + L.kTot + '</small><b>' + I.length + '</b><span>' + L.kTotS(jk.length) + '</span></div>' +
+    '<div class="kpi"><small>' + L.kOff + '</small><b>' + (off + ver.length) + '</b><span>' + L.kOffS(ver.length) + '</span></div>' +
+    '<div class="kpi' + (lewat.length ? ' r' : seg.length ? ' w' : '') + '"><small>' + L.kExp + '</small><b>' + seg.length + '</b><span>' + L.kExpS(lewat.length) + '</span></div>' +
+    '<div class="card sec"><h2 class="h2">' + L.perJ + ' <small>' + L.perJS + '</small></h2><div class="jl">' + jk.map(function (j) {
+      var x = J[j]; return '<div class="jr"><b>' + esc(jn(j)) + '</b><span class="bar2"><u style="width:' + (x.t / mx * 100) + '%;background:' + (JCOL[j] || '#64748b') + '22"></u><u style="width:' + (x.a / mx * 100) + '%;background:' + (JCOL[j] || '#64748b') + '"></u></span><em>' + x.a + '<i>/' + x.t + '</i></em></div>';
+    }).join('') + '</div></div></div>' });
+  // 3 table
+  var ORD = { 'Aktif': 0, 'Perlu verifikasi': 1, 'Tidak aktif': 2 };
+  var rowsI = (SC === 'aktif' ? akt.slice() : I.slice()).sort(function (a, b) {
+    var o = (ORD[a.status] || 0) - (ORD[b.status] || 0); if (o) return o;
+    if (SC === 'aktif') { var x = a.mouAkhir || '9999', y = b.mouAkhir || '9999'; if (x !== y) return x.localeCompare(y); }
+    return a.nama.localeCompare(b.nama, 'id', { numeric: true });
+  });
+  var tr = [], last = '', no = 0, cnt = {}; rowsI.forEach(function (i) { cnt[i.status] = (cnt[i.status] || 0) + 1; });
+  rowsI.forEach(function (i) {
+    if (i.status !== last) { tr.push('<tr class="g"><td colspan="9">' + esc(L.grp[i.status] || i.status) + '<small>' + L.n(cnt[i.status]) + '</small></td></tr>'); last = i.status; }
+    var n = i.status === 'Aktif' ? left(i) : null, ex = n === null ? '' : n < 0 ? '<span class="ex r">' + L.over + '</span>' : n <= 90 ? '<span class="ex w">' + L.left(n) + '</span>' : '';
+    tr.push('<tr><td class="n">' + (++no) + '</td><td class="i">' + esc(i.nama) + '</td><td>' + esc(jn(i.jenis)) + '</td><td>' + esc(i.provinsi || '–') + '</td><td>' + esc(i.kab || '–') + '</td><td>' + esc(i.mouNo || '–') + '</td><td class="d">' + tglS(i.mou) + '</td><td class="d">' + tglS(i.mouAkhir) + ex + '</td><td><span class="pill ' + (i.status === 'Aktif' ? 'ok' : i.status === 'Perlu verifikasi' ? 'go' : 'na') + '">' + esc(L.st[i.status] || i.status) + '</span></td></tr>');
+  });
+  var cols = '<colgroup><col style="width:34px"><col style="width:24%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:13%"><col style="width:76px"><col style="width:84px"><col style="width:82px"></colgroup>';
+  if (!tr.length) out.push({ h: '<div class="sec"><h2 class="h2">' + L.list + '</h2><div class="card emp">' + L.none + '</div></div>' });
+  else out.push({ table: true, newPage: true, head: '<div class="sec"><h2 class="h2">' + L.list + ' <small>' + L.listS[SC] + ' · ' + L.n(rowsI.length) + '</small></h2><table class="pt">' + cols + '<thead><tr><th class="n">' + L.colNo + '</th><th>' + L.colInst + '</th><th>' + L.colJenis + '</th><th>' + L.colProv + '</th><th>' + L.colKab + '</th><th>' + L.colMou + '</th><th>' + L.colStart + '</th><th>' + L.colEnd + '</th><th>' + L.colSt + '</th></tr></thead><tbody>', rows: tr, tail: '</tbody></table></div>' });
+  return out;
+}
+
+function stamp() { var t = DATA.dibuat.iso, hm = t.slice(11, 16).split(':'); return tgl(t.slice(0, 10), true) + ', ' + L.time(hm[0], hm[1]); }
+function header() {
+  return '<div class="hd"><div class="rip"></div><img src="../poster/assets/doubletree.png" alt="DoubleTree by Hilton Surabaya"><div class="tx"><div class="k">' + L.kicker + '</div><h1>' + L.title + '</h1>' +
+    '<div class="sub">' + L.sub + '<br>' + L.scopeL + ': <b>' + esc(L.scope[SC]) + '</b></div></div><span class="st">' + esc(tglS(DATA.dibuat.iso)) + '</span></div>';
+}
+function updBox() { return '<div class="upd"><span>⟳ ' + L.updated + ': <b>' + stamp() + '</b></span><span>' + L.by + ': <b>' + esc(DATA.dibuat.oleh) + '</b>' + (DATA.dibuat.jabatan ? ' · ' + esc(DATA.dibuat.jabatan) : '') + '</span></div>'; }
+function newPage(first) {
+  var p = document.createElement('div'); p.className = 'page' + (first ? ' p1' : '');
+  p.innerHTML = (first ? header() : '') + '<div class="pb"></div><div class="ft"><span><b>' + esc(DATA.hotel) + '</b> · ' + L.conf + ' · ' + L.noPers + '</span><span>' + L.updated + ' ' + stamp() + ' · <b class="pn"></b></span></div>';
+  $('pages').appendChild(p); return p.querySelector('.pb');
+}
+function fits(box) { return box.scrollHeight <= box.clientHeight; }
+function render() {
+  document.documentElement.lang = LANG;
+  document.title = L.file + ' - ' + DATA.dibuat.iso.slice(0, 10);
+  $('out').innerHTML = '<div class="pages" id="pages"></div>';
+  var box = newPage(true); box.insertAdjacentHTML('beforeend', updBox());
+  blocks().forEach(function (bk) {
+    if (!bk.table) {
+      box.insertAdjacentHTML('beforeend', bk.h);
+      if (!fits(box) && box.children.length > 1) { box.lastElementChild.remove(); box = newPage(); box.insertAdjacentHTML('beforeend', bk.h); }
+      return;
+    }
+    if (bk.newPage && box.children.length > 1) { var used = box.lastElementChild.offsetTop + box.lastElementChild.offsetHeight; if (used > box.clientHeight * 0.7) box = newPage(); }
+    var i = 0;
+    while (i < bk.rows.length) {
+      box.insertAdjacentHTML('beforeend', bk.head + bk.tail);
+      var tb = box.lastElementChild.querySelector('tbody'), n = 0;
+      while (i < bk.rows.length) {
+        tb.insertAdjacentHTML('beforeend', bk.rows[i]);
+        if (!fits(box)) { tb.lastElementChild.remove(); break; }
+        i++; n++;
+      }
+      // a group title never stays alone at the bottom of a page
+      if (i < bk.rows.length && n && /class="g"/.test(bk.rows[i - 1])) { tb.lastElementChild.remove(); i--; n--; }
+      if (i < bk.rows.length) { if (!n) box.lastElementChild.remove(); box = newPage(); }
+    }
+  });
+  var ps = document.querySelectorAll('.page');
+  ps.forEach(function (p, k) { p.querySelector('.pn').textContent = L.page + ' ' + (k + 1) + '/' + ps.length; });
+}
+if (document.fonts && document.fonts.load) document.fonts.load('16px PSans').then(load, load); else load();
+})();
+</script>
+</body>
+</html>
