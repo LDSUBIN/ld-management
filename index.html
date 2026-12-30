@@ -65,6 +65,21 @@ main{flex:1;min-width:0;padding:22px 24px 60px;max-width:1180px}
 .toolbar .search{flex:1 1 260px;position:relative}.toolbar .search input{padding-left:36px}
 .toolbar .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut)}
 .toolbar select{width:auto;flex:0 1 200px}
+.mou-sum{margin-bottom:14px}.mou-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.mou-top h4{margin:0 0 2px;font-size:16px}
+.mou-flag{display:flex;gap:6px;flex-wrap:wrap}.mf{border:1px solid #f0d9a8;background:#fff8ea;color:#8a5a12;border-radius:99px;font-size:12px;font-weight:600;padding:4px 10px;cursor:pointer}.mf.bad{border-color:#f3c4bf;background:#fdf1f0;color:#a3291c}.mf.on{box-shadow:0 0 0 2px currentColor}
+.mou-bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#eef0f5;margin:14px 0 12px;gap:2px}.mou-bar span{display:block;min-width:4px}
+.mou-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mt{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;text-align:left;cursor:pointer;display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px}
+.mt i{width:10px;height:10px;border-radius:50%;background:var(--c);grid-row:span 2}.mt b{font-size:22px;line-height:1.1}.mt span{grid-column:2;font-size:12px;color:var(--ink2)}.mt small{grid-row:1/span 2;grid-column:3;font-weight:700;color:var(--c);font-size:13px}
+.mt.on{border-color:var(--c);box-shadow:0 0 0 2px color-mix(in srgb,var(--c) 25%,transparent)}
+.jsum{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--ink2)}.jsum span{display:inline-flex;align-items:center;gap:5px}.jsum i{width:8px;height:8px;border-radius:2px;background:var(--c)}.jsum b{color:var(--ink)}
+.jtiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.jt{display:flex;align-items:center;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:16px;cursor:pointer;transition:box-shadow .15s,border-color .15s,transform .15s}
+.jt:hover{border-color:color-mix(in srgb,var(--c) 45%,var(--line));box-shadow:0 6px 18px rgba(20,33,61,.08);transform:translateY(-1px)}.jt .chev{color:var(--mut);transform:none!important}
+.jt-logo{flex:none;width:56px;height:56px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 11%,#fff);border:1px solid color-mix(in srgb,var(--c) 22%,#fff)}.jt-logo svg{width:30px;height:30px}.jt-logo.sm{width:34px;height:34px;border-radius:10px}.jt-logo.sm svg{width:19px;height:19px}
+.jt-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.jt-txt b{font-size:15px;color:var(--ink)}.jt-txt span{font-size:12.5px;color:var(--ink2)}.jt-st{display:inline-flex!important;align-items:center;gap:5px;color:#1f6b47!important;font-weight:600}.jt-st i{width:7px;height:7px;border-radius:50%;background:#1f8a5b}
+.jhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.jhead h4{margin:0;font-size:17px}.jhead .btn svg{transform:rotate(180deg)}
+.jsec{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.jsec b{font-size:15px}
+@media (max-width:1100px){.jtiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.jtiles{grid-template-columns:1fr}.mou-tiles{gap:6px}.mt{grid-template-columns:auto 1fr;padding:8px 10px}.mt small{grid-row:auto;grid-column:2;font-size:11px}.mt b{font-size:19px}.jt{padding:12px 14px}.jt-logo{width:48px;height:48px;border-radius:14px}}
 .jcards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .jc{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;transition:box-shadow .15s,border-color .15s;position:relative;overflow:hidden}
 .jc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
@@ -460,11 +475,13 @@ function hl(s, q) { s = esc(s); if (!q) return s; var i = s.toLowerCase().indexO
 function renderInst() {
   var d = S.inst, f = S.f, L = d.lists;
   var byInst = {}; d.kontak.forEach(function (k) { (byInst[k.institusi] = byInst[k.institusi] || []).push(k); });
-  var q = norm(f.q).trim(), qd = q.replace(/\D/g, '');
-  var match = function (i) {
+  var q = norm(f.q).trim(), qd = q.replace(/\D/g, ''), today = ymdNow();
+  var exp = function (i) { return i.status === 'Aktif' && i.mouAkhir ? (i.mouAkhir < today ? 'lewat' : i.mouAkhir <= ymdNow(90) ? 'segera' : '') : ''; };
+  var match = function (i, noStatus) {
     if (f.prov && i.provinsi !== f.prov) return null;
     if (f.kab && i.kab !== f.kab) return null;
-    if (f.status && i.status !== f.status) return null;
+    if (!noStatus && f.status && i.status !== f.status) return null;
+    if (!noStatus && f.exp && exp(i) !== f.exp) return null;
     var ks = byInst[i.id] || [];
     if (!q) return ks;
     var instHit = [i.nama, i.alias, i.kab, i.provinsi, i.catatan, i.jenis, i.mouNo].some(function (x) { return norm(x).indexOf(q) >= 0; });
@@ -472,39 +489,81 @@ function renderInst() {
     return instHit ? ks : (kh.length ? kh : null);
   };
   var vis = d.institusi.map(function (i) { return { i: i, ks: match(i) }; }).filter(function (x) { return x.ks; });
-  var cnt = {}; L['Jenis Institusi'].forEach(function (j) { cnt[j] = { i: 0, k: 0 }; });
-  vis.forEach(function (x) { var c = cnt[x.i.jenis] = cnt[x.i.jenis] || { i: 0, k: 0 }; c.i++; c.k += x.ks.length; });
+  // v1.41: the MoU summary ignores its own status filter (the tiles are the filter), but follows search / province / city
+  var base = d.institusi.filter(function (i) { return match(i, true) && !instLain(i); });
+  var st = { 'Aktif': 0, 'Perlu verifikasi': 0, 'Tidak aktif': 0 }, nSeg = 0, nLewat = 0;
+  base.forEach(function (i) { var k = st.hasOwnProperty(i.status) ? i.status : 'Perlu verifikasi'; st[k]++; var e = exp(i); if (e === 'segera') nSeg++; if (e === 'lewat') nLewat++; });
+  var cnt = {}; L['Jenis Institusi'].forEach(function (j) { cnt[j] = { i: 0, k: 0, a: 0 }; });
+  vis.forEach(function (x) { var c = cnt[x.i.jenis] = cnt[x.i.jenis] || { i: 0, k: 0, a: 0 }; c.i++; c.k += x.ks.length; if (x.i.status === 'Aktif') c.a++; });
   var jenisAll = L['Jenis Institusi'].concat(Object.keys(cnt).filter(function (j) { return L['Jenis Institusi'].indexOf(j) < 0; }));
+  jenisAll = jenisAll.filter(function (j) { return j !== JLAIN; }).concat(jenisAll.indexOf(JLAIN) >= 0 ? [JLAIN] : []);   // "Kontak lainnya" always last
   var opt = function (arr, v, all) { return '<option value="">' + all + '</option>' + arr.map(function (x) { return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
-  var nI = 0, nK = 0; vis.forEach(function (x) { if (!f.jenis || x.i.jenis === f.jenis) { nI++; nK += x.ks.length; } });
   var uniq = function (a) { return a.filter(function (x, n) { return x && a.indexOf(x) === n; }).sort(function (a, b) { return a.localeCompare(b); }); };
   var provs = uniq(d.institusi.map(function (i) { return i.provinsi; }));
   var kabs = uniq(d.institusi.filter(function (i) { return !f.prov || i.provinsi === f.prov; }).map(function (i) { return i.kab; }));
   var html = '<div class="card toolbar"><div class="search">' + ic('search', 16) + '<input id="iq" placeholder="Cari institusi, singkatan, nama kontak, kota, atau nomor HP" value="' + esc(f.q) + '"></div>' +
-    '<select id="ip" aria-label="Provinsi">' + opt(provs, f.prov, 'Semua provinsi') + '</select><select id="ik" aria-label="Kabupaten/Kota"><option value="">Semua kabupaten/kota</option>' + kabOpts(kabs, f.kab) + '</select><select id="is" aria-label="Status">' + opt(L['Status Kerjasama'], f.status, 'Semua status') + '</select>' +
-    (S.sheetUrl ? '<a class="btn" href="' + esc(S.sheetUrl) + '" target="_blank" rel="noopener">' + ic('sheet', 16) + 'Sheet</a>' : '') + '</div>' +
-    '<div class="jcards">' + jenisAll.filter(function (j) { return cnt[j] && cnt[j].i; }).map(function (j) {
-      return '<button class="jc' + (f.jenis === j ? ' on' : '') + '" style="--c:' + jcol(j) + '" onclick="setJ(\'' + esc(j).replace(/'/g, "\\'") + '\')"><b>' + cnt[j].i + '</b><span>' + esc(j) + '</span><span style="color:var(--mut)">' + cnt[j].k + ' kontak</span></button>';
+    '<select id="ip" aria-label="Provinsi">' + opt(provs, f.prov, 'Semua provinsi') + '</select><select id="ik" aria-label="Kabupaten/Kota"><option value="">Semua kabupaten/kota</option>' + kabOpts(kabs, f.kab) + '</select><select id="is" aria-label="Status">' + opt(L['Status Kerjasama'], f.status, 'Semua status') + '</select></div>';
+  // ---- MoU / PKS summary ----
+  var tot = base.length, pct = function (n) { return tot ? Math.round(n / tot * 100) : 0; };
+  var STS = [['Aktif', 'MoU aktif', '#1f8a5b'], ['Perlu verifikasi', 'Perlu verifikasi', '#b7791f'], ['Tidak aktif', 'Tidak aktif', '#8a93a6']];
+  html += '<div class="card pad mou-sum"><div class="mou-top"><div><h4>Status MoU / PKS</h4><span class="hint">' + tot + ' institusi' + (f.prov || f.kab || q ? ' sesuai filter' : '') + '</span></div>' +
+    (nSeg || nLewat ? '<div class="mou-flag">' + (nLewat ? '<button class="mf bad' + (f.exp === 'lewat' ? ' on' : '') + '" onclick="setExp(\'lewat\')">' + nLewat + ' berstatus Aktif tetapi sudah lewat tanggal berakhir</button>' : '') +
+      (nSeg ? '<button class="mf' + (f.exp === 'segera' ? ' on' : '') + '" onclick="setExp(\'segera\')">' + nSeg + ' berakhir dalam 90 hari</button>' : '') + '</div>' : '') + '</div>' +
+    '<div class="mou-bar" role="img" aria-label="' + STS.map(function (x) { return x[1] + ' ' + st[x[0]]; }).join(', ') + '">' + STS.map(function (x) { return st[x[0]] ? '<span style="flex:' + st[x[0]] + ';background:' + x[2] + '"></span>' : ''; }).join('') + '</div>' +
+    '<div class="mou-tiles">' + STS.map(function (x) {
+      return '<button class="mt' + (f.status === x[0] ? ' on' : '') + '" style="--c:' + x[2] + '" onclick="setSt(\'' + x[0] + '\')"><i></i><b>' + st[x[0]] + '</b><span>' + x[1] + '</span><small>' + pct(st[x[0]]) + '%</small></button>';
     }).join('') + '</div>' +
-    '<p class="hint" style="margin:-6px 0 12px">Menampilkan ' + nI + ' institusi · ' + nK + ' kontak' + (f.jenis ? ' · jenis <b>' + esc(f.jenis) + '</b> <button class="btn ghost sm" onclick="setJ(\'\')">tampilkan semua</button>' : '') + '</p>';
-  var groups = jenisAll.filter(function (j) { return (!f.jenis || f.jenis === j) && cnt[j] && cnt[j].i; });
-  if (!groups.length) html += '<div class="card empty">Tidak ada data yang cocok dengan pencarian atau filter.</div>';
-  groups.forEach(function (j) {
-    var items = vis.filter(function (x) { return x.i.jenis === j; });
-    var open = !!(q || f.jenis || f.prov || f.kab || f.status || (S.openJ && S.openJ[j]));
-    html += '<details class="jg" style="--c:' + jcol(j) + '"' + (open ? ' open' : '') + ' data-j="' + esc(j) + '"><summary><span class="ic">' + ic('school', 20) + '</span><h4>' + esc(j) + '<br><small>' + cnt[j].i + ' institusi · ' + cnt[j].k + ' kontak</small></h4><span class="chev">' + ic('chev') + '</span></summary><div class="jbody">';
-    items.sort(function (a, b) { return a.i.nama.localeCompare(b.i.nama, 'id', { numeric: true }); });
-    html += '<div class="icards" style="margin-top:14px">' + items.map(function (x) { return instCard(x.i, x.ks, q); }).join('') + '</div>';
-    html += '</div></details>';
-  });
+    '<div class="jsum">' + jenisAll.filter(function (j) { return j !== JLAIN && cnt[j] && cnt[j].i; }).map(function (j) { return '<span style="--c:' + jcol(j) + '"><i></i>' + esc(jShort(j)) + ' <b>' + cnt[j].i + '</b></span>'; }).join('') + '</div></div>';
+  // ---- jenis cards (overview) or the list of one jenis / search results ----
+  var filtered = !!(q || f.prov || f.kab || f.status || f.exp);
+  if (!f.jenis && !filtered) {
+    html += '<div class="jtiles">' + jenisAll.filter(function (j) { return cnt[j] && cnt[j].i; }).map(function (j) {
+      var c = cnt[j], lain = j === JLAIN;
+      return '<button class="jt" style="--c:' + jcol(j) + '" onclick="setJ(\'' + esc(j).replace(/'/g, "\\'") + '\')"><span class="jt-logo">' + jLogo(j) + '</span><span class="jt-txt"><b>' + esc(lain ? 'Kontak lainnya' : j) + '</b>' +
+        '<span>' + (lain ? c.k + ' kontak tanpa institusi' : c.i + ' institusi · ' + c.k + ' kontak') + '</span>' + (lain ? '' : '<span class="jt-st"><i></i>' + c.a + ' MoU aktif</span>') + '</span><span class="chev">' + ic('chev') + '</span></button>';
+    }).join('') + '</div>';
+  } else {
+    var groups = jenisAll.filter(function (j) { return (!f.jenis || f.jenis === j) && cnt[j] && cnt[j].i; });
+    if (f.jenis) html += '<div class="jhead" style="--c:' + jcol(f.jenis) + '"><button class="btn sm" onclick="setJ(\'\')">' + ic('chev', 14) + 'Semua jenis</button><span class="jt-logo sm">' + jLogo(f.jenis) + '</span><h4>' + esc(f.jenis === JLAIN ? 'Kontak lainnya' : f.jenis) + '</h4><span class="hint">' + (cnt[f.jenis] ? (f.jenis === JLAIN ? cnt[f.jenis].k + ' kontak' : cnt[f.jenis].i + ' institusi · ' + cnt[f.jenis].k + ' kontak') : '') + '</span></div>';
+    else html += '<p class="hint" style="margin:0 0 12px">Hasil: ' + vis.length + ' institusi · ' + vis.reduce(function (a, x) { return a + x.ks.length; }, 0) + ' kontak <button class="btn ghost sm" onclick="instReset()">hapus filter</button></p>';
+    if (!groups.length) html += '<div class="card empty">Tidak ada data yang cocok dengan pencarian atau filter.</div>';
+    groups.forEach(function (j) {
+      var items = vis.filter(function (x) { return x.i.jenis === j; });
+      items.sort(function (a, b) { return a.i.nama.localeCompare(b.i.nama, 'id', { numeric: true }); });
+      if (!f.jenis) html += '<div class="jsec" style="--c:' + jcol(j) + '"><span class="jt-logo sm">' + jLogo(j) + '</span><b>' + esc(j === JLAIN ? 'Kontak lainnya' : j) + '</b><span class="hint">' + items.length + '</span></div>';
+      html += j === JLAIN ? lainCard(items, q) : '<div class="icards" style="margin-bottom:16px">' + items.map(function (x) { return instCard(x.i, x.ks, q); }).join('') + '</div>';
+    });
+  }
   $('ib').innerHTML = html;
   var t; $('iq').oninput = function () { clearTimeout(t); var v = this.value; t = setTimeout(function () { S.f.q = v; renderInst(); var e = $('iq'); e.focus(); e.setSelectionRange(v.length, v.length); }, 180); };
   $('ip').onchange = function () { S.f.prov = this.value; S.f.kab = ''; renderInst(); };
   $('ik').onchange = function () { S.f.kab = this.value; renderInst(); };
   $('is').onchange = function () { S.f.status = this.value; renderInst(); };
-  Array.prototype.forEach.call(document.querySelectorAll('details.jg'), function (el) { el.addEventListener('toggle', function () { S.openJ = S.openJ || {}; S.openJ[el.getAttribute('data-j')] = el.open; }); });
 }
-function setJ(j) { S.f.jenis = S.f.jenis === j ? '' : j; renderInst(); }
+/* v1.41: institution-type logos, MoU summary helpers, one "Kontak lainnya" */
+var JLAIN = 'Belum dikategorikan';
+function instLain(i) { return i.jenis === JLAIN; }
+function ymdNow(plus) { var d = new Date(); if (plus) d.setDate(d.getDate() + plus); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function jShort(j) { return { 'SMK / Sekolah Menengah': 'SMK', 'Akademi / Sekolah Tinggi': 'Akademi/ST', 'Hotel School / LPK / LKP': 'Hotel School/LPK' }[j] || j; }
+var JLOGO = {
+  'SMK / Sekolah Menengah': '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M10 21v-5h4v5"/><path d="M9.5 11h5"/><path d="M12 5V2.5l3 1-3 1"/>',
+  'Universitas': '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.6V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.4"/><path d="M22 9.5V15"/>',
+  'Politeknik': '<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>',
+  'Akademi / Sekolah Tinggi': '<path d="M2.5 5.5c3-1.2 6.3-1 9.5 1 3.2-2 6.5-2.2 9.5-1v13c-3-1.2-6.3-1-9.5 1-3.2-2-6.5-2.2-9.5-1z"/><path d="M12 6.5v13"/>',
+  'Hotel School / LPK / LKP': '<path d="M3 18.5h18"/><path d="M5 18.5a7 7 0 0 1 14 0"/><path d="M12 11.5V9"/><path d="M10 7.5h4"/><path d="M8 21h8"/>',
+  'Belum dikategorikan': '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.8c2 .7 3.2 2.5 3.5 5.2"/>'
+};
+function jLogo(j) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (JLOGO[j] || JLOGO['SMK / Sekolah Menengah']) + '</svg>'; }
+function lainCard(items, q) {
+  var e = canEdit(), ks = []; items.forEach(function (x) { ks = ks.concat(x.ks); });
+  ks.sort(function (a, b) { return a.nama.localeCompare(b.nama, 'id'); });
+  return '<div class="ic-card" style="margin-bottom:16px"><div class="note" style="margin-top:0">Kontak yang institusinya belum diketahui. Bila institusinya sudah jelas, edit kontak lalu pindahkan ke institusinya.</div>' +
+    ks.map(function (k) { return contactRow(k, q); }).join('') + (e && items[0] ? '<div class="ic-foot"><button class="btn sm" onclick="contactForm(null,\'' + items[0].i.id + '\')">' + ic('plus', 14) + 'Kontak</button></div>' : '') + '</div>';
+}
+function setSt(s) { S.f.status = S.f.status === s ? '' : s; S.f.exp = ''; renderInst(); }
+function setExp(x) { S.f.exp = S.f.exp === x ? '' : x; if (S.f.exp) S.f.status = ''; renderInst(); }
+function instReset() { S.f.q = ''; S.f.prov = ''; S.f.kab = ''; S.f.status = ''; S.f.exp = ''; S.f.jenis = ''; renderInst(); }
+function setJ(j) { S.f.jenis = S.f.jenis === j ? '' : j; renderInst(); window.scrollTo(0, 0); }
 /* v1.38: agreement number + validity period on the institution card */
 function mouTgl(s) { var B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], p = String(s || '').split('-'); return p.length === 3 ? Number(p[2]) + ' ' + B[Number(p[1]) - 1] + ' ' + p[0] : s; }
 function mouMeta(i) {
@@ -3335,7 +3394,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '89de4a6537';
+window.WEB_VER = 'fbe2364d4d';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
