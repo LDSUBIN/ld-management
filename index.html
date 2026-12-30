@@ -467,7 +467,7 @@ function renderInst() {
     if (f.status && i.status !== f.status) return null;
     var ks = byInst[i.id] || [];
     if (!q) return ks;
-    var instHit = [i.nama, i.alias, i.kab, i.provinsi, i.catatan, i.jenis].some(function (x) { return norm(x).indexOf(q) >= 0; });
+    var instHit = [i.nama, i.alias, i.kab, i.provinsi, i.catatan, i.jenis, i.mouNo].some(function (x) { return norm(x).indexOf(q) >= 0; });
     var kh = ks.filter(function (k) { return [k.nama, k.jabatan, k.email].some(function (x) { return norm(x).indexOf(q) >= 0; }) || (qd.length >= 4 && k.hp.replace(/\D/g, '').indexOf(qd) >= 0); });
     return instHit ? ks : (kh.length ? kh : null);
   };
@@ -505,12 +505,21 @@ function renderInst() {
   Array.prototype.forEach.call(document.querySelectorAll('details.jg'), function (el) { el.addEventListener('toggle', function () { S.openJ = S.openJ || {}; S.openJ[el.getAttribute('data-j')] = el.open; }); });
 }
 function setJ(j) { S.f.jenis = S.f.jenis === j ? '' : j; renderInst(); }
+/* v1.38: agreement number + validity period on the institution card */
+function mouTgl(s) { var B = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'], p = String(s || '').split('-'); return p.length === 3 ? Number(p[2]) + ' ' + B[Number(p[1]) - 1] + ' ' + p[0] : s; }
+function mouMeta(i) {
+  if (!i.mou && !i.mouAkhir && !i.mouNo) return '';
+  var d = new Date(), today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  var per = i.mou && i.mouAkhir ? mouTgl(i.mou) + ' – ' + mouTgl(i.mouAkhir) : i.mou ? 'berlaku ' + mouTgl(i.mou) : 'berakhir ' + mouTgl(i.mouAkhir);
+  var habis = i.mouAkhir && i.mouAkhir < today;
+  return '<span>· MoU' + (i.mouNo ? ' ' + esc(i.mouNo) : '') + (i.mou || i.mouAkhir ? ' · ' + esc(per) : '') + (habis ? ' <b style="color:#b42318">(sudah berakhir)</b>' : '') + '</span>';
+}
 function stBadge(s) { return '<span class="badge ' + (s === 'Aktif' ? 'b-ok' : s === 'Tidak aktif' ? 'b-off' : 'b-warn') + '">' + esc(s || 'Perlu verifikasi') + '</span>'; }
 function instCard(i, ks, q) {
   var e = canEdit();
   var lg = LOGO.d && LOGO.d.institusi[i.id];
   return '<div class="ic-card"><div class="ic-head">' + (lg ? '<img class="ilogo" loading="lazy" src="' + esc(logoUrl(lg.file)) + '" alt="">' : '') + '<h5>' + hl(i.nama, q) + '</h5>' + (e ? '<button class="ibtn" title="Edit institusi" aria-label="Edit institusi" onclick="instForm(\'' + i.id + '\')">' + ic('edit', 16) + '</button>' : '') + '</div>' +
-    '<div class="ic-meta">' + stBadge(i.status) + ((i.kab || i.provinsi) ? '<span>' + hl([i.kab, i.provinsi].filter(Boolean).join(', '), q) + '</span>' : '<span>Lokasi belum diisi</span>') + (i.mou ? '<span>· MoU ' + esc(i.mou) + '</span>' : '') + '<span>· ' + esc(i.id) + '</span></div>' +
+    '<div class="ic-meta">' + stBadge(i.status) + ((i.kab || i.provinsi) ? '<span>' + hl([i.kab, i.provinsi].filter(Boolean).join(', '), q) + '</span>' : '<span>Lokasi belum diisi</span>') + mouMeta(i) + '<span>· ' + esc(i.id) + '</span></div>' +
     (i.catatan ? '<div class="note">' + hl(i.catatan, q) + '</div>' : '') +
     ks.map(function (k) { return contactRow(k, q); }).join('') +
     (e ? '<div class="ic-foot"><button class="btn sm" onclick="contactForm(null,\'' + i.id + '\')">' + ic('plus', 14) + 'Kontak</button></div>' : '') + '</div>';
@@ -567,8 +576,9 @@ function instForm(id, opt) {   // opt (from other menus): { nama, onDone(result)
     '<label>Singkatan / nama lain <span class="hint">(opsional, untuk pencarian)</span></label><input id="fa" value="' + esc(i.alias) + '" placeholder="mis. UNESA, PNB">' +
     '<div class="mrow"><div><label>Jenis</label>' + sel('fj', L['Jenis Institusi'], i.jenis) + '</div><div><label>Status kerjasama</label>' + sel('fs', L['Status Kerjasama'], i.status) + '</div></div>' +
     '<div class="mrow"><div><label>Provinsi</label>' + sel('fp', [''].concat(L['Provinsi']), i.provinsi) + '</div><div><label>Kabupaten/Kota</label><span id="fkw">' + kabSel(i.provinsi, i.kab) + '</span></div></div><div id="fkm"></div>' +
-    '<label>Tanggal MoU / PKS</label><input id="fm" type="date" value="' + esc(i.mou) + '">' +
-    '<label>Catatan</label><textarea id="fc" placeholder="mis. kuota magang, jurusan, masa berlaku MoU">' + esc(i.catatan) + '</textarea><div id="fe"></div>' +
+    '<label>Nomor MoU / PKS <span class="hint">(opsional)</span></label><input id="fmn" value="' + esc(i.mouNo || '') + '" placeholder="mis. 012/MoU/DTS/I/2026">' +
+    '<div class="mrow"><div><label>Tanggal mulai berlaku</label><input id="fm" type="date" value="' + esc(i.mou) + '"></div><div><label>Tanggal berakhir</label><input id="fma" type="date" value="' + esc(i.mouAkhir || '') + '"></div></div>' +
+    '<label>Catatan</label><textarea id="fc" placeholder="mis. kuota magang, jurusan">' + esc(i.catatan) + '</textarea><div id="fe"></div>' +
     (opt.onDone ? '<p class="hint">Institusi ini juga akan muncul di menu <b>Kerjasama Institusi</b>. Lengkapi kontak dan MoU di sana bila sudah ada.</p>' : '') +
     '<div class="mfoot">' + (id && S.me.role === 'Admin' ? '<button class="btn danger" id="fdel">Hapus</button>' : '') + '<span class="sp"></span><button class="btn" id="fcancel">' + (opt.onCancel ? 'Kembali' : 'Batal') + '</button><button class="btn pri" id="fsave">Simpan</button></div>');
   $('fcancel').onclick = function () { if (opt.onCancel) opt.onCancel(); else closeModal(); };
@@ -580,8 +590,10 @@ function instForm(id, opt) {   // opt (from other menus): { nama, onDone(result)
   $('fk').onchange = kabMsg; kabMsg();
   $('fn').focus();
   $('fsave').onclick = function () {
-    var b = this; busy(b, true);
-    call('instSave', { inst: { id: id || '', nama: $('fn').value, jenis: $('fj').value, provinsi: $('fp').value, kab: $('fk').value, alias: $('fa').value, status: $('fs').value, mou: $('fm').value, catatan: $('fc').value } })
+    var b = this;
+    if ($('fm').value && $('fma').value && $('fma').value < $('fm').value) { $('fe').innerHTML = '<div class="msg err">Tanggal berakhir harus sesudah tanggal mulai berlaku.</div>'; return; }
+    busy(b, true);
+    call('instSave', { inst: { id: id || '', nama: $('fn').value, jenis: $('fj').value, provinsi: $('fp').value, kab: $('fk').value, alias: $('fa').value, status: $('fs').value, mou: $('fm').value, mouAkhir: $('fma').value, mouNo: $('fmn').value, catatan: $('fc').value } })
       .then(function (r) { S.inst = r.data; LC.set('instData', {}, r.data); if (opt.onDone) return opt.onDone(r); closeModal(); renderInst(); toast('Institusi disimpan.'); })
       .catch(function (e) { $('fe').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; busy(b, false); });
   };
@@ -3208,7 +3220,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '12d0914840';
+window.WEB_VER = '022790efd9';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
