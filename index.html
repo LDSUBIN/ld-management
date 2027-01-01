@@ -1081,6 +1081,10 @@ body.pwlink .top h2{font-size:15px}
 .pj-act{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}.pj-act .btn{gap:5px}
 .pj-st{display:flex;align-items:center;gap:6px;margin:0 0 0 auto;font-size:12px;color:var(--mut);font-weight:600}.pj-st select{width:auto;min-height:34px;padding:4px 28px 4px 10px;font-size:13px;font-weight:600}
 @media (max-width:700px){.pj-act .btn{flex:1;justify-content:center;min-height:38px}.pj-st{margin-left:0;flex-basis:100%}.pj-st select{flex:1}}
+.gp-cur{display:flex;gap:10px;align-items:flex-start;background:#f6f8fb;border-radius:10px;padding:9px 12px;margin-top:8px;font-size:13.5px;line-height:1.45;color:var(--ink2)}.gp-cur svg{flex:none;margin-top:3px;color:var(--mut)}.gp-cur b{color:var(--ink)}
+.gp-l{display:flex;flex-direction:column;gap:6px;margin-top:4px}.gp-o{display:flex!important;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;margin:0!important;cursor:pointer;font-weight:400}
+.gp-o input{margin-top:3px;flex:none;width:auto}.gp-o span{display:flex;flex-direction:column;gap:1px;min-width:0}.gp-o b{font-size:14px;color:var(--ink)}.gp-o small{font-size:12px;color:var(--mut)}.gp-o em{font-style:normal;color:var(--bad);font-weight:600}
+.gp-o:has(input:checked){border-color:var(--navy);background:#eef3fa}.gp-o.off{opacity:.55;cursor:not-allowed}
 .pnl{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#6b21a8;background:#f3e8ff;border-radius:999px;padding:2px 9px}.pnl.pri{color:#1e40af;background:#e0ecff}
 .slot-act{display:flex;gap:6px;flex:none}.slot-pw{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink2);margin-top:6px}
 .ps{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:10px;background:#fcfbff}.ps-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ps-h b{font-size:14px}.ps-n{font-size:12px;font-weight:700;color:#6b21a8;background:#f3e8ff;border-radius:999px;padding:2px 8px}.ps-n.full{color:#fff;background:#6b21a8}.ps-h .btn{margin-left:auto}
@@ -2966,7 +2970,7 @@ function rkJadwal() {
         '<div class="slot-pw">' + ic('user', 14) + '<span>' + (s.pewawancara ? esc(s.pewawancara) + (s.posisi ? ' <span class="hint">· ' + esc(s.posisi) + '</span>' : '') : '<span style="color:var(--warn)">Pewawancara belum dipilih</span>') + '</span></div>' +
         (s.mode !== 'Online' && s.lokasi ? '<div class="sl-info">' + esc(s.lokasi) + '</div>' : '') +
         (s.mode === 'Online' ? (function () { var nL = Object.keys(s.linkSesi || {}).filter(function (k) { return s.linkSesi[k]; }).length; return '<div class="sl-info' + (nL < sesi ? ' warn' : '') + '">Link Teams: ' + nL + '/' + sesi + ' sesi terisi</div>'; })() : '') +
-      '</div><div class="slot-act">' + (bk.length ? '<button class="btn sm" title="Kirim pengingat WhatsApp ke pewawancara" onclick="rkPwWa(\'' + esc(s.id) + '\')">' + ic('wa', 14) + '<span>Pewawancara</span></button>' : '') + '<button class="btn sm" onclick="rkSlotForm(\'' + esc(s.id) + '\')">' + ic('edit', 14) + '<span>Edit</span></button><button class="btn sm danger" onclick="rkSlotDel(\'' + esc(s.id) + '\')">Hapus</button></div></div>' + body + '</div>';
+      '</div><div class="slot-act">' + (bk.length ? '<button class="btn sm" title="Kirim pengingat WhatsApp ke pewawancara" onclick="rkPwWa(\'' + esc(s.id) + '\')">' + ic('wa', 14) + '<span>Pewawancara</span></button>' : '') + (st !== 'lalu' && s.pewawancaraId ? '<button class="btn sm" title="Pewawancara berhalangan: ganti dengan pewawancara lain di kelompok yang sama" onclick="rkGantiPw(\'' + esc(s.id) + '\')">' + ic('users', 14) + '<span>Ganti pewawancara</span></button>' : '') + '<button class="btn sm" onclick="rkSlotForm(\'' + esc(s.id) + '\')">' + ic('edit', 14) + '<span>Edit</span></button><button class="btn sm danger" onclick="rkSlotDel(\'' + esc(s.id) + '\')">Hapus</button></div></div>' + body + '</div>';
   }).join('') : '<div class="card empty">Belum ada slot untuk batch ini.</div>';
   $('rkv').innerHTML = h;
 }
@@ -2980,6 +2984,38 @@ function rkJRow(x, s, jam) {
     (jam ? '<b class="ja-tm">' + esc(x.j.jam) + '</b>' : '') + '<span class="badge ja-st ' + stc + '">' + esc(x.j.status) + '</span>' +
     '<button class="ja-who" onclick="rkOpen(\'' + esc(x.c.id) + '\')"><b>' + esc(x.c.nama) + '</b><span>' + esc(x.c.posisi) + (x.j.diundang ? ' · <i class="j-und" title="Undangan terkirim ' + esc(x.j.diundang) + '">' + ic('wa', 12) + 'diundang</i>' : '') + '</span></button>' +
     '<div class="ja-btns">' + teams + '<button class="btn sm" title="Kirim pengingat WhatsApp ke kandidat" onclick="rkWa(\'' + esc(x.c.id) + '\',\'PENGINGAT\')">' + ic('wa', 14) + '<span>Pengingat</span></button></div></div>';
+}
+/* v1.44 Ganti Pewawancara (not a reschedule): same date, time, candidates and Teams links — only the interviewer changes.
+   Replacement from the same group: L&D ↔ L&D; Wawancara User ↔ same department (any position / division). */
+function rkGantiPw(sid) {
+  var s = slotById(sid); if (!s) return;
+  var all = (RK.boot.daftarPewawancara || []).filter(function (p) { return p.aktif !== false && p.id !== s.pewawancaraId && p.tahap === s.tahap && (s.tahap === 'I' || p.departemen === s.departemen); });
+  var bentrok = function (p) { return RK.slots.filter(function (o) { return o.id !== s.id && o.pewawancaraId === p.id && o.tanggal === s.tanggal && o.mulai < s.selesai && s.mulai < o.selesai; })[0]; };
+  var n = 0; RK.list.forEach(function (c) { (c.jadwal || []).forEach(function (j) { if (j.status !== 'Batal' && j.slot.split('@')[0] === s.id) n++; }); });
+  var grp = s.tahap === 'I' ? 'pewawancara L&D' : 'pewawancara departemen ' + s.departemen;
+  var opts = all.map(function (p) {
+    var b = bentrok(p);
+    return '<label class="gp-o' + (b ? ' off' : '') + '"><input type="radio" name="gpw" value="' + esc(p.id) + '"' + (b ? ' disabled' : '') + '><span><b>' + esc(p.nama) + '</b><small>' + esc(s.tahap === 'I' ? 'L&D' : p.departemen + (p.posisi ? ' · ' + p.posisi : ' · semua posisi')) + (b ? ' · <em>bentrok: wawancara lain ' + esc(b.mulai) + '–' + esc(b.selesai) + '</em>' : '') + '</small></span></label>';
+  }).join('');
+  modal('<div class="pw-sh"><h3>Ganti pewawancara</h3>' +
+    '<div class="gp-cur">' + ic('cal', 15) + '<span><b>' + esc(tglId(s.tanggal, true)) + ' · ' + esc(s.mulai) + '–' + esc(s.selesai) + '</b><br>' + esc(TL[s.tahap]) + (s.departemen ? ' · ' + esc(s.departemen) : '') + ' · ' + n + ' kandidat</span></div>' +
+    '<div class="gp-cur">' + ic('user', 15) + '<span>Pewawancara saat ini<br><b>' + esc(s.pewawancara || '–') + '</b>' + (s.posisi ? ' <span class="hint">· ' + esc(s.posisi) + '</span>' : '') + '</span></div>' +
+    '<p class="hint">Tanggal, jam, kandidat, konfirmasi, dan link Teams tidak berubah. Pengganti hanya bisa dipilih dari <b>' + esc(grp) + '</b> yang aktif.</p>' +
+    '<label>Pewawancara pengganti</label>' + (all.length ? '<div class="gp-l">' + opts + '</div>' : '<div class="msg info">Belum ada ' + esc(grp) + ' lain yang aktif. Tambahkan di <b>Pengaturan Rekrutmen → Pewawancara</b>.</div>') +
+    '<label for="gpa">Alasan <span class="hint">(opsional, tercatat di slot)</span></label><input id="gpa" maxlength="200" placeholder="Mis. berhalangan karena ke rumah sakit">' +
+    '<div id="gpe"></div><div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Batal</button><button class="btn pri" id="gpgo"' + (all.length ? '' : ' disabled') + '>Ganti pewawancara</button></div></div>');
+  if (!all.length) return;
+  $('gpgo').onclick = function () {
+    var v = document.querySelector('input[name=gpw]:checked'); if (!v) { $('gpe').innerHTML = '<div class="msg err">Pilih pewawancara pengganti.</div>'; return; }
+    var b = this; b.disabled = true; b.textContent = 'Menyimpan…';
+    call('rekGantiPw', { slot: s.id, pewawancaraId: v.value, alasan: $('gpa').value }).then(function (r) {
+      RK.list = r.pelamar; RK.slots = r.slot; rkRender(); if (S.page === 'perlu') pPerlu();
+      var g = r.ganti || {};
+      modal('<div class="pw-sh"><h3>Pewawancara diganti</h3><p><b>' + esc(g.lama) + '</b> → <b>' + esc(g.baru) + '</b> untuk ' + esc(tglId(s.tanggal, true)) + ' ' + esc(s.mulai) + '–' + esc(s.selesai) + ' (' + (g.kandidat || 0) + ' kandidat).</p>' +
+        '<p class="hint">Kirim daftar kandidat dan link Teams ke pewawancara pengganti lewat WhatsApp. Kandidat tidak perlu dihubungi ulang karena jadwal dan link mereka tetap.</p>' +
+        '<div class="mfoot"><span class="sp"></span><button class="btn" onclick="closeModal()">Tutup</button>' + (g.kandidat ? '<button class="btn pri" onclick="closeModal();rkPwWa(\'' + esc(s.id) + '\')">' + ic('wa', 15) + 'Kabari ' + esc(String(g.baru).split(' ')[0]) + '</button>' : '') + '</div></div>');
+    }).catch(function (e) { b.disabled = false; b.textContent = 'Ganti pewawancara'; $('gpe').innerHTML = '<div class="msg err">' + esc(e.message) + '</div>'; });
+  };
 }
 function rkLk(s, jm, isi) { return (s.linkSesi || {})[jm] || (isi[0] && /^https:/.test(isi[0].j.lokasi || '') ? isi[0].j.lokasi : ''); }   // v1.39 Teams link of one session
 function hm(s) { var p = String(s).split(':'); return +p[0] * 60 + (+p[1] || 0); }
@@ -3471,7 +3507,7 @@ if (WK) pwLinkStart(WK); else if (OK) ohLinkStart(OK); else if (S.token) boot();
 <script>
 /* ===== installable portal: service worker + install button (tools/build_static.py) ===== */
 /* new-version check: compares the loaded build with web/version.txt; the in-app refresh button reloads when outdated */
-window.WEB_VER = '9e69561ed7';
+window.WEB_VER = '945004ca43';
 window.webVerCheck = function (auto) {
   return fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
     v = (v || '').trim();
